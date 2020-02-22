@@ -20,12 +20,12 @@
             <div class="card card-border-color card-border-color-primary">
               <div class="card-header"><img class="logo-img" src="<?= base_url('public/') ?>assets/img/logo-xx.png" alt="logo" width="102" height="27"><span class="splash-description">Por favor ingrese su información.</span></div>
               <div class="card-body">
-                <form>
+                <form action="<?= site_url('home/init/login') ?>" method="post">
                   <div class="form-group">
-                    <input class="form-control" id="username" type="text" placeholder="Usuario" autocomplete="off">
+                    <input class="form-control" id="username" name="username" type="text" placeholder="Usuario" autocomplete="off">
                   </div>
                   <div class="form-group">
-                    <input class="form-control" id="password" type="password" placeholder="Contraseña">
+                    <input class="form-control" id="password" name="password" type="password" placeholder="Contraseña">
                   </div>
                   <div class="form-group row login-tools">
                     <div class="col-6 login-remember">
@@ -35,7 +35,7 @@
                     </div>
                     <div class="col-6 login-forgot-password"><a href="pages-forgot-password.html">¿Olvide mi contraseña?</a></div>
                   </div>
-                  <div class="form-group login-submit"><a class="btn btn-primary btn-xl" href="index.html" data-dismiss="modal">Ingresar</a></div>
+                  <div class="form-group login-submit"><button class="btn btn-primary btn-xl" type="submit" data-dismiss="modal" onclick="encriptar();">Ingresar</button></div>
                 </form>
               </div>
             </div>
@@ -47,12 +47,20 @@
     <script src="<?= base_url('public/') ?>assets/lib/perfect-scrollbar/js/perfect-scrollbar.min.js" type="text/javascript"></script>
     <script src="<?= base_url('public/') ?>assets/lib/bootstrap/dist/js/bootstrap.bundle.min.js" type="text/javascript"></script>
     <script src="<?= base_url('public/') ?>assets/js/app.js" type="text/javascript"></script>
+    
+    <!-- libreria de encriptacion -->
+    <script src="<?= base_url('public/js/encriptB64.js') ?> "></script>
+    
     <script type="text/javascript">
       $(document).ready(function(){
       	//-initialize the javascript
       	App.init();
       });
-      
+
+      function encriptar() {
+          var dato = $("#password").val();
+          $("#password").val(Base64.encode(dato));
+      }      
     </script>
   </body>
 </html>

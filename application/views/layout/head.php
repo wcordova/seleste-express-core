@@ -9,7 +9,7 @@
                         <div class="user-info">
                             <div class="user-name">Nombre de Usuario</div>
                             <div class="user-position online">Activo</div>
-                        </div><a class="dropdown-item" href="pages-profile.html"><span class="icon mdi mdi-face"></span>Cuenta</a><a class="dropdown-item" href="#"><span class="icon mdi mdi-settings"></span>Configuración</a><a class="dropdown-item" href="pages-login.html"><span class="icon mdi mdi-power"></span>Salir</a>
+                        </div><a class="dropdown-item" href="pages-profile.html"><span class="icon mdi mdi-face"></span>Cuenta</a><a class="dropdown-item" href="#"><span class="icon mdi mdi-settings"></span>Configuración</a><a class="dropdown-item" href="<?= site_url('home/init/salir') ?>"><span class="icon mdi mdi-power"></span>Salir</a>
                     </div>
                 </li>
             </ul>
