@@ -2,12 +2,31 @@
     <div class="sb-content">
         <div class="tab-navigation">
             <ul class="nav nav-tabs nav-justified" role="tablist">
-                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Pendientes</a></li>
-                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuración</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab1" aria-controls="tab1" role="tab" data-toggle="tab">Actividad</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Hoy</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
             </ul>
         </div>
         <div class="tab-panel">
             <div class="tab-content">
+                <div class="tab-pane tab-chat" id="tab1" role="tabpanel">
+                    <div class="chat-contacts">
+                        <div class="chat-sections">
+                            <div class="be-scroller-chat">
+                                <div class="content">
+                                    <h2>Actividad Reciente</h2>
+                                    <div class="contact-list contact-list-recent">
+                                                          
+                                    </div>
+                                    <h2>Historial Bitacora</h2>
+                                    <div class="contact-list">
+                                                         
+                                    </div>
+                                </div>
+                            </div>
+                        </div>  
+                    </div>  
+                </div>
                 <div class="tab-pane tab-todo active" id="tab2" role="tabpanel">
                     <div class="todo-container">
                         <div class="todo-wrapper">
@@ -19,7 +38,7 @@
                                                 <input class="custom-control-input" type="checkbox" checked=""><span class="custom-control-label">En construcción..</span>
                                             </label>
                                         </li>
-    
+
                                     </ul><span class="category-title">Mañana</span>
                                     <ul class="todo-list">
                                         <li>
@@ -27,7 +46,7 @@
                                                 <input class="custom-control-input" type="checkbox"><span class="custom-control-label">En construcción.. </span>
                                             </label>
                                         </li>
-        
+
                                     </ul>
                                 </div>
                             </div>
@@ -39,24 +58,26 @@
                 </div>
                 <div class="tab-pane tab-settings" id="tab3" role="tabpanel">
                     <div class="settings-wrapper">
-                        <div class="be-scroller-settings"><span class="category-title">General</span>
-                            <ul class="settings-list">
-                                <li>
-                                    <div class="switch-button switch-button-sm">
-                                        <input type="checkbox" checked="" name="st1" id="st1"><span>
-                                            <label for="st1"></label></span>
-                                    </div><span class="name">En construcción..</span>
-                                </li>
-                              
-                            </ul><span class="category-title">Otra categoria</span>
-                            <ul class="settings-list">
-                                <li>
-                                    <div class="switch-button switch-button-sm">
-                                        <input type="checkbox" name="st4" id="st4"><span>
-                                            <label for="st4"></label></span>
-                                    </div><span class="name">En construcción..</span>
-                                </li>                                
-                            </ul>
+                        <div class="settings-wrapper">
+                            <div class="be-scroller-settings"><span class="category-title">General</span>
+                                <ul class="settings-list">
+                                    <li>
+                                        <div class="switch-button switch-button-sm">
+                                            <input type="checkbox" checked="" name="st1" id="st1"><span>
+                                                <label for="st1"></label></span>
+                                        </div><span class="name">En construcción..</span>
+                                    </li>
+
+                                </ul><span class="category-title">Otra categoria</span>
+                                <ul class="settings-list">
+                                    <li>
+                                        <div class="switch-button switch-button-sm">
+                                            <input type="checkbox" name="st4" id="st4"><span>
+                                                <label for="st4"></label></span>
+                                        </div><span class="name">En construcción..</span>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>

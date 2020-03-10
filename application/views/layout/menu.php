@@ -5,46 +5,39 @@
                 <div class="left-sidebar-content">
                     <ul class="sidebar-elements">
                         <li class="divider">Menu</li>
-                        <li class="active"><a href="#"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
+                        <li class="active"><a href="<?= site_url('home/init/login') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
                         </li>
-                        <li class="parent"><a href="#"><i class="icon mdi mdi-face"></i><span>Opciones</span></a>
+                        <li class="parent active"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                             <ul class="sub-menu">
-                                <li><a href="#">Sub opciones</a>
+                                <li class="active"><a href="#">Personas</a>
                                 </li>  
-                                <li><a href="#">Sub opciones</a>
+                                <li><a href="#">Usuarios</a>
                                 </li>  
-                                <li><a href="#">Sub opciones</a>
-                                </li>  
-                                <li><a href="#">Sub opciones</a>
-                                </li>  
-                                <li><a href="#">Sub opciones</a>
-                                </li>  
-                                <li><a href="#">Sub opciones</a>
-                                </li>  
-                                <li><a href="#">Sub opciones</a>
-                                </li>                               
+                                <li><a href="#">Roles</a>
+                                </li>                         
                             </ul>
                         </li>
-                        <li class="parent"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Opciones n</span></a>
+                        <li class="parent"><a href="#"><i class="icon mdi mdi-face"></i><span>Clasificadores</span></a>
                             <ul class="sub-menu">
-                                <li><a href="#">En construcción..</a>
+                                <li class=""><a href="#">Tipo Productos</a>
+                                </li>  
+                                <li><a href="#">Productos</a>
+                                </li>  
+                                <li><a href="#">Impuestos</a>
+                                </li>                         
+                            </ul>
+                        </li>
+                        <li class="parent"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
+                            <ul class="sub-menu">
+                                <li><a href="#">Envíos</a>
                                 </li>
-                                <li><a href="#">En construcción..</a>
+                                <li><a href="#">Seguimiento</a>
                                 </li>
-                                <li><a href="#">En construcción..</a>
+                                <li><a href="#">Historial</a>
                                 </li>
-                                <li><a href="#">En construcción..</a>
+                                <li><a href="#">Reportes</a>
                                 </li>
-                                <li><a href="#">En construcción..</a>
-                                </li>
-                                <li><a href="#">En construcción..</a>
-                                </li>
-                                <li><a href="#">En construcción..</a>
-                                </li>
-                                <li><a href="#">En construcción..</a>
-                                </li>
-                                <li><a href="#">En construcción..</a>
-                                </li>
+                            
                             </ul>
                         </li>
 

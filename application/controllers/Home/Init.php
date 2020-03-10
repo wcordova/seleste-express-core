@@ -70,4 +70,14 @@ class Init extends CI_Controller {
 		redirect(site_url('login'));
 	}
 
+	public function construccion()
+	{
+        $this->data['menu'] = "";
+		$this->data['sub_menu'] = "";
+		$this->data['vista'] = "en_construccion";
+        
+		$this->load->view('layout/content');
+    }
+    
+
 }
