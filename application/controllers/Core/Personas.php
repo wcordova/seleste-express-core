@@ -18,13 +18,66 @@ class Personas extends CI_Controller {
 	 * map to /index.php/welcome/<method_name>
 	 * @see https://codeigniter.com/user_guide/general/urls.html
 	 */
+	public function __construct()
+	{
+		parent::__construct();
+		$model = array('core/Model_personas');
+
+		$this->load->model($model);
+	}
+
 	public function index()
 	{
-        $this->data['menu'] = "";
-        $this->data['sub_menu'] = "";
-        
-		$this->load->view('layout/content');
-    }
+		$this->data['view'] = "core/personas/index";
+		
+		$this->load->view('layout/content', $this->data);
+	}
+	
+	public function form()
+	{
+		$this->data['view'] = "core/personas/form";
+		$this->data['titulo'] = "Formulario de Persona.";
+		$this->data['subTitulo'] = "Este es el formulario para crear una nueva persona.";
+		$this->data['action'] = site_url('core/personas/create');
+		
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function create()
+	{
+		if($_POST){
+
+			$nombres = $this->input->post('nombres');			
+			$apellidos = $this->input->post('apellidos');			
+			$cui = $this->input->post('cui');			
+			$email = $this->input->post('email');			
+			$telefono = $this->input->post('telefono');			
+			$sexo = $this->input->post('sexo');
+
+			$datos = array(
+				'nombres' => $nombres,
+				'apellidos' => $apellidos,
+				'cui' => $cui,
+				'email' => $email,
+				'telefono' => $telefono,
+				'sexo' => $sexo
+			);
+
+			$result = $this->Model_personas->create($datos);
+			if ($result != false) {
+				$this->session->set_flashdata('eok', 'Registro creado satisfactoriamente');
+			} else {
+				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar crear el registro');
+			}
+			
+
+		}else{
+			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
+		}
+		redirect("core/personas/form");
+	}
+	
+	
     
 
 

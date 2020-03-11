@@ -5,12 +5,13 @@
 <script src="<?= base_url('public/') ?>assets/lib/mprogress/js/mprogress.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/prettify/prettify.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/js/app-ajax-loader.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/parsley/parsley.min.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function(){
         //-initialize the javascript
         App.init();
         App.ajaxLoader();
-        
+        $('form').parsley();
         //-Runs prettify
         prettyPrint();
     });

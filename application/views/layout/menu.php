@@ -9,7 +9,7 @@
                         </li>
                         <li class="parent active"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                             <ul class="sub-menu">
-                                <li class="active"><a href="#">Personas</a>
+                                <li class="active"><a href="<?= site_url('core/personas') ?>">Personas</a>
                                 </li>  
                                 <li><a href="#">Usuarios</a>
                                 </li>  
