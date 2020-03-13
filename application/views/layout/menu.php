@@ -4,38 +4,38 @@
             <div class="left-sidebar-scroll">
                 <div class="left-sidebar-content">
                     <ul class="sidebar-elements">
-                        <li class="divider">Menu</li>
-                        <li class="active"><a href="<?= site_url('home/init/login') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
+                        <li class="divider">Menu </li>
+                        <li class="<?php if(!empty($menu) && $menu == 'init'){ echo "active"; } ?>"><a href="<?= site_url('home/init/login') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
                         </li>
-                        <li class="parent active"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'core'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                             <ul class="sub-menu">
-                                <li class="active"><a href="<?= site_url('core/personas') ?>">Personas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'per'){ echo "active"; } ?>"><a href="<?= site_url('core/personas') ?>">Personas</a>
                                 </li>  
-                                <li><a href="#">Usuarios</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'user'){ echo "active"; } ?>"><a href="#">Usuarios</a>
                                 </li>  
-                                <li><a href="#">Roles</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="#">Roles</a>
                                 </li>                         
                             </ul>
                         </li>
-                        <li class="parent"><a href="#"><i class="icon mdi mdi-face"></i><span>Clasificadores</span></a>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'cla'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
                             <ul class="sub-menu">
-                                <li class=""><a href="#">Tipo Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="#">Tipo Productos</a>
                                 </li>  
-                                <li><a href="#">Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'prod'){ echo "active"; } ?>"><a href="#">Productos</a>
                                 </li>  
-                                <li><a href="#">Impuestos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'imp'){ echo "active"; } ?>"><a href="#">Impuestos</a>
                                 </li>                         
                             </ul>
                         </li>
-                        <li class="parent"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
                             <ul class="sub-menu">
-                                <li><a href="#">Envíos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="#">Envíos</a>
                                 </li>
-                                <li><a href="#">Seguimiento</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="#">Seguimiento</a>
                                 </li>
-                                <li><a href="#">Historial</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
                                 </li>
-                                <li><a href="#">Reportes</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rep'){ echo "active"; } ?>"><a href="#">Reportes</a>
                                 </li>
                             
                             </ul>

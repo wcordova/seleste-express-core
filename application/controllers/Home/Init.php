@@ -60,7 +60,8 @@ class Init extends CI_Controller {
 
 	function principal()
 	{
-		$this->load->view('layout/content');
+		$this->data['menu'] = "init";
+		$this->load->view('layout/content',$this->data);
 	}
 
 	function salir()
@@ -71,9 +72,7 @@ class Init extends CI_Controller {
 	}
 
 	public function construccion()
-	{
-        $this->data['menu'] = "";
-		$this->data['sub_menu'] = "";
+	{        
 		$this->data['vista'] = "en_construccion";
         
 		$this->load->view('layout/content');

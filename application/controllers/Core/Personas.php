@@ -29,6 +29,8 @@ class Personas extends CI_Controller {
 	public function index()
 	{
 		$this->data['view'] = "core/personas/index";
+		$this->data['menu'] = "core";
+		$this->data['sub_menu'] = "per";
 		
 		$this->load->view('layout/content', $this->data);
 	}

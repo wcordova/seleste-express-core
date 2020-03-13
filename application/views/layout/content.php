@@ -24,7 +24,9 @@
             <?php $this->load->view('layout/head'); ?>
             <?php $this->load->view('layout/menu'); ?>
             <div class="be-content">
-                <?php $this->load->view($view); ?>
+                <?php if (!empty($view)): ?>
+                    <?php $this->load->view($view); ?>
+                <?php endif ?>
             </div>
             <?php $this->load->view('layout/sidebar'); ?>
         </div>
