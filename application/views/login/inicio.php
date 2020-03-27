@@ -18,7 +18,7 @@
         <div class="main-content container-fluid">
           <div class="splash-container">
             <div class="card card-border-color card-border-color-primary">
-              <div class="card-header"><img class="logo-img" src="<?= base_url('public/') ?>assets/img/logo-s.png" alt="logo" width="170" height="40"><span class="splash-description">Por favor ingrese su información.</span></div>
+              <div class="card-header"><img class="logo-img" src="<?= base_url('public/') ?>assets/img/logo-xx.png" alt="logo" width="170" height="40"><span class="splash-description">Por favor ingrese su información.</span></div>
               <div class="card-body">
                 <form action="<?= site_url('home/init/login') ?>" method="post">
                   <div class="form-group">

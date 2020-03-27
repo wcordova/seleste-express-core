@@ -13,6 +13,21 @@ class Model_personas extends CI_Model
         parent::__construct();
     }
 
+    public function getData($persona = 0)
+    {
+        if ($persona > 0) {
+            return $this->db
+                ->where('persona', $persona)
+                ->get('seg_personas')
+                ->row();
+        } else {
+            return $this->db
+                        ->get('seg_personas')
+                        ->result();
+        }
+        
+    }
+
     public function create($datos)
     {
         if ($datos) {
@@ -23,4 +38,17 @@ class Model_personas extends CI_Model
             }
         }
     }
+
+    public function edit($persona,$datos)
+    {
+        if ($datos) {
+            $this->db->where('persona', $persona);            
+            if ($this->db->update('seg_personas', $datos)) {
+                return true;             
+            } else {
+                return false;
+            }
+        } 
+    }
+
 }

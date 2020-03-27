@@ -19,31 +19,31 @@ var App = (function () {
         "<'row be-datatable-footer'<'col-sm-5'i><'col-sm-7'p>>"
     } );
 
-    $("#table1").dataTable();
+    $(".table1").dataTable();
 
     //Remove search & paging dropdown
-    $("#table2").dataTable({
+    $(".table2").dataTable({
       pageLength: 6,
       dom:  "<'row be-datatable-body'<'col-sm-12'tr>>" +
             "<'row be-datatable-footer'<'col-sm-5'i><'col-sm-7'p>>"
     });
 
     //Enable toolbar button functions
-    $("#table3").dataTable({
+    $(".table3").dataTable({
       buttons: [
         'copy', 'csv', 'excel', 'pdf', 'print'
       ],
-      "lengthMenu": [[6, 10, 25, 50, -1], [6, 10, 25, 50, "All"]],
+      "lengthMenu": [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
       dom:  "<'row be-datatable-header'<'col-sm-6'l><'col-sm-6 text-right'B>>" +
             "<'row be-datatable-body'<'col-sm-12'tr>>" +
             "<'row be-datatable-footer'<'col-sm-5'i><'col-sm-7'p>>"
     });
 
-    $("#table4").dataTable({
+    $(".table.4").dataTable({
       responsive: true
     });
 
-    $("#table5").dataTable({
+    $(".table5").dataTable({
       responsive: {
         details: {
           display: $.fn.dataTable.Responsive.display.childRowImmediate,
@@ -52,7 +52,7 @@ var App = (function () {
       }
     });
 
-    $("#table6").dataTable({
+    $(".table6").dataTable({
       responsive: {
         details: {
           display: $.fn.dataTable.Responsive.display.modal ({
