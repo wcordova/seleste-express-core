@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description" content="">
     <meta name="author" content="">
-    <link rel="shortcut icon" href="<?= base_url('public/') ?>assets/img/logo-fav.png">
+    <link rel="shortcut icon" href="<?= base_url('public/') ?>assets/img/logo-s.png">
     <title>Seleste Express | Inicio de Sesión</title>
     <link rel="stylesheet" type="text/css" href="<?= base_url('public/') ?>assets/lib/perfect-scrollbar/css/perfect-scrollbar.css"/>
     <link rel="stylesheet" type="text/css" href="<?= base_url('public/') ?>assets/lib/material-design-icons/css/material-design-iconic-font.min.css"/>
