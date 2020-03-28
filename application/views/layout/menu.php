@@ -13,7 +13,7 @@
                                 </li>  
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'user'){ echo "active"; } ?>"><a href="#">Usuarios</a>
                                 </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="#">Roles</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="<?= site_url('core/roles') ?>">Roles</a>
                                 </li>                         
                             </ul>
                         </li>
