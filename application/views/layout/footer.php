@@ -20,15 +20,22 @@
 <script src="<?= base_url('public/') ?>assets/lib/datatables/datatables.net-responsive/js/dataTables.responsive.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/datatables/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/js/app-tables-datatables.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/select2/js/select2.min.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/select2/js/select2.full.min.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-form-elements.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/datetimepicker/js/bootstrap-datetimepicker.min.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/bootstrap-slider/bootstrap-slider.min.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function(){
         //-initialize the javascript
         App.init();
+        App.formElements();  
         App.ajaxLoader();
         $('form').parsley();
         //-Runs prettify
         prettyPrint();
         //dataTables
-        App.dataTables();        
+        App.dataTables();    
+          
     });
 </script>
