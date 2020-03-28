@@ -18,9 +18,19 @@ class Init extends CI_Controller {
 	 * map to /index.php/welcome/<method_name>
 	 * @see https://codeigniter.com/user_guide/general/urls.html
 	 */
+	
+
+	public function __construct()
+	{
+		parent::__construct();
+		$model = array('core/Model_usuarios');
+
+		$this->load->library('usuarios');
+		$this->load->model($model);
+	}
 	public function index()
 	{
-        
+
 		$this->load->view('login/inicio');
 	}
 
@@ -30,30 +40,28 @@ class Init extends CI_Controller {
 		$pass = base64_decode($this->input->post('password'), TRUE);
 
 		$data = array(
-			'a.name'     => $name,
-			'a.pass'	 => sha1($pass),
-			'a.inactivo' => 0
+			'usu.name'     => $name,
+			'usu.pass'	 => sha1($pass),
+			'usu.inactivo' => 0
 		);
 
-		//$resultados = $this->Model_usuario->validar($data);
-		if(true/*$resultados <>""*/){
+		$resultados = $this->Model_usuarios->validar($data);
+		if($resultados <>""){
 
 
-			//$datafacu = $this->Model_cas_centros->getCentro($resultados->usuario);
 
-			//$nombre		= $resultados->nombres.' '.$resultados->apellidos;
-			//$email 		= $resultados->email;
-			//$usuario 	= $resultados->usuario;
+			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
+			$email 		= $resultados->email;
+			$usuario 	= $resultados->usuario;
 			//$user 		= $resultados->name;
-			//$rol 		= $resultados->rol;
+			$rol 		= $resultados->rol;
 			//$tipo 		= $resultados->tipo_persona;
 
-			//$this->usuarios->crearSession('Ok');
-			var_dump($data);
+			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
 			redirect(site_url('Home/init/principal'));
 		}else{
 			$this->session->set_flashdata('ilogin', 'Credenciales Invalidas');
-			redirect(site_url('Home'));
+			redirect(site_url('login'));
 		}	
 
 	}
@@ -66,7 +74,7 @@ class Init extends CI_Controller {
 
 	function salir()
 	{
-		//$this->usuarios->borrarSession();
+		$this->usuarios->borrarSession();
 		session_destroy();
 		redirect(site_url('login'));
 	}
@@ -74,9 +82,9 @@ class Init extends CI_Controller {
 	public function construccion()
 	{        
 		$this->data['vista'] = "en_construccion";
-        
+
 		$this->load->view('layout/content');
-    }
-    
+	}
+
 
 }

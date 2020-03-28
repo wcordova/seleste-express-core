@@ -1,3 +1,4 @@
+<?php $nombre = $this->session->userdata('nombre'); ?>
 <nav class="navbar navbar-expand fixed-top be-top-header">
     <div class="container-fluid">
         <div class="be-navbar-header"><a class="navbar-brand" href="#"></a>
@@ -7,9 +8,9 @@
                 <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" role="button" aria-expanded="false"><img src="<?= base_url('public/') ?>assets/img/avatar.png" alt="Avatar"><span class="user-name">Nombre Usuario</span></a>
                     <div class="dropdown-menu" role="menu">
                         <div class="user-info">
-                            <div class="user-name">Nombre de Usuario</div>
+                            <div class="user-name"><?php echo $nombre; ?></div>
                             <div class="user-position online">Activo</div>
-                        </div><a class="dropdown-item" href="pages-profile.html"><span class="icon mdi mdi-face"></span>Cuenta</a><a class="dropdown-item" href="#"><span class="icon mdi mdi-settings"></span>Configuración</a><a class="dropdown-item" href="<?= site_url('home/init/salir') ?>"><span class="icon mdi mdi-power"></span>Salir</a>
+                        </div><a class="dropdown-item" href="pages-profile.html"><span class="icon mdi mdi-face"></span>Cuenta</a><a class="dropdown-item" href="#"><span class="icon mdi mdi-settings"></span>Configuración</a><a class="dropdown-item" href="<?= site_url('Home/Init/salir') ?>"><span class="icon mdi mdi-power"></span>Salir</a>
                     </div>
                 </li>
             </ul>

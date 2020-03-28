@@ -26,9 +26,7 @@ class Usuarios {
             'nombre'  		=> $nombre,
             'email'   		=> $email,
             'usuario' 		=> $usuario,
-            'user'    		=> $user,
             'rol'			=> $rol,
-            'facultad'      => $facultad,
             'session' 		=> true
         );
         
