@@ -42,7 +42,8 @@ class Init extends CI_Controller {
 		$data = array(
 			'usu.name'     => $name,
 			'usu.pass'	 => sha1($pass),
-			'usu.inactivo' => 0
+			'usu.inactivo' => 0,
+			'usu.fecha_expira >='=> date("Y-m-d H:i:s")
 		);
 
 		$resultados = $this->Model_usuarios->validar($data);
