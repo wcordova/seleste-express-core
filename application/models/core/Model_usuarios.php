@@ -54,12 +54,21 @@ class Model_usuarios extends CI_Model
     public function validar($data)
     {
         return $this->db
-                    ->select('usu.usuario, per.nombres, per.apellidos, per.email, urol.rol')
+                    ->select('usu.usuario, per.nombres, per.apellidos, per.email, usu.rol')
                     ->join('seg_personas per','usu.persona = per.persona','inner')
-                    ->join('seg_usuario_rol urol', 'usu.usuario = urol.usuario', 'inner')
                     ->where($data, false)
                     ->get('seg_usuarios usu')
                     ->row();
+    }
+
+    public function infoUser()
+    {
+        return $this->db
+                    ->select('usu.*, per.nombres, per.apellidos, per.email, usu.rol, rol.nombre as nombreRol')
+                    ->join('seg_personas per','usu.persona = per.persona','inner')
+                    ->join('seg_roles rol','rol.rol = usu.rol','inner')
+                    ->get('seg_usuarios usu')
+                    ->result();
     }
 
 }

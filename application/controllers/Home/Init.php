@@ -43,14 +43,12 @@ class Init extends CI_Controller {
 			'usu.name'     => $name,
 			'usu.pass'	 => sha1($pass),
 			'usu.inactivo' => 0,
-			'usu.fecha_expira >='=> date("Y-m-d H:i:s")
+			'usu.fecha_expira >=' => date("Y-m-d")
 		);
 
 		$resultados = $this->Model_usuarios->validar($data);
+
 		if($resultados <>""){
-
-
-
 			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
 			$email 		= $resultados->email;
 			$usuario 	= $resultados->usuario;
@@ -64,12 +62,13 @@ class Init extends CI_Controller {
 			$this->session->set_flashdata('ilogin', 'Credenciales Invalidas');
 			redirect(site_url('login'));
 		}	
-
+		
 	}
 
 	function principal()
 	{
 		$this->data['menu'] = "init";
+		$this->data['titulo'] = "Bienvido";
 		$this->load->view('layout/content',$this->data);
 	}
 

@@ -5,6 +5,7 @@ $name = "";
 $pass = "";
 $fecha_expira = date("d/m/Y");
 $inactivo = 0;
+$rol = 0;
 
 if (!empty($resultado)) {
     $usuario = $resultado->usuario;
@@ -14,6 +15,7 @@ if (!empty($resultado)) {
     $inactivo = $resultado->inactivo;
     $fecha = strtotime($resultado->fecha_expira);
     $fecha_expira = date("d/m/Y", $fecha);
+    $rol = $resultado->rol;
 }
 
 ?>
@@ -57,6 +59,21 @@ if (!empty($resultado)) {
                         } else {
                         ?>
                             <option value="<?= $row->persona; ?>"><?= $row->nombres . ' ' . $row->apellidos; ?></option>
+                    <?php
+                        }
+                    } ?>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="apellido">Seleccione un rol</label>
+                <select name="rol" id="rol" class="select2" required>
+                    <?php foreach ($roles as $row) {
+                        if ($rol == $row->rol) { ?>
+                            <option value="<?= $row->rol; ?>" selected><?= $row->nombre; ?></option>
+                        <?php
+                        } else {
+                        ?>
+                            <option value="<?= $row->rol; ?>"><?= $row->nombre; ?></option>
                     <?php
                         }
                     } ?>
