@@ -114,7 +114,8 @@ class Usuarios extends CI_Controller {
 					'name' => $name,
 					'pass' => sha1($pass),
 					'fecha_expira' => $timestamp,
-					'user_add' => 1,
+					'user_update' => 1,
+                	'date_update' => date("Y-m-d H:i:s"),
 					'inactivo' => $inactivo
 			);
 

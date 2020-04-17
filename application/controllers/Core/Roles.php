@@ -97,7 +97,8 @@ class Roles extends CI_Controller {
 				'nombre' => $nombre,
 				'descripcion' => $descripcion,
 				'inactivo' => $inactivo,
-				'user_add' => 1
+				'user_update' => 1,
+                'date_update' => date("Y-m-d H:i:s")
 			);
 
 

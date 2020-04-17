@@ -111,6 +111,8 @@ class Personas extends CI_Controller {
 				'email' => $email,
 				'telefono' => $telefono,
 				'sexo' => $sexo,
+				'user_update' => 1,
+                'date_update' => date("Y-m-d H:i:s"),
 				'inactivo' => $inactivo
 			);
 
