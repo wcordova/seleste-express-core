@@ -2,12 +2,12 @@
     <div class="card-header">Listado de Paises <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('cla/paises/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
-        <table class="table table-striped table-hover table-fw-widget table5">
+        <table id="tablePaises" class="table table-striped table-hover table-fw-widget">
             <thead>
                 <tr>
                     <th>Id</th>
                     <th>Nombre</th>
-                    <th>Estado</th>
+                    <th>estado</th>
                     <th></th>
                 </tr>
             </thead>
@@ -20,7 +20,7 @@
                                 } ?>">
                         <td><?= $row->pais; ?></td>
                         <td><?= $row->nombre; ?></td>
-                        <td><?php if ($row->inactivo == 0) {
+                        <td id="estado"><?php if ($row->inactivo == 0) {
                                 echo "Activo";
                             } else {
                                 echo "Inactivo";
