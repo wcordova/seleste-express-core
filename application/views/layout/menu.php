@@ -22,13 +22,9 @@
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="<?= site_url('cla/tipo_producto') ?>">Tipo Productos</a>
                                 </li>  
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'prod'){ echo "active"; } ?>"><a href="#">Productos</a>
-                                </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'imp'){ echo "active"; } ?>"><a href="#">Impuestos</a>
-                                </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>">Paises</a>
-                                </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'ciudad'){ echo "active"; } ?>"><a href="#">Ciudades</a>
-                                </li>                         
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>">Destinos</a>
+                                </li>                          
                             </ul>
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
@@ -40,8 +36,7 @@
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rep'){ echo "active"; } ?>"><a href="#">Reportes</a>
-                                </li>
-                            
+                                </li>                            
                             </ul>
                         </li>
 

@@ -64,7 +64,7 @@ class Tipo_producto extends CI_Controller {
 
 			$datos = array(
 				'nombre' => $nombre,
-				'user_add' => 1
+				'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_tipo_producto->create($datos);
@@ -92,7 +92,7 @@ class Tipo_producto extends CI_Controller {
 			$datos = array(
 				'nombre' => $nombre,
 				'inactivo' => $inactivo,
-                'user_update' => 1,
+                'user_update' => $this->session->userdata('usuario'),
                 'date_update' => date("Y-m-d H:i:s")
 			);
 

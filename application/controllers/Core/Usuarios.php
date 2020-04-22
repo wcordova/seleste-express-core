@@ -77,7 +77,7 @@ class Usuarios extends CI_Controller {
 					'name' => $name,
 					'pass' => sha1($pass),
 					'fecha_expira' => $timestamp,
-					'user_add' => 1
+					'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_usuarios->create($datos);
@@ -114,7 +114,7 @@ class Usuarios extends CI_Controller {
 					'name' => $name,
 					'pass' => sha1($pass),
 					'fecha_expira' => $timestamp,
-					'user_update' => 1,
+					'user_update' => $this->session->userdata('usuario'),
                 	'date_update' => date("Y-m-d H:i:s"),
 					'inactivo' => $inactivo
 			);

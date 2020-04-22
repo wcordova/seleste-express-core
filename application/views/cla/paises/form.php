@@ -47,7 +47,7 @@ if (!empty($resultado)) {
                 <input class="form-control" id="nombre" name="nombre" type="text" value="<?= $nombre; ?>" placeholder="Ingrese el nombre" required>
             </div>
            
-            <?php if($pais > 0): ?>
+            <?php if($pais != ""): ?>
                 <div class="form-group">
                     <label for="estado">Estado</label>
                     <div class="form-check mt-1">
@@ -67,5 +67,10 @@ if (!empty($resultado)) {
                     </p>
             </div>
         </form>
+    </div>
+    <div class="card-body">
+        <?php 
+        $this->load->view('cla/ciudades/index', $resultado);
+        ?>
     </div>
 </div>

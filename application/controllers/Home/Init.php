@@ -52,9 +52,7 @@ class Init extends CI_Controller {
 			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
 			$email 		= $resultados->email;
 			$usuario 	= $resultados->usuario;
-			//$user 		= $resultados->name;
 			$rol 		= $resultados->rol;
-			//$tipo 		= $resultados->tipo_persona;
 
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
 			redirect(site_url('Home/init/principal'));

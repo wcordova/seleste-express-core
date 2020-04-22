@@ -7,7 +7,7 @@
                 <tr>
                     <th>Id</th>
                     <th>Nombre</th>
-                    <th>estado</th>
+                    <th>Estado</th>
                     <th></th>
                 </tr>
             </thead>

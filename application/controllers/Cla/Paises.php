@@ -22,7 +22,7 @@ class Paises extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
-		$model = array('cla/Model_paises');		
+		$model = array('cla/Model_paises','cla/Model_ciudades');		
 
 		$this->load->model($model);
 	}
@@ -44,7 +44,7 @@ class Paises extends CI_Controller {
 		$this->data['view'] = "cla/paises/form";
 		$this->data['menu'] = "cla";
 		$this->data['sub_menu'] = "pais";
-		$this->data['subTitulo'] = "Este es el formulario para crear una nuevo pais.";
+		$this->data['subTitulo'] = "Este es el formulario para crear un nuevo pais.";
 		$this->data['action'] = site_url('cla/paises/create');
 		$this->data['resultado'] = null;
 
@@ -66,7 +66,7 @@ class Paises extends CI_Controller {
 			$datos = array(
                 'pais' => $pais,
 				'nombre' => $nombre,
-				'user_add' => 1
+				'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_paises->create($datos);
@@ -94,7 +94,7 @@ class Paises extends CI_Controller {
 			$datos = array(
 				'nombre' => $nombre,
 				'inactivo' => $inactivo,
-                'user_update' => 1,
+                'user_update' => $this->session->userdata('usuario'),
                 'date_update' => date("Y-m-d H:i:s")
 			);
 
