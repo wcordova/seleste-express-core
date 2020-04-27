@@ -2,7 +2,7 @@
     <div class="card-header">Listado de productos <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('cla/productos/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
-        <table id="" class="table table-striped table-hover table-fw-widget table1">
+        <table id="" class="table table-striped table-hover table-fw-widget table3">
             <thead>
                 <tr>
                     <th>Id</th>

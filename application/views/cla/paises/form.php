@@ -70,7 +70,10 @@ if (!empty($resultado)) {
     </div>
     <div class="card-body">
         <?php 
-        $this->load->view('cla/ciudades/index', $resultado);
+        if($pais != ""){
+            $this->load->view('cla/ciudades/index', $resultado);
+        }  
+        
         ?>
     </div>
 </div>

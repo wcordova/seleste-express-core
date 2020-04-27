@@ -24,6 +24,8 @@
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'producto'){ echo "active"; } ?>"><a href="<?= site_url('cla/productos') ?>">Productos</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>">Destinos</a>
+                                </li> 
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tarifas'){ echo "active"; } ?>"><a href="<?= site_url('cla/tarifas') ?>">Tarifas</a>
                                 </li>                          
                             </ul>
                         </li>
