@@ -42,7 +42,7 @@ class Usuarios extends CI_Controller {
 	{
 		$this->data['titulo'] = "Mantenimiento de usuarios";
 		$this->data['menu'] = "core";
-		$this->data['sub_menu'] = "per";
+		$this->data['sub_menu'] = "user";
 		$this->data['view'] = "core/usuarios/form";
 		$this->data['titulo'] = "Formulario de Persona.";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nueva persona.";

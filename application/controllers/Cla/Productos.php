@@ -123,6 +123,13 @@ class Productos extends CI_Controller {
 		}
 		
 	}	
+
+	public function getProductos()
+	{
+        $tipo_producto = $this->input->post('tipo_producto');
+        $productos = $this->Model_productos->cargarProductos($tipo_producto);
+        echo json_encode($productos, JSON_PRETTY_PRINT);        
+	}
 	
 	
     

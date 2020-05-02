@@ -51,4 +51,13 @@ class Model_productos extends CI_Model
         } 
     }
 
+    public function cargarProductos($tipo_producto)
+    {
+        return $this->db 
+                    ->where('tipo_producto',$tipo_producto)
+                    ->where('inactivo',0)
+                    ->get('cla_productos')
+                    ->result();
+    }
+
 }

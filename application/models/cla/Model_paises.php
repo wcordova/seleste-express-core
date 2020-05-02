@@ -28,6 +28,14 @@ class Model_paises extends CI_Model
         
     }
 
+    public function getPaises()
+    {
+        return $this->db
+                    ->where('inactivo',0)
+                    ->get('cla_paises')
+                    ->result();
+    }
+
     public function create($datos)
     {
         if ($datos) {

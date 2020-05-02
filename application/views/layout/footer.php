@@ -25,6 +25,8 @@
 <script src="<?= base_url('public/') ?>assets/js/app-form-elements.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/datetimepicker/js/bootstrap-datetimepicker.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/bootstrap-slider/bootstrap-slider.min.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/jquery.maskedinput/jquery.maskedinput.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-form-masks.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function(){
         //-initialize the javascript
@@ -40,6 +42,8 @@
         $("#tablePaises").dataTable({
             "order": [[2,"asc"]]
         }); 
+        
+        App.masks();
           
     });
 </script>

@@ -50,6 +50,13 @@ class Ciudades extends CI_Controller {
 
     }
 
+    public function getCiudades()
+	{
+        $pais = $this->input->post('pais');
+        $ciudades = $this->Model_ciudades->cargarCuidades($pais);
+        echo json_encode($ciudades, JSON_PRETTY_PRINT);        
+	}
+
 
     
 

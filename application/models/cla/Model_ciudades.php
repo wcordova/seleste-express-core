@@ -44,6 +44,15 @@ class Model_ciudades extends CI_Model
                     ->result();
     }
 
+    public function cargarCuidades($pais)
+    {
+        return $this->db                    
+                    ->where('pais',$pais)
+                    ->where('inactivo',0)
+                    ->get('cla_ciudades')
+                    ->result();
+    }
+
     public function create($datos)
     {
         if ($datos) {

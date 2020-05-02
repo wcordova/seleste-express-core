@@ -51,4 +51,18 @@ class Model_tarifas extends CI_Model
         } 
     }
 
+    public function getDatosPorPais($pais)
+    {
+        return $this->db 
+                    ->select('a.*, b.nombre as des_tipo_producto, c.nombre as des_producto, d.nombre as des_ciudad')
+                    ->join('cla_tipo_producto b','b.tipo_producto = a.tipo_producto','inner')
+                    ->join('cla_productos c','c.producto = a.producto','inner')
+                    ->join('cla_ciudades d','d.ciudad = a.ciudad','left')
+                    ->where('a.pais',$pais)
+                    ->order_by('a.tipo_producto, a.producto')
+                    ->get('cla_tarifas a')
+                    ->result();
+
+    }
+
 }
