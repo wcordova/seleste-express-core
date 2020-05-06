@@ -23,6 +23,7 @@ class Tipo_cambio extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('cla/Model_tipo_cambio');
 
 		$this->load->model($model);

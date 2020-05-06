@@ -22,6 +22,7 @@ class Tarifas extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('cla/Model_tarifas','cla/Model_tipo_producto','cla/Model_productos','cla/Model_paises','cla/Model_ciudades');		
 
 		$this->load->model($model);

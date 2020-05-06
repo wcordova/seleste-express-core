@@ -30,7 +30,6 @@ class Init extends CI_Controller {
 	}
 	public function index()
 	{
-
 		$this->load->view('login/inicio');
 	}
 
@@ -65,6 +64,7 @@ class Init extends CI_Controller {
 
 	function principal()
 	{
+		hay_usuario();
 		$this->data['menu'] = "init";
 		$this->data['titulo'] = "Bienvido";
 		$this->load->view('layout/content',$this->data);

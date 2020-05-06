@@ -13,8 +13,8 @@
         <div class="tab-navigation">
             <ul class="nav nav-tabs nav-justified" role="tablist">
                 <li class="nav-item" role="presentation"><a class="nav-link" href="#tab1" aria-controls="tab1" role="tab" data-toggle="tab">Actividad</a></li>
-                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Hoy</a></li>
-                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Hoy</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
             </ul>
         </div>
         <div class="tab-panel">
@@ -37,7 +37,7 @@
                         </div>  
                     </div>  
                 </div>
-                <div class="tab-pane tab-todo active" id="tab2" role="tabpanel">
+                <div class="tab-pane tab-todo" id="tab2" role="tabpanel">
                     <div class="todo-container">
                         <div class="todo-wrapper">
                             <div class="be-scroller-todo">
@@ -66,7 +66,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="tab-pane tab-settings" id="tab3" role="tabpanel">
+                <div class="tab-pane tab-settings active" id="tab3" role="tabpanel">
                     <div class="settings-wrapper">
                         <div class="settings-wrapper">
                             <div class="be-scroller-settings"><span class="category-title">General</span>

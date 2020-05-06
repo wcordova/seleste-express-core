@@ -22,6 +22,7 @@ class Productos extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('cla/Model_tipo_producto','cla/Model_productos');		
 
 		$this->load->model($model);

@@ -22,6 +22,7 @@ class Personas extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('core/Model_personas');		
 
 		$this->load->model($model);

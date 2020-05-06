@@ -22,6 +22,7 @@ class Usuarios extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('core/Model_usuarios','core/Model_personas','core/Model_roles');		
 
 		$this->load->model($model);

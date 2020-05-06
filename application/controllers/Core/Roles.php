@@ -22,6 +22,7 @@ class Roles extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('core/Model_roles');		
 
 		$this->load->model($model);
