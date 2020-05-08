@@ -9,7 +9,7 @@
                 <div class="left-sidebar-content">
                     <ul class="sidebar-elements">
                         <li class="divider">Menu </li>
-                        <li class="<?php if(!empty($menu) && $menu == 'init'){ echo "active"; } ?>"><a href="<?= site_url('home/init/login') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
+                        <li class="<?php if(!empty($menu) && $menu == 'init'){ echo "active"; } ?>"><a href="<?= site_url('home/init/principal') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'core'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                             <ul class="sub-menu">
