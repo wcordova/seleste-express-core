@@ -46,13 +46,13 @@ class Tarifas extends CI_Controller {
 		$this->data['menu'] = "cla";
 		$this->data['sub_menu'] = "tarifa";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nueva tarifa.";
-		$this->data['action'] = site_url('Cla/tarifas/create');
+		$this->data['action'] = site_url('cla/tarifas/create');
 		$this->data['resultado'] = null;
 		$this->data['tipo_productos'] = $this->Model_tipo_producto->getData();
 		$this->data['paises'] = $this->Model_paises->getPaises();
 
 		if ($tarifa != "") {
-			$this->data['action'] = site_url('Cla/tarifas/edit');
+			$this->data['action'] = site_url('cla/tarifas/edit');
 			$this->data['resultado'] = $this->Model_tarifas->getData($tarifa);
 		}
 		
@@ -97,7 +97,7 @@ class Tarifas extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}
-		redirect("Cla/tarifas/form");
+		redirect("cla/tarifas/form");
 	}
 
 	public function edit()
@@ -129,16 +129,16 @@ class Tarifas extends CI_Controller {
 
 			if ($this->Model_tarifas->edit($tarifa,$datos)) {
 				$this->session->set_flashdata('eok', 'Registro editado satisfactoriamente');
-				redirect("Cla/tarifas/form/".$producto);
+				redirect("cla/tarifas/form/".$producto);
 			} else {
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar editar el registro');
-				redirect("Cla/tarifas/form/".$producto);
+				redirect("cla/tarifas/form/".$producto);
 			}
 			
 
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al editar el registro, contacte al administrador');
-			redirect("Cla/tarifas/form");
+			redirect("cla/tarifas/form");
 		}
 		
 	}

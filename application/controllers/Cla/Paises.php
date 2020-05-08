@@ -46,11 +46,11 @@ class Paises extends CI_Controller {
 		$this->data['menu'] = "cla";
 		$this->data['sub_menu'] = "pais";
 		$this->data['subTitulo'] = "Este es el formulario para crear un nuevo pais.";
-		$this->data['action'] = site_url('Cla/paises/create');
+		$this->data['action'] = site_url('cla/paises/create');
 		$this->data['resultado'] = null;
 
 		if ($pais != "") {
-			$this->data['action'] = site_url('Cla/paises/edit');
+			$this->data['action'] = site_url('cla/paises/edit');
 			$this->data['resultado'] = $this->Model_paises->getData($pais);
 		}
 		
@@ -81,7 +81,7 @@ class Paises extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}
-		redirect("Cla/paises/form");
+		redirect("cla/paises/form");
 	}
 
 	public function edit()
@@ -102,16 +102,16 @@ class Paises extends CI_Controller {
 
 			if ($this->Model_paises->edit($pais,$datos)) {
 				$this->session->set_flashdata('eok', 'Registro editado satisfactoriamente');
-				redirect("Cla/paises/form/".$pais);
+				redirect("cla/paises/form/".$pais);
 			} else {
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar editar el registro');
-				redirect("Cla/paises/form/".$pais);
+				redirect("cla/paises/form/".$pais);
 			}
 			
 
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
-			redirect("Cla/paises/form");
+			redirect("cla/paises/form");
 		}
 		
 	}	

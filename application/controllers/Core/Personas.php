@@ -47,11 +47,11 @@ class Personas extends CI_Controller {
 		$this->data['view'] = "core/personas/form";
 		$this->data['titulo'] = "Formulario de Persona.";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nueva persona.";
-		$this->data['action'] = site_url('Core/personas/create');
+		$this->data['action'] = site_url('core/personas/create');
 		$this->data['resultado'] = null;
 
 		if ($persona > 0) {
-			$this->data['action'] = site_url('Core/personas/edit');
+			$this->data['action'] = site_url('core/personas/edit');
 			$this->data['resultado'] = $this->Model_personas->getData($persona);
 		}
 		
@@ -90,7 +90,7 @@ class Personas extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}
-		redirect("Core/personas/form");
+		redirect("core/personas/form");
 	}
 
 	public function edit()
@@ -120,16 +120,16 @@ class Personas extends CI_Controller {
 
 			if ($this->Model_personas->edit($persona,$datos)) {
 				$this->session->set_flashdata('eok', 'Registro editado satisfactoriamente');
-				redirect("Core/personas/form/".$persona);
+				redirect("core/personas/form/".$persona);
 			} else {
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar editar el registro');
-				redirect("Core/personas/form/".$persona);
+				redirect("core/personas/form/".$persona);
 			}
 			
 
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
-			redirect("Core/personas/form");
+			redirect("core/personas/form");
 		}
 		
 	}	

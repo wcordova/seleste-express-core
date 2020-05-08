@@ -39,7 +39,7 @@ $resultados = $this->Model_ciudades->getCiudades($resultado->pais);
     function cambiarEstado(value){
         console.log("ciudad " + value);
         $.ajax({
-	          	url:'<?= site_url('Cla/Ciudades/cambiarEstado') ?>',
+	          	url:'<?= site_url('cla/Ciudades/cambiarEstado') ?>',
 	          	method: "post",
 	          	dataType : 'json',
 	          	data: { ciudad: value },          	

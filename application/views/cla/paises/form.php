@@ -63,7 +63,7 @@ if (!empty($resultado)) {
             <div class="row pt-3">
                     <p class="text-right">
                         <button class="btn btn-space btn-primary" type="submit">Guardar</button>
-                        <button onclick="location.href='<?= site_url('Cla/paises'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
+                        <button onclick="location.href='<?= site_url('cla/paises'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
                     </p>
             </div>
         </form>

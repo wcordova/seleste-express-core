@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de usuarios <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('Core/usuarios/form'); ?>'"> Agregar</button>
+    <div class="card-header">Listado de usuarios <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('core/usuarios/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -24,7 +24,7 @@
                         <td><?= date("d/m/Y",strtotime($row->fecha_expira)); ?></td>
                         <td><?php if($row->inactivo == 0){ echo "Activo"; }else{ echo "Inactivo"; } ?></td>
                         <td class="actions">
-                            <a class="icon" href="<?= site_url('Core/usuarios/form/'.$row->usuario); ?>"><i class="mdi mdi-edit"></i></a>                          
+                            <a class="icon" href="<?= site_url('core/usuarios/form/'.$row->usuario); ?>"><i class="mdi mdi-edit"></i></a>                          
                         </td>
                     </tr>
                 <?php endforeach; ?>

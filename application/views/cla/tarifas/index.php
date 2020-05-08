@@ -1,5 +1,5 @@
 <div class="">
-    <div class="card-header">Listado de tarifas <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('Cla/tarifas/form'); ?>'"> Agregar</button>
+    <div class="card-header">Listado de tarifas <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('cla/tarifas/form'); ?>'"> Agregar</button>
     </div>
     <div class="main-content container-fluid">
         <div class="tab-container">
@@ -45,7 +45,7 @@
                                                 </div>
                                             </td>
                                             <td class="actions">
-                                                <a class="icon" href="<?= site_url('Cla/tarifas/form/' . $result->tarifa); ?>"><i class="mdi mdi-edit"></i></a>
+                                                <a class="icon" href="<?= site_url('cla/tarifas/form/' . $result->tarifa); ?>"><i class="mdi mdi-edit"></i></a>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
