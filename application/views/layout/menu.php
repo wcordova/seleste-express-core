@@ -1,3 +1,7 @@
+<?php
+    $nuevo = '<span class="badge badge-primary float-right">New</span>';
+?>
+
 <div class="be-left-sidebar">
     <div class="left-sidebar-wrapper"><a class="left-sidebar-toggle" href="#">Dashboard</a>
         <div class="left-sidebar-spacer">
@@ -19,18 +23,20 @@
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'cla'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
                             <ul class="sub-menu">
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="<?= site_url('cla/tipo_producto') ?>">Tipo Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="<?= site_url('cla/tipo_producto') ?>"><?= $nuevo ?>Tipo Productos</a>
                                 </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'producto'){ echo "active"; } ?>"><a href="<?= site_url('cla/productos') ?>">Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'producto'){ echo "active"; } ?>"><a href="<?= site_url('cla/productos') ?>"><?= $nuevo ?>Productos</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>">Destinos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>"><?= $nuevo ?>Destinos</a>
                                 </li> 
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tarifa'){ echo "active"; } ?>"><a href="<?= site_url('cla/tarifas') ?>">Tarifas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tarifa'){ echo "active"; } ?>"><a href="<?= site_url('cla/tarifas') ?>"><?= $nuevo ?>Tarifas</a>
                                 </li>                          
                             </ul>
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
                             <ul class="sub-menu">
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cli'){ echo "active"; } ?>"><a href="#"></i>Clientes</a>
+                                </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="#">Envíos</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="#">Seguimiento</a>

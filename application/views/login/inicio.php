@@ -23,7 +23,7 @@
               <h4 style="color: red"><?= $this->session->flashdata('ilogin'); ?></h4>
             </div>
             <div class="card-body">
-              <form action="<?= site_url('Home/Init/login') ?>" method="post">
+              <form action="<?= site_url('home/init/login') ?>" method="post">
                 <div class="form-group">
                   <input class="form-control" id="username" name="username" type="text" placeholder="Usuario" autocomplete="off">
                 </div>

@@ -54,7 +54,7 @@ class Init extends CI_Controller {
 			$rol 		= $resultados->rol;
 
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
-			redirect(site_url('Home/init/principal'));
+			redirect(site_url('home/init/principal'));
 		}else{
 			$this->session->set_flashdata('ilogin', 'Credenciales Invalidas');
 			redirect(site_url('login'));
