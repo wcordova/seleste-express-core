@@ -46,11 +46,11 @@ class Tipo_producto extends CI_Controller {
 		$this->data['menu'] = "cla";
 		$this->data['sub_menu'] = "tipoProd";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nuevo tipo de producto.";
-		$this->data['action'] = site_url('cla/tipo_producto/create');
+		$this->data['action'] = site_url('Cla/tipo_producto/create');
 		$this->data['resultado'] = null;
 
 		if ($tipo_producto > 0) {
-			$this->data['action'] = site_url('cla/tipo_producto/edit');
+			$this->data['action'] = site_url('Cla/tipo_producto/edit');
 			$this->data['resultado'] = $this->Model_tipo_producto->getData($tipo_producto);
 		}
 		
@@ -79,7 +79,7 @@ class Tipo_producto extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}
-		redirect("cla/tipo_producto/form");
+		redirect("Cla/tipo_producto/form");
 	}
 
 	public function edit()
@@ -100,16 +100,16 @@ class Tipo_producto extends CI_Controller {
 
 			if ($this->Model_tipo_producto->edit($tipo_producto,$datos)) {
 				$this->session->set_flashdata('eok', 'Registro editado satisfactoriamente');
-				redirect("cla/tipo_producto/form/".$tipo_producto);
+				redirect("Cla/tipo_producto/form/".$tipo_producto);
 			} else {
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar editar el registro');
-				redirect("cla/tipo_producto/form/".$tipo_producto);
+				redirect("Cla/tipo_producto/form/".$tipo_producto);
 			}
 			
 
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
-			redirect("cla/tipo_producto/form");
+			redirect("Cla/tipo_producto/form");
 		}
 		
 	}	

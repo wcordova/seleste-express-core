@@ -5,27 +5,27 @@
                 <div class="left-sidebar-content">
                     <ul class="sidebar-elements">
                         <li class="divider">Menu </li>
-                        <li class="<?php if(!empty($menu) && $menu == 'init'){ echo "active"; } ?>"><a href="<?= site_url('home/init/login') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
+                        <li class="<?php if(!empty($menu) && $menu == 'init'){ echo "active"; } ?>"><a href="<?= site_url('Home/init/principal') ?>"><i class="icon mdi mdi-home"></i><span>Inicio</span></a>
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'core'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                             <ul class="sub-menu">
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'per'){ echo "active"; } ?>"><a href="<?= site_url('core/personas') ?>">Personas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'per'){ echo "active"; } ?>"><a href="<?= site_url('Core/personas') ?>">Personas</a>
                                 </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'user'){ echo "active"; } ?>"><a href="<?= site_url('core/usuarios') ?>">Usuarios</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'user'){ echo "active"; } ?>"><a href="<?= site_url('Core/usuarios') ?>">Usuarios</a>
                                 </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="<?= site_url('core/roles') ?>">Roles</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="<?= site_url('Core/roles') ?>">Roles</a>
                                 </li>                         
                             </ul>
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'cla'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
                             <ul class="sub-menu">
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="<?= site_url('cla/tipo_producto') ?>">Tipo Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tipoProd'){ echo "active"; } ?>"><a href="<?= site_url('Cla/tipo_producto') ?>">Tipo Productos</a>
                                 </li>  
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'producto'){ echo "active"; } ?>"><a href="<?= site_url('cla/productos') ?>">Productos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'producto'){ echo "active"; } ?>"><a href="<?= site_url('Cla/productos') ?>">Productos</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('cla/paises') ?>">Destinos</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'pais'){ echo "active"; } ?>"><a href="<?= site_url('Cla/paises') ?>">Destinos</a>
                                 </li> 
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tarifa'){ echo "active"; } ?>"><a href="<?= site_url('cla/tarifas') ?>">Tarifas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'tarifa'){ echo "active"; } ?>"><a href="<?= site_url('Cla/tarifas') ?>">Tarifas</a>
                                 </li>                          
                             </ul>
                         </li>

@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de Personas <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('core/personas/form'); ?>'"> Agregar</button>
+    <div class="card-header">Listado de Personas <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('Core/personas/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -24,7 +24,7 @@
                         <td><?= $row->sexo; ?></td>
                         <td><?php if($row->inactivo == 0){ echo "Activo"; }else{ echo "Inactivo"; } ?></td>
                         <td class="actions">
-                            <a class="icon" href="<?= site_url('core/personas/form/'.$row->persona); ?>"><i class="mdi mdi-edit"></i></a>                          
+                            <a class="icon" href="<?= site_url('Core/personas/form/'.$row->persona); ?>"><i class="mdi mdi-edit"></i></a>                          
                         </td>
                     </tr>
                 <?php endforeach; ?>

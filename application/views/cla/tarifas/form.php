@@ -151,7 +151,7 @@ if (!empty($resultado)) {
             <div class="row pt-3">
                 <p class="text-right">
                     <button class="btn btn-space btn-primary" type="submit">Guardar</button>
-                    <button onclick="location.href='<?= site_url('cla/tarifas'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
+                    <button onclick="location.href='<?= site_url('Cla/tarifas'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
                 </p>
             </div>
         </form>
@@ -168,7 +168,7 @@ if (!empty($resultado)) {
     function cargarCiudad(value) {
         let ciudad = '<?= $ciudad ?>';
         $.ajax({
-            url: '<?= site_url('cla/ciudades/getCiudades') ?>',
+            url: '<?= site_url('Cla/ciudades/getCiudades') ?>',
             method: "POST",
             dataType: "json",
             data: { pais: value },               
@@ -194,7 +194,7 @@ if (!empty($resultado)) {
     function cargarProducto(value) {
         let tipo_producto = '<?= $producto ?>';
         $.ajax({
-            url: '<?= site_url('cla/productos/getProductos') ?>',
+            url: '<?= site_url('Cla/productos/getProductos') ?>',
             method: "POST",
             dataType: "json",
             data: { tipo_producto: value },               

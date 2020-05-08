@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de Roles <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('core/roles/form'); ?>'"> Agregar</button>
+    <div class="card-header">Listado de Roles <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('Core/roles/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -20,7 +20,7 @@
                         <td><?= $row->descripcion; ?></td>
                         <td><?php if($row->inactivo == 0){ echo "Activo"; }else{ echo "Inactivo"; } ?></td>
                         <td class="actions">
-                            <a class="icon" href="<?= site_url('core/roles/form/'.$row->rol); ?>"><i class="mdi mdi-edit"></i></a>                          
+                            <a class="icon" href="<?= site_url('Core/roles/form/'.$row->rol); ?>"><i class="mdi mdi-edit"></i></a>                          
                         </td>
                     </tr>
                 <?php endforeach; ?>

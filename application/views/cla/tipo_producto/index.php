@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de Tipo Productos <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('cla/tipo_producto/form'); ?>'"> Agregar</button>
+    <div class="card-header">Listado de Tipo Productos <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('Cla/tipo_producto/form'); ?>'"> Agregar</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -26,7 +26,7 @@
                                 echo "Inactivo";
                             } ?></td>
                         <td class="actions">
-                            <a class="icon" href="<?= site_url('cla/tipo_producto/form/' . $row->tipo_producto); ?>"><i class="mdi mdi-edit"></i></a>
+                            <a class="icon" href="<?= site_url('Cla/tipo_producto/form/' . $row->tipo_producto); ?>"><i class="mdi mdi-edit"></i></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -104,7 +104,7 @@
 <script type="text/javascript">
     function actualizarCambio(value){
         $.ajax({
-            url: '<?= site_url('cla/tipo_cambio/actualizarTipoCambio') ?>',
+            url: '<?= site_url('Cla/tipo_cambio/actualizarTipoCambio') ?>',
             method: "POST",
             dataType: "json",
             data: { cambio: value },               

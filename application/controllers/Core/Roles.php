@@ -47,11 +47,11 @@ class Roles extends CI_Controller {
 		$this->data['view'] = "core/roles/form";
 		$this->data['titulo'] = "Formulario de Rol.";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nuevo rol.";
-		$this->data['action'] = site_url('core/roles/create');
+		$this->data['action'] = site_url('Core/roles/create');
 		$this->data['resultado'] = null;
 
 		if ($rol > 0) {
-			$this->data['action'] = site_url('core/roles/edit');
+			$this->data['action'] = site_url('Core/roles/edit');
 			$this->data['resultado'] = $this->Model_roles->getData($rol);
 		}
 		
@@ -82,7 +82,7 @@ class Roles extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}
-		redirect("core/roles/form");
+		redirect("Core/roles/form");
 	}
 
 	public function edit()
@@ -105,16 +105,16 @@ class Roles extends CI_Controller {
 
 			if ($this->Model_roles->edit($rol,$datos)) {
 				$this->session->set_flashdata('eok', 'Registro editado satisfactoriamente');
-				redirect("core/roles/form/".$rol);
+				redirect("Core/roles/form/".$rol);
 			} else {
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar editar el registro');
-				redirect("core/roles/form/".$rol);
+				redirect("Core/roles/form/".$rol);
 			}
 			
 
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
-			redirect("core/roles/form");
+			redirect("Core/roles/form");
 		}
 		
 	}	
