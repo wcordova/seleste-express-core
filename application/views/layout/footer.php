@@ -27,6 +27,8 @@
 <script src="<?= base_url('public/') ?>assets/lib/bootstrap-slider/bootstrap-slider.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/jquery.maskedinput/jquery.maskedinput.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/js/app-form-masks.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/fuelux/js/wizard.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-form-wizard.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function(){
         //-initialize the javascript
@@ -38,6 +40,7 @@
         prettyPrint();
         //dataTables
         App.dataTables();    
+        App.wizard();
 
         $("#tablePaises").dataTable({
             "order": [[2,"asc"]]

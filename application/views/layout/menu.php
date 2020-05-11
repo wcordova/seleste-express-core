@@ -37,8 +37,8 @@
                             <ul class="sub-menu">
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cli'){ echo "active"; } ?>"><a href="#"></i>Clientes</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="#">Envíos</a>
-                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i>Ordenes</a>
+                                </li>                                
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="#">Seguimiento</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
