@@ -50,16 +50,26 @@ class Init extends CI_Controller {
 
 		$resultados = $this->Model_usuarios->validar($data);
 
-		if($resultados <>""){
+		if($resultados <>""){		
+
+			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
+
+			if ($cambioDelDia == null) {
+				$resultado = $this->actualizarTipoCambio();
+				if ($resultado == "Error") {
+					echo "No se actualizo : ".$resultado;
+				} else {
+					echo "Se actualizo: ".$resultado;
+				}
+				
+			}else{
+				echo "Esta actualizado";
+			}
+
 			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
 			$email 		= $resultados->email;
 			$usuario 	= $resultados->usuario;
 			$rol 		= $resultados->rol;
-
-			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
-			if ($cambioDelDia == null) {
-				$this->actualizarTipoCambio();
-			}
 			
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
 			//redirect(site_url('home/init/principal'));
@@ -117,14 +127,14 @@ class Init extends CI_Controller {
 				echo $err;
 			} else {
 				$isResult = true;
-				$this->establecerTipoCambio($result);
+				$resultado = $this->establecerTipoCambio($result);
 			}
 		}
 
-		if ($isResult) {
-			echo "Exito";
+		if ($isResult && $resultado != "false") {
+			return $resultado;
 		} else {
-			echo "Error";
+			return "Error";
 		}
 		
 
@@ -156,12 +166,12 @@ class Init extends CI_Controller {
 				);
 
 			if ($this->Model_tipo_cambio->create($datos)) {
-				return true;
+				return $cambio;
 			}else{
-				return false;
+				return "false";
 			}
 		}else{
-			return false;
+			return "false";
 		}
 
 
