@@ -24,7 +24,7 @@ class Orden extends CI_Controller {
 	{
 		parent::__construct();
 		hay_usuario();
-		$model = array('neg/Model_orden');
+		$model = array('neg/Model_orden','cla/Model_ciudades');
 
 		$this->load->model($model);
 	}
@@ -35,6 +35,7 @@ class Orden extends CI_Controller {
 		$this->data['view'] = "neg/orden/index";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "orden";
+		$this->data['resultados'] = $this->Model_orden->getData();
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -45,6 +46,7 @@ class Orden extends CI_Controller {
 		$this->data['view'] = "neg/orden/form";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "orden";
+		$this->data['info'] = "Ok";
 
 		$this->load->view('layout/content', $this->data);
 	}

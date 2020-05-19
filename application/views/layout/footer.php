@@ -40,7 +40,6 @@
         prettyPrint();
         //dataTables
         App.dataTables();    
-        App.wizard();
 
         $("#tablePaises").dataTable({
             "order": [[2,"asc"]]
