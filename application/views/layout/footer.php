@@ -29,23 +29,40 @@
 <script src="<?= base_url('public/') ?>assets/js/app-form-masks.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/fuelux/js/wizard.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/js/app-form-wizard.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/jquery.gritter/js/jquery.gritter.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-ui-notifications.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $(document).ready(function(){
+    $(document).ready(function() {
         //-initialize the javascript
         App.init();
-        App.formElements();  
+        App.formElements();
         App.ajaxLoader();
         $('form').parsley();
         //-Runs prettify
         prettyPrint();
         //dataTables
-        App.dataTables();    
+        App.dataTables();
 
         $("#tablePaises").dataTable({
-            "order": [[2,"asc"]]
-        }); 
-        
+            "order": [
+                [2, "asc"]
+            ]
+        });
+
         App.masks();
-          
+
     });
 </script>
+
+<?php if ($this->session->flashdata('notiTitulo') <> '' && $this->session->flashdata('notiDescrip') <> '') : ?>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $.gritter.add({
+                title: '<?= $this->session->flashdata('notiTitulo'); ?>',
+                text: '<?= $this->session->flashdata('notiDescrip'); ?>',
+                class_name: 'color primary'
+            });
+
+        });
+    </script>
+<?php endif; ?>

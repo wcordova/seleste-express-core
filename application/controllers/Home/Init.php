@@ -50,29 +50,37 @@ class Init extends CI_Controller {
 
 		$resultados = $this->Model_usuarios->validar($data);
 
-		if($resultados <>""){		
+		if($resultados <>""){	
 
-			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
-
-			if ($cambioDelDia == null) {
-				$resultado = $this->actualizarTipoCambio();
-				if ($resultado == "Error") {
-					echo "No se actualizo : ".$resultado;
-				} else {
-					echo "Se actualizo: ".$resultado;
-				}
-				
-			}else{
-				echo "Esta actualizado";
-			}
-
+			$cambio = 0.00;
+			
 			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
 			$email 		= $resultados->email;
 			$usuario 	= $resultados->usuario;
 			$rol 		= $resultados->rol;
 			
-			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
-			//redirect(site_url('home/init/principal'));
+			$this->usuarios->crearSession($nombre, $email, $usuario, $rol, $cambio);
+
+			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
+			
+			if ($cambioDelDia == null) {
+				$resultado = $this->actualizarTipoCambio();
+				if ($resultado == "Error") {
+					$cambio = $resultado;
+				} else {
+					$cambio = 'Q '.$resultado;
+				}				
+				$noti_titulo = 'Actualización!';
+			}else{
+				$noti_titulo = 'Vigente!';
+				$cambio = 'Q '.$cambioDelDia->cambio;
+			}
+
+			$this->session->set_userdata('cambio', $cambio);
+			$this->session->set_flashdata('notiTitulo', $noti_titulo);
+			$this->session->set_flashdata('notiDescrip', 'Cambio al día: '.$cambio);
+			
+			redirect(site_url('home/init/principal'));
 		}else{
 			$this->session->set_flashdata('ilogin', 'Credenciales Invalidas');
 			redirect(site_url('login'));
@@ -97,6 +105,7 @@ class Init extends CI_Controller {
 
 	public function construccion()
 	{        
+		hay_usuario();
 		$this->data['vista'] = "en_construccion";
 
 		$this->load->view('layout/content');

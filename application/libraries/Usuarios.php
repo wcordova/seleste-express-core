@@ -20,14 +20,15 @@ class Usuarios {
      * @param  [type] $rol     [id de rol]
      * @return [type]          [description]
      */
-	public function crearSession($nombre, $email, $usuario, $rol)
+	public function crearSession($nombre, $email, $usuario, $rol, $cambio)
 	{
         $datos = array(
             'nombre'  		=> $nombre,
             'email'   		=> $email,
             'usuario' 		=> $usuario,
             'rol'			=> $rol,
-            'session' 		=> true
+            'session' 		=> true,
+            'cambio'        => $cambio
         );
         
         return $this->ci->session->set_userdata( $datos );        	
