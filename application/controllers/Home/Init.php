@@ -23,11 +23,14 @@ class Init extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
-		$model = array('core/Model_usuarios');
 
-		$this->load->library('usuarios');
+		$model = array('core/Model_usuarios','cla/Model_tipo_cambio');
 		$this->load->model($model);
+
+		$lib = array('usuarios','Nusoap_library');
+		$this->load->library($lib);
 	}
+
 	public function index()
 	{
 		$this->load->view('login/inicio');
@@ -53,8 +56,13 @@ class Init extends CI_Controller {
 			$usuario 	= $resultados->usuario;
 			$rol 		= $resultados->rol;
 
+			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
+			if ($cambioDelDia == null) {
+				$this->actualizarTipoCambio();
+			}
+			
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol);
-			redirect(site_url('home/init/principal'));
+			//redirect(site_url('home/init/principal'));
 		}else{
 			$this->session->set_flashdata('ilogin', 'Credenciales Invalidas');
 			redirect(site_url('login'));
@@ -82,6 +90,82 @@ class Init extends CI_Controller {
 		$this->data['vista'] = "en_construccion";
 
 		$this->load->view('layout/content');
+	}
+
+	public function actualizarTipoCambio()
+	{
+		$client = new nusoap_client(
+			'http://www.banguat.gob.gt/variables/ws/TipoCambio.asmx?WSDL',
+			'wsdl'
+		);
+		$isResult = false;
+
+		$err = $client->getError();
+		if ($err) {
+			echo 'Error: '.$err;
+		}
+
+		$param = array();
+		$result = $client->call('TipoCambioDia', array('parameters' => $param), '', '', false, true);
+
+		if ($client->fault) {
+			print_r($result);
+		} else {
+			// Check for errors
+			$err = $client->getError();
+			if ($err) {
+				echo $err;
+			} else {
+				$isResult = true;
+				$this->establecerTipoCambio($result);
+			}
+		}
+
+		if ($isResult) {
+			echo "Exito";
+		} else {
+			echo "Error";
+		}
+		
+
+	}
+
+	public function establecerTipoCambio($TipoCambioDiaResult)
+	{
+		$cambio = 0.00;
+		$fecha = "";
+
+		foreach ((array)$TipoCambioDiaResult as $CambioDolar) {
+			foreach ((array)$CambioDolar as $VarDolar) {
+				$fechaws = $VarDolar['VarDolar']['fecha'];
+				$cambio = $VarDolar['VarDolar']['referencia'];
+				$comentario = json_encode($VarDolar);
+			break;
+			}
+		}
+
+		if ($cambio != 0.00 && $fechaws != "") {
+			$_date = str_replace('/', '-', $fechaws);
+			$fecha = date('Y-m-d', strtotime($_date));
+			
+			$datos = array(
+					'cambio' => $cambio, 
+					'fecha_cambio' => $fecha,
+					'user_add' => $this->session->userdata('usuario'),
+					'comentario' => $comentario
+				);
+
+			if ($this->Model_tipo_cambio->create($datos)) {
+				return true;
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+
+
+
 	}
 
 

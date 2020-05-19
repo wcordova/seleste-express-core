@@ -33,4 +33,13 @@ class Model_tipo_cambio extends CI_Model
         }
     }
 
+    public function existeCambioDelDia($fecha)
+    {
+        return $this->db
+                    ->limit(1)
+                    ->where('fecha_cambio',$fecha)
+                    ->get('cla_tipo_cambio')
+                    ->row();
+    }
+
 }
