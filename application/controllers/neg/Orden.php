@@ -59,17 +59,14 @@ class Orden extends CI_Controller {
 
 	public function encabezado()
 	{
-		if ($_POST) {		
-			$origen_id = $this->input->post('origen_id');				
+		if ($_POST) {					
 			$origen_nombres = $this->input->post('origen_nombres');
 			$origen_apellidos = $this->input->post('origen_apellidos');
 			$origen_pais = $this->input->post('origen_pais');
 			$origen_ciudad = $this->input->post('origen_ciudad');			
 			$origen_correo = $this->input->post('origen_correo');
 			$origen_direccion = $this->input->post('origen_direccion');
-			
-
-			$destino_id = $this->input->post('destino_id');			
+					
 			$destino_nombres = $this->input->post('destino_nombres');
 			$destino_apellidos = $this->input->post('destino_apellidos');
 			$destino_pais = $this->input->post('destino_pais');
@@ -124,6 +121,78 @@ class Orden extends CI_Controller {
 				}
 			}else{
 				$this->session->set_flashdata('eerror', 'Error al insertar cliente de origen.');
+			}
+			
+
+		}
+	}
+
+	public function encabezadoActualizar()
+	{
+		if ($_POST) {	
+			$orden = $this->input->post('orden');			
+			
+			$origen_id = $this->input->post('origen_id');				
+			$origen_nombres = $this->input->post('origen_nombres');
+			$origen_apellidos = $this->input->post('origen_apellidos');
+			$origen_pais = $this->input->post('origen_pais');
+			$origen_ciudad = $this->input->post('origen_ciudad');			
+			$origen_correo = $this->input->post('origen_correo');
+			$origen_direccion = $this->input->post('origen_direccion');
+
+			$destino_id = $this->input->post('destino_id');			
+			$destino_nombres = $this->input->post('destino_nombres');
+			$destino_apellidos = $this->input->post('destino_apellidos');
+			$destino_pais = $this->input->post('destino_pais');
+			$destino_ciudad = $this->input->post('destino_ciudad');			
+			$destino_correo = $this->input->post('destino_correo');
+			$destino_direccion = $this->input->post('destino_direccion');
+
+			$clienteOrigen = array(
+				'nombres' => $origen_nombres,
+				'apellidos' => $origen_apellidos,
+				'pais' => $origen_pais,
+				'ciudad' => $origen_ciudad,
+				'correo' => $origen_correo,
+				'direccion1' => $origen_direccion,
+				'user_update' => $this->session->userdata('usuario'),
+				'date_update' => date("Y-m-d H:i:s")
+			);
+
+			$clienteDestino = array(
+				'nombres' => $destino_nombres,
+				'apellidos' => $destino_apellidos,
+				'pais' => $destino_pais,
+				'ciudad' => $destino_ciudad,
+				'correo' => $destino_correo,
+				'direccion1' => $destino_direccion,
+				'user_update' => $this->session->userdata('usuario'),
+				'date_update' => date("Y-m-d H:i:s")
+			);
+			
+			if($this->Model_cliente->edit($origen_id, $clienteOrigen)) {
+				if ($this->Model_cliente->edit($destino_id, $clienteDestino)) {
+					$ordenEncabezado = array(
+						'origen' => $origen_pais,
+						'ciudad_origen' => $origen_ciudad,
+						'destino' => $destino_pais,
+						'ciudad_destino' => $destino_ciudad,
+						'cliente_origen' => $origen_id,
+						'cliente_destino' => $destino_id
+					);
+
+					if ($this->Model_orden->edit($orden, $ordenEncabezado)) {
+						$this->session->set_flashdata('eok', 'Datos actualizados con éxito.');
+						redirect("neg/orden/form/".$orden);
+					}else{
+						$this->session->set_flashdata('eerror', 'Error al actualizar orden.');
+					}
+
+				}else{
+					$this->session->set_flashdata('eerror', 'Error al actualizar cliente de destino.');
+				}
+			}else{
+				$this->session->set_flashdata('eerror', 'Error al actualizar cliente de origen.');
 			}
 			
 

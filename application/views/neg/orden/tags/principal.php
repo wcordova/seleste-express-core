@@ -1,4 +1,6 @@
 <?php 
+    $orden = '';
+
     $origen_pais = 'GT';
     $destino_pais = 'US';
 
@@ -22,6 +24,9 @@
     $action = site_url('neg/orden/encabezado');
 
     if ($datosOrden != '') {
+
+        $action = site_url('neg/orden/encabezadoActualizar');
+        $orden = $datosOrden->orden;
 
         $clienteOrigen = $this->Model_cliente->getData($datosOrden->cliente_origen);
         $origen_id = $clienteOrigen->cliente;
@@ -65,6 +70,7 @@
     <?php endif ?>
 
     <form class="form-horizontal group-border-dashed" method="post" action="<?= $action; ?>" data-parsley-namespace="data-parsley-">
+        <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>        
         <div class="form-group row">
             <div class="col-sm-7">
                 <h3 class="wizard-title">Información de envío</h3>
@@ -101,6 +107,9 @@
             
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="origen_correo" name="origen_correo" value="<?= $origen_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">            
+                
+                <br>
+                <a href="#">Amplicar datos del cliente.</a>
 
             </div>
             <div class="col-lg-6">
@@ -133,6 +142,9 @@
             
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="destino_correo" name="destino_correo" value="<?= $destino_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">
+                
+                <br>
+                <a href="#">Amplicar datos del cliente.</a>
 
             </div>
         </div>
@@ -140,10 +152,9 @@
         <div class="form-group row">
             <div class="col-sm-12">
                 <button type="button" onclick="location.href='<?= site_url('neg/orden'); ?>'" class="btn btn-secondary btn-space">Cancelar</button>
-                <?php if(true): ?>
-                    <button class="btn btn-primary btn-space">Guardar</button>
-                <?php else: ?>
-                    <button class="btn btn-primary btn-space wizard-next" data-wizard="#wizard1">Siguiente paso</button>
+                <button class="btn btn-primary btn-space">Guardar</button>
+                <?php if($orden > 0): ?>
+                    <button class="btn btn-warning btn-space wizard-next" data-wizard="#wizard1"> Siguiente paso <span class="icon-class mdi mdi-arrow-right"></span></button>
                 <?php endif; ?>
             </div>
         </div>
