@@ -1,10 +1,70 @@
 <?php 
-    $departamentos = $this->Model_ciudades->cargarCuidades('GT');
-    $ciudades = $this->Model_ciudades->cargarCuidades('US');
+    $origen_pais = 'GT';
+    $destino_pais = 'US';
+
+    $origen_id = '';
+    $origen_nombres = '';
+    $origen_apellidos = '';
+    $origen_ciudad = '';
+    $origen_direccion = '';
+    $origen_correo = '';
+
+    $destino_id = '';
+    $destino_nombres = '';
+    $destino_apellidos = '';
+    $destino_ciudad = '';
+    $destino_direccion = '';
+    $destino_correo = '';
+
+    $departamentos = $this->Model_ciudades->cargarCuidades($origen_pais);
+    $ciudades = $this->Model_ciudades->cargarCuidades($destino_pais);
+
+    $action = site_url('neg/orden/encabezado');
+
+    if ($datosOrden != '') {
+
+        $clienteOrigen = $this->Model_cliente->getData($datosOrden->cliente_origen);
+        $origen_id = $clienteOrigen->cliente;
+        $origen_nombres = $clienteOrigen->nombres;
+        $origen_apellidos = $clienteOrigen->apellidos;
+        $origen_ciudad = $clienteOrigen->ciudad;
+        $origen_direccion = $clienteOrigen->direccion1;
+        $origen_correo = $clienteOrigen->correo;
+
+        $clienteDestino = $this->Model_cliente->getData($datosOrden->cliente_destino);
+        $destino_id = $clienteDestino->cliente;
+        $destino_nombres = $clienteDestino->nombres;
+        $destino_apellidos = $clienteDestino->apellidos;
+        $destino_ciudad = $clienteDestino->ciudad;
+        $destino_direccion = $clienteDestino->direccion1;
+        $destino_correo = $clienteDestino->correo;
+    }
 
 ?>
 <div class="container p-0">
-    <form class="form-horizontal group-border-dashed" action="#" data-parsley-namespace="data-parsley-" data-parsley-validate="" novalidate="">
+    <?php if ($this->session->flashdata('eok') <> '') : ?>
+        <div class="alert alert-success alert-dismissible" role="alert">
+            <div class="icon"><span class="mdi mdi-check"></span></div>
+            <div class="message">
+                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
+                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
+                <strong>Ok!</strong> <?php echo $this->session->flashdata('eok'); ?>
+            </div>
+        </div>
+    <?php endif ?>
+
+    <?php if ($this->session->flashdata('eerror') <> '') : ?>
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <div class="icon"><span class="mdi mdi-close-circle-o"></span></div>
+            <div class="message">
+                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
+                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
+                <strong>Error!</strong> <?php $this->session->flashdata('eerror'); ?>
+            </div>
+        </div>
+    <?php endif ?>
+
+    <form class="form-horizontal group-border-dashed" method="post" action="<?= $action; ?>" data-parsley-namespace="data-parsley-">
         <div class="form-group row">
             <div class="col-sm-7">
                 <h3 class="wizard-title">Información de envío</h3>
@@ -14,51 +74,77 @@
             <div class="col-lg-6">
                 <h4>De</h4>
 
+                <input type="hidden" type="text" id="origen_id" name="origen_id" value="<?= $origen_id ?>" readonly>
+
                 <label><b>Nombres</b></label>
-                <input class="form-control" type="text" id="de_nombres" name="de_nombres" placeholder="Ingrese los nombres">
+                <input class="form-control" type="text" id="origen_nombres" name="origen_nombres" value="<?= $origen_nombres ?>" placeholder="Ingrese los nombres" required>
 
                 <label><b>Apellidos</b></label>
-                <input class="form-control" type="text" id="de_apellidos" name="de_apellidos" placeholder="Ingrese los apellidos">
+                <input class="form-control" type="text" id="origen_apellidos" name="origen_apellidos" value="<?= $origen_apellidos ?>" placeholder="Ingrese los apellidos" required>
             
+                <input type="hidden" name="origen_pais" id="origen_pais" value="<?= $origen_pais; ?>" readonly>
+                
                 <label><b>Departamento</b></label> <img width="16px" src="<?= base_url('public/') ?>img/gt.ico" alt="GT">
-                <select class="select2" name="de_pais" id="de_pais" placeholder="">
+                <select class="select2" name="origen_ciudad" id="origen_ciudad" required >
                     <option value="0">Seleccione una opción..</option>
                     <?php foreach ($departamentos as $key): ?>
-                        <option value="<?= $key->ciudad; ?>"><?= $key->nombre; ?></option>
+                        <?php if($origen_ciudad == $key->ciudad): ?>
+                            <option value="<?= $key->ciudad; ?>" selected><?= $key->nombre; ?></option>
+                        <?php else: ?>
+                            <option value="<?= $key->ciudad; ?>"><?= $key->nombre; ?></option>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
-
-                <label>Correo</label>
-                <input class="form-control" type="email" id="de_correo" name="de_correo" required="" parsley-type="email" placeholder="Ingrese el e-mail">            
+            
+                <label><b>Dirección</b></label>
+                <input class="form-control" type="text" id="origen_direccion" name="origen_direccion" value="<?= $origen_direccion; ?>" placeholder="Ingrese dirección principal" required>
+            
+                <label><b>Correo</b></label>
+                <input class="form-control" type="email" id="origen_correo" name="origen_correo" value="<?= $origen_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">            
 
             </div>
             <div class="col-lg-6">
                 <h4>A</h4>
 
+                <input type="hidden" type="text" id="destino_id" name="destino_id" value="<?= $destino_id; ?>" readonly>
+
                 <label><b>Nombres</b></label>
-                <input class="form-control" type="text" id="a_nombres" name="a_nombres" placeholder="Ingrese los nombres">
+                <input class="form-control" type="text" id="destino_nombres" name="destino_nombres" value="<?= $destino_nombres; ?>" placeholder="Ingrese los nombres" required>
 
                 <label><b>Apellidos</b></label>
-                <input class="form-control" type="text" id="a_apellidos" name="a_apellidos" placeholder="Ingrese los apellidos">
-
+                <input class="form-control" type="text" id="destino_apellidos" name="destino_apellidos" value="<?= $destino_apellidos; ?>" placeholder="Ingrese los apellidos" required>
+                
+                <input type="hidden" name="destino_pais" id="destino_pais" value="<?= $destino_pais; ?>" readonly>
+                
                 <label><b>Ciudad</b></label> <img width="16px" src="<?= base_url('public/') ?>img/us.ico" alt="USA">
-                <select class="select2" name="a_pais" id="a_pais">
+                <select class="select2" name="destino_ciudad" id="destino_ciudad" required>
                     <option value="0">Seleccione una opción..</option>
                     <?php foreach ($ciudades as $key): ?>
-                        <option value="<?= $key->ciudad; ?>"><?= $key->nombre; ?></option>
+                        <?php if($destino_ciudad == $key->ciudad): ?>
+                            <option value="<?= $key->ciudad; ?>" selected><?= $key->nombre; ?></option>
+                        <?php else: ?>
+                            <option value="<?= $key->ciudad; ?>"><?= $key->nombre; ?></option>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
 
-                <label>Correo</label>
-                <input class="form-control" type="email" id="a_correo" name="a_correo" required="" parsley-type="email" placeholder="Ingrese el e-mail">
+                <label><b>Dirección</b></label>
+                <input class="form-control" type="text" id="destino_direccion" name="destino_direccion" value="<?= $destino_direccion; ?>" placeholder="Ingrese dirección principal" required>
+            
+                <label><b>Correo</b></label>
+                <input class="form-control" type="email" id="destino_correo" name="destino_correo" value="<?= $destino_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">
 
             </div>
         </div>
 
         <div class="form-group row">
             <div class="col-sm-12">
-                <button class="btn btn-secondary btn-space">Cancelar</button>
-                <button class="btn btn-primary btn-space wizard-next" data-wizard="#wizard1">Siguiente paso</button>
+                <button type="button" onclick="location.href='<?= site_url('neg/orden'); ?>'" class="btn btn-secondary btn-space">Cancelar</button>
+                <?php if(true): ?>
+                    <button class="btn btn-primary btn-space">Guardar</button>
+                <?php else: ?>
+                    <button class="btn btn-primary btn-space wizard-next" data-wizard="#wizard1">Siguiente paso</button>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -13,19 +13,16 @@
                             <li data-step="3">Paso 3<span class="chevron"></span></li>
                         </ul>
                     </div>
-                    <div class="actions">
-                        <button class="btn btn-xs btn-prev btn-secondary" type="button"><i class="icon mdi mdi-chevron-left"></i> Anterior</button>
-                        <button class="btn btn-xs btn-next btn-secondary" type="button" data-last="Finish">Siguiente<i class="icon mdi mdi-chevron-right"></i></button>
-                    </div>
+ 
                     <div class="step-content">
                         <div class="step-pane active" data-step="1">
-                           <?php $this->load->view('neg/orden/tags/principal', $info); ?> 
+                           <?php $this->load->view('neg/orden/tags/principal', $datosOrden); ?> 
                         </div>
                         <div class="step-pane" data-step="2">
-                            <?php $this->load->view('neg/orden/tags/detalle', $info, FALSE); ?>
+                            <?php $this->load->view('neg/orden/tags/detalle'); ?>
                         </div>
                         <div class="step-pane" data-step="3">
-                            <?php $this->load->view('neg/orden/tags/adicional', $info, FALSE); ?>
+                            <?php $this->load->view('neg/orden/tags/adicional'); ?>
                         </div>
                     </div>
                 </div>

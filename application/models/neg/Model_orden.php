@@ -32,7 +32,7 @@ class Model_orden extends CI_Model
     {
         if ($datos) {
             if ($this->db->insert('neg_orden', $datos)) {
-                return true;          
+                return $this->db->insert_id();                      
             } else {
                 return false;
             }

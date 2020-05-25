@@ -24,7 +24,7 @@ class Orden extends CI_Controller {
 	{
 		parent::__construct();
 		hay_usuario();
-		$model = array('neg/Model_orden','cla/Model_ciudades');
+		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades');
 
 		$this->load->model($model);
 	}
@@ -40,15 +40,94 @@ class Orden extends CI_Controller {
 		$this->load->view('layout/content', $this->data);
 	}
 
-	public function form()
+	public function form($orden = 0)
 	{
 		$this->data['titulo'] =  "Ordenes de Envío";
 		$this->data['view'] = "neg/orden/form";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "orden";
-		$this->data['info'] = "Ok";
+
+		$datosOrden = '';
+		if ($orden > 0) {
+			$datosOrden = $this->Model_orden->getData($orden);
+		}
+
+		$this->data['datosOrden'] = $datosOrden;
 
 		$this->load->view('layout/content', $this->data);
+	}
+
+	public function encabezado()
+	{
+		if ($_POST) {		
+			$origen_id = $this->input->post('origen_id');				
+			$origen_nombres = $this->input->post('origen_nombres');
+			$origen_apellidos = $this->input->post('origen_apellidos');
+			$origen_pais = $this->input->post('origen_pais');
+			$origen_ciudad = $this->input->post('origen_ciudad');			
+			$origen_correo = $this->input->post('origen_correo');
+			$origen_direccion = $this->input->post('origen_direccion');
+			
+
+			$destino_id = $this->input->post('destino_id');			
+			$destino_nombres = $this->input->post('destino_nombres');
+			$destino_apellidos = $this->input->post('destino_apellidos');
+			$destino_pais = $this->input->post('destino_pais');
+			$destino_ciudad = $this->input->post('destino_ciudad');			
+			$destino_correo = $this->input->post('destino_correo');
+			$destino_direccion = $this->input->post('destino_direccion');
+
+			$clienteOrigen = array(
+				'nombres' => $origen_nombres,
+				'apellidos' => $origen_apellidos,
+				'pais' => $origen_pais,
+				'ciudad' => $origen_ciudad,
+				'correo' => $origen_correo,
+				'direccion1' => $origen_direccion,
+				'user_add' => $this->session->userdata('usuario')
+			);
+
+			$clienteDestino = array(
+				'nombres' => $destino_nombres,
+				'apellidos' => $destino_apellidos,
+				'pais' => $destino_pais,
+				'ciudad' => $destino_ciudad,
+				'correo' => $destino_correo,
+				'direccion1' => $destino_direccion,
+				'user_add' => $this->session->userdata('usuario')
+			);
+
+			$idCliOrigen = $this->Model_cliente->create($clienteOrigen);			
+			if($idCliOrigen > 0) {
+				$idCliDestino = $this->Model_cliente->create($clienteDestino);
+				if ($idCliDestino > 0) {
+					$ordenEncabezado = array(
+						'origen' => $origen_pais,
+						'ciudad_origen' => $origen_ciudad,
+						'destino' => $destino_pais,
+						'ciudad_destino' => $destino_ciudad,
+						'cliente_origen' => $idCliOrigen,
+						'cliente_destino' => $idCliDestino
+					);
+
+					$idOrden = $this->Model_orden->create($ordenEncabezado);
+
+					if ($idOrden > 0) {
+						$this->session->set_flashdata('eok', 'Datos registrados con éxito.');
+						redirect("neg/orden/form/".$idOrden);
+					}else{
+						$this->session->set_flashdata('eerror', 'Error al insertar orden.');
+					}
+
+				}else{
+					$this->session->set_flashdata('eerror', 'Error al insertar cliente de destino.');
+				}
+			}else{
+				$this->session->set_flashdata('eerror', 'Error al insertar cliente de origen.');
+			}
+			
+
+		}
 	}
 
 

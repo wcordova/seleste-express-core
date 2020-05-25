@@ -52,7 +52,7 @@ class Init extends CI_Controller {
 
 		if($resultados <>""){	
 
-			$cambio = 0.00;
+			$cambio = 'Q. 0.00';
 			
 			$nombre		= $resultados->nombres.' '.$resultados->apellidos;
 			$email 		= $resultados->email;
