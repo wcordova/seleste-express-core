@@ -137,7 +137,7 @@ class Orden extends CI_Controller {
 			$origen_apellidos = $this->input->post('origen_apellidos');
 			$origen_pais = $this->input->post('origen_pais');
 			$origen_ciudad = $this->input->post('origen_ciudad');			
-			$origen_correo = $this->input->post('origen_correo');
+			$origen_correo = ($this->input->post('origen_correo') != '') ? $this->input->post('origen_correo') : null;
 			$origen_direccion = $this->input->post('origen_direccion');
 
 			$destino_id = $this->input->post('destino_id');			
@@ -145,7 +145,7 @@ class Orden extends CI_Controller {
 			$destino_apellidos = $this->input->post('destino_apellidos');
 			$destino_pais = $this->input->post('destino_pais');
 			$destino_ciudad = $this->input->post('destino_ciudad');			
-			$destino_correo = $this->input->post('destino_correo');
+			$destino_correo = ($this->input->post('destino_correo') != '') ? $this->input->post('destino_correo') : null;
 			$destino_direccion = $this->input->post('destino_direccion');
 
 			$clienteOrigen = array(

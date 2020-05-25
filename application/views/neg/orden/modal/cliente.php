@@ -57,7 +57,7 @@
             },              
             success: function (data) {        
                 $.gritter.add({
-                    title: 'Actualizado!',
+                    title: 'Actualización!',
                     text: 'Cliente actualizado con éxito!',
                     class_name: 'color success'
                 });
