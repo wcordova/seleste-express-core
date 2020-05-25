@@ -219,11 +219,11 @@ class Orden extends CI_Controller {
 	{
 		if ($_POST) {
 			$cliente = $this->input->post('cliente');			
-			$cui = $this->input->post('cui');			
-			$nit = $this->input->post('nit');			
-			$codigo_postal = $this->input->post('codigo_postal');			
-			$direccion2 = $this->input->post('direccion2');			
-			$direccion3 = $this->input->post('direccion3');	
+			$cui = ($this->input->post('cui') != '') ? $this->input->post('cui') : null;			
+			$nit = ($this->input->post('nit') != '') ? $this->input->post('nit') : null;		
+			$codigo_postal = ($this->input->post('codigo_postal') != '') ? $this->input->post('codigo_postal') : null;			
+			$direccion2 = ($this->input->post('direccion2') != '') ? $this->input->post('direccion2') : null;		
+			$direccion3 = ($this->input->post('direccion3') != '') ? $this->input->post('direccion3') : null;
 
 			$datos = array(
 				'cui' => $cui, 
