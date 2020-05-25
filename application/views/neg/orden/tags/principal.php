@@ -108,9 +108,10 @@
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="origen_correo" name="origen_correo" value="<?= $origen_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">            
                 
-                <br>
-                <a href="#">Amplicar datos del cliente.</a>
-
+                <?php if($orden > 0): ?>
+                    <br>
+                    <a href="#" onclick="ampliarDatosCliente(<?= $origen_id ?>);">Ampliar datos del cliente.</a>
+                <?php endif; ?>
             </div>
             <div class="col-lg-6">
                 <h4>A</h4>
@@ -142,10 +143,11 @@
             
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="destino_correo" name="destino_correo" value="<?= $destino_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">
-                
-                <br>
-                <a href="#">Amplicar datos del cliente.</a>
-
+                            
+                <?php if($orden > 0): ?>
+                    <br>
+                    <a href="#" onclick="ampliarDatosCliente(<?= $destino_id; ?>);">Ampliar datos del cliente.</a>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -161,3 +163,26 @@
 
     </form>
 </div>
+
+<div class="modal fade colored-header colored-header-primary" id="form-cliente-origen" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div id="contenidoModal"></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function ampliarDatosCliente(cliente) {
+        $.ajax({
+            url:'<?= site_url('neg/orden/ampliarDatosCliente') ?>',
+            method: "POST",
+            data: { cliente: cliente },              
+            success: function (data) {        
+                $('#contenidoModal').html(data);
+                $('#form-cliente-origen').modal('show');
+            }
+            
+        });
+    }
+</script>

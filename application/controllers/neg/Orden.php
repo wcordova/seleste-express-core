@@ -199,6 +199,49 @@ class Orden extends CI_Controller {
 		}
 	}
 
+	public function ampliarDatosCliente()
+	{
+		$cliente = $this->input->post('cliente');		
+		$resultados = $this->Model_cliente->getData($cliente);
+
+		$titulo = 'Error en consulta.';
+		if (!empty($resultados)) {
+			$titulo = "Ampliar datos del cliente: ".$resultados->nombres.' '.$resultados->apellidos;
+		}
+
+		$this->data['titulo'] = $titulo;
+		$this->data['resultado'] = $resultados;
+
+        $this->load->view('neg/orden/modal/cliente', $this->data);
+	}
+
+	public function guardarForm()
+	{
+		if ($_POST) {
+			$cliente = $this->input->post('cliente');			
+			$cui = $this->input->post('cui');			
+			$nit = $this->input->post('nit');			
+			$codigo_postal = $this->input->post('codigo_postal');			
+			$direccion2 = $this->input->post('direccion2');			
+			$direccion3 = $this->input->post('direccion3');	
+
+			$datos = array(
+				'cui' => $cui, 
+				'nit' => $nit,
+				'codigo_postal' => $codigo_postal,
+				'direccion2' => $direccion2,
+				'direccion3' => $direccion3
+			);
+
+			if ($this->Model_cliente->edit($cliente, $datos)) {			
+				return true;
+			}else{
+				return false;
+			}
+
+		}
+	}
+
 
     
 
