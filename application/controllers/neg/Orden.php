@@ -24,7 +24,7 @@ class Orden extends CI_Controller {
 	{
 		parent::__construct();
 		hay_usuario();
-		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades');
+		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades','cla/Model_tipo_producto');
 
 		$this->load->model($model);
 	}
