@@ -66,19 +66,26 @@ class Init extends CI_Controller {
 			if ($cambioDelDia == null) {
 				$resultado = $this->actualizarTipoCambio();
 				if ($resultado == "Error") {
-					$cambio = $resultado;
+					$cambioVigente =  $this->Model_tipo_cambio->getData();
+					$noti_titulo = 'Error. En vigencia!';
+					$cambio = 'Q '.$cambioVigente->cambio;
+					$this->session->set_flashdata('noti_alert', 'color danger');
 				} else {
+					$noti_titulo = 'Actualización!';
 					$cambio = 'Q '.$resultado;
+					$this->session->set_flashdata('noti_alert', 'color success');
 				}				
-				$noti_titulo = 'Actualización!';
+				
 			}else{
 				$noti_titulo = 'Vigente!';
 				$cambio = 'Q '.$cambioDelDia->cambio;
+				$this->session->set_flashdata('noti_alert', 'color primary');
 			}
+			
 
 			$this->session->set_userdata('cambio', $cambio);
-			$this->session->set_flashdata('notiTitulo', $noti_titulo);
-			$this->session->set_flashdata('notiDescrip', 'Cambio al día: '.$cambio);
+			$this->session->set_flashdata('noti_titulo', $noti_titulo);
+			$this->session->set_flashdata('noti_descrip', 'Cambio al día: '.$cambio);
 			
 			redirect(site_url('home/init/principal'));
 		}else{

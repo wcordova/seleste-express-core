@@ -54,13 +54,13 @@
     });
 </script>
 
-<?php if ($this->session->flashdata('notiTitulo') <> '' && $this->session->flashdata('notiDescrip') <> '') : ?>
+<?php if ($this->session->flashdata('noti_titulo') <> '' && $this->session->flashdata('noti_titulo') <> '') : ?>
     <script type="text/javascript">
         $(document).ready(function() {
             $.gritter.add({
-                title: '<?= $this->session->flashdata('notiTitulo'); ?>',
-                text: '<?= $this->session->flashdata('notiDescrip'); ?>',
-                class_name: 'color primary'
+                title: '<?= $this->session->flashdata('noti_titulo'); ?>',
+                text: '<?= $this->session->flashdata('noti_descrip'); ?>',
+                class_name: '<?= $this->session->flashdata('noti_alert'); ?>'
             });
 
         });
