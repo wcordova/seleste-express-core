@@ -5,7 +5,6 @@ $tipo_producto = "";
 $pais = "";
 $ciudad = "";
 $monto = 0.00;
-$monto_asociado = 0.00;
 $descripcion = "";
 $inactivo = 0;
 
@@ -16,7 +15,6 @@ if (!empty($resultado)) {
     $pais = $resultado->pais;
     $ciudad = $resultado->ciudad;
     $monto = $resultado->monto;
-    $monto_asociado = $resultado->monto_asociado;
     $descripcion = $resultado->descripcion;
     $inactivo = $resultado->inactivo;
 }
@@ -119,10 +117,6 @@ if (!empty($resultado)) {
                 <div class="col-lg-6">
                     <label for="">Tarifa</label>
                     <input type="number" class="form-control text-right" type="text" placeholder="$0" id="monto" name="monto" value="<?=$monto; ?>" required>
-                </div>
-                <div class="col-lg-6">
-                    <label for="">Tarifa Asociado</label>
-                    <input type="number" class="form-control text-right" type="text" placeholder="$0" id="monto_asociado" name="monto_asociado" value="<?= $monto_asociado; ?>" required>
                 </div>
             </div>
 
