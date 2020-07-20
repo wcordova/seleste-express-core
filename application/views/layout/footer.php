@@ -52,6 +52,14 @@
         App.masks();
 
     });
+
+    function notificacion(titulo, texto, clase) {
+        $.gritter.add({
+            title: titulo,
+            text: texto,
+            class_name: clase
+        });
+    }
 </script>
 
 <?php if ($this->session->flashdata('noti_titulo') <> '' && $this->session->flashdata('noti_titulo') <> '') : ?>

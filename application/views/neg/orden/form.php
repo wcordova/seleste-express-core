@@ -19,10 +19,10 @@
                            <?php $this->load->view('neg/orden/tags/principal', $datosOrden); ?> 
                         </div>
                         <div class="step-pane" data-step="2">
-                            <?php $this->load->view('neg/orden/tags/detalle'); ?>
+                            <?php $this->load->view('neg/orden/tags/detalle', $datosOrden); ?>
                         </div>
                         <div class="step-pane" data-step="3">
-                            <?php $this->load->view('neg/orden/tags/adicional'); ?>
+                            <?php $this->load->view('neg/orden/tags/adicional', $datosOrden); ?>
                         </div>
                     </div>
                 </div>

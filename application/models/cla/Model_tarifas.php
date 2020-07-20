@@ -65,4 +65,15 @@ class Model_tarifas extends CI_Model
 
     }
 
+    public function getTarifas($producto,$destino)
+    {
+        return $this->db 
+                    ->select('monto')
+                    ->where('producto',$producto)
+                    ->where('ciudad',$destino)
+                    ->where('inactivo',0)
+                    ->get('cla_tarifas')
+                    ->row();
+    }
+
 }

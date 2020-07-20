@@ -24,7 +24,7 @@ class Orden extends CI_Controller {
 	{
 		parent::__construct();
 		hay_usuario();
-		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades','cla/Model_tipo_producto');
+		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades','cla/Model_tipo_producto','cla/Model_tarifas');
 
 		$this->load->model($model);
 	}
@@ -242,7 +242,70 @@ class Orden extends CI_Controller {
 		}
 	}
 
+	public function agregarDetalle()
+	{
+		if($_POST){
+			$orden = $this->input->post('orden');			
+			$producto = $this->input->post('producto');		
+			$tarifa = $this->input->post('tarifa');	
+			$moneda = $this->input->post('moneda');			
+			$valor_declarado = $this->input->post('valor_declarado');		
+			$largo = $this->input->post('largo');		
+			$ancho = $this->input->post('ancho');		
+			$alto = $this->input->post('alto');		
+			$peso = $this->input->post('peso');		
+			$peso_volumetrico = $this->input->post('peso_volumetrico');
+			$unidad_medida = $this->input->post('unidad_medida');	
+			$unidad_peso = $this->input->post('unidad_peso');
+			$tipo_producto = $this->input->post('tipo_producto');				
 
-    
+			$datos = array(
+				'orden' => $orden,
+				'producto' => $producto,
+				'tarifa' => $tarifa,
+				'moneda' => $moneda,
+				'valor_declarado' => $valor_declarado,
+				'largo' => $largo,
+				'ancho' => $ancho,
+				'alto' => $alto,
+				'unidad_medida' => $unidad_medida,
+				'peso' => $peso,
+				'unidad_peso' => $unidad_peso,
+				'peso_volumetrico' => $peso_volumetrico,
+				'tipo_producto' => $tipo_producto
+			);	
+			
+			if ($this->Model_orden->agregarOrdenDetalle($datos)) {
+				echo true;	
+			} else {
+				echo false;
+			}
+				
+		}else{
+			echo false;	
+		}	
+		
+			
+	}
+
+	public function mostrarDetalle()
+	{
+		$orden = $this->input->post('orden');		
+		$this->data['orden'] = $orden;
+
+        $this->load->view('neg/orden/tags/detalle_lista', $this->data);
+	} 
+	
+	public function eliminarItemDetalle()
+	{
+		$orden = $this->input->post('orden');
+		$detalle = $this->input->post('detalle');		
+		$this->data['orden'] = $orden;
+		$this->session->set_flashdata('noti_descrip', 'Item eliminado');
+
+		$this->Model_orden->eliminarItemDetalle($detalle);		
+
+        $this->load->view('neg/orden/tags/detalle_lista', $this->data);
+	}
 
 }

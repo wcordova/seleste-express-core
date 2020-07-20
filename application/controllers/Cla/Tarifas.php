@@ -71,8 +71,7 @@ class Tarifas extends CI_Controller {
 			}else{
 				$ciudad = null;
 			}					  
-			$monto = $this->input->post('monto');			  
-			$monto_asociado = $this->input->post('monto_asociado');			  
+			$monto = $this->input->post('monto');			  		  
 			$descripcion = $this->input->post('descripcion');			  		  
 
 			$datos = array(
@@ -81,7 +80,6 @@ class Tarifas extends CI_Controller {
 				'pais' => $pais,
 				'ciudad' => $ciudad,
 				'monto' => $monto,
-				'monto_asociado' => $monto_asociado,
 				'descripcion' => $descripcion,
 				'user_add' => $this->session->userdata('usuario')
 			);
@@ -109,8 +107,7 @@ class Tarifas extends CI_Controller {
 			$tipo_producto = $this->input->post('tipo_producto');			  
 			$pais = $this->input->post('pais');			  
 			$ciudad = $this->input->post('ciudad');			  
-			$monto = $this->input->post('monto');			  
-			$monto_asociado = $this->input->post('monto_asociado');			  
+			$monto = $this->input->post('monto');			  		  
 			$descripcion = $this->input->post('descripcion');	
 			$inactivo = $this->input->post('inactivo');				  		  
 
@@ -120,7 +117,6 @@ class Tarifas extends CI_Controller {
 				'pais' => $pais,
 				'ciudad' => $ciudad,
 				'monto' => $monto,
-				'monto_asociado' => $monto_asociado,
 				'descripcion' => $descripcion,
 				'inactivo' => $inactivo,
                 'user_update' => $this->session->userdata('usuario'),
@@ -139,6 +135,24 @@ class Tarifas extends CI_Controller {
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al editar el registro, contacte al administrador');
 			redirect("cla/tarifas/form");
+		}
+		
+	}
+
+	public function getTarifas()
+	{
+		$producto = $this->input->post('producto');
+		$destino = $this->input->post('destino');
+		$resultado = "";
+
+		if($producto > 0 && $destino > 0){
+			$resultado = $this->Model_tarifas->getTarifas($producto,$destino); 
+
+			if ($resultado->monto > 0) {
+				echo $resultado->monto;
+			} else {
+				echo 0;
+			}
 		}
 		
 	}

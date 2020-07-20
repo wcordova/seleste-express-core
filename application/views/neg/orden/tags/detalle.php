@@ -1,35 +1,12 @@
-<?php 
-    $datosTipoProducto = $this->Model_tipo_producto->getData();
+<?php
+$datosTipoProducto = $this->Model_tipo_producto->getData();
 
-    $tipo_producto = 0;
-    $producto = 0;
-
+$tipo_producto = 0;
+$producto = 0;
 ?>
 <div class="container p-0">
-    <?php if ($this->session->flashdata('eok') <> '') : ?>
-        <div class="alert alert-success alert-dismissible" role="alert">
-            <div class="icon"><span class="mdi mdi-check"></span></div>
-            <div class="message">
-                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
-                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
-                <strong>Ok!</strong> <?php echo $this->session->flashdata('eok'); ?>
-            </div>
-        </div>
-    <?php endif ?>
-
-    <?php if ($this->session->flashdata('eerror') <> '') : ?>
-        <div class="alert alert-danger alert-dismissible" role="alert">
-            <div class="icon"><span class="mdi mdi-close-circle-o"></span></div>
-            <div class="message">
-                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
-                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
-                <strong>Error!</strong> <?php $this->session->flashdata('eerror'); ?>
-            </div>
-        </div>
-    <?php endif ?>
-
-    <form class="form-horizontal group-border-dashed" method="post" data-parsley-namespace="data-parsley-">
-        <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>        
+    <form id="formDetalle" class="form-horizontal group-border-dashed" method="post">
+        <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>
         <div class="form-group row">
             <div class="col-sm-7">
                 <h3 class="wizard-title">Detalle de envío</h3>
@@ -39,97 +16,98 @@
             <div class="col-lg-6">
                 <label><b>Tipo Producto</b></label>
                 <select class="select2" name="tipo_producto" id="tipo_producto" onchange="cargarProducto(this.value);">
-                <option value="0">Seleccione una opción..</option>
-                    <?php foreach ($datosTipoProducto as $key): ?>
+                    <option value="0">Seleccione una opción..</option>
+                    <?php foreach ($datosTipoProducto as $key) : ?>
                         <option value="<?= $key->tipo_producto; ?>"><?= $key->nombre; ?></option>
                     <?php endforeach; ?>
-                </select>              
+                </select>
             </div>
             <div class="col-lg-6">
                 <label><b>Producto</b></label>
-                <select class="select2" name="producto" id="producto">
+                <select class="select2" name="producto" id="producto" onchange="cargarTarifa(this.value, <?= $datosOrden->ciudad_destino ?>);">
                     <option value="0">Seleccione una opción..</option>
-                </select>               
+                </select>
             </div>
         </div>
         <div class="row">
-            <div class="col-lg-6">
+            <div class="col-lg-4">
                 <label><b>Tarifa</b></label>
-                <input type="number" class="form-control" id="tarifa" name="tarifa">             
+                <input type="number" class="form-control" id="tarifa" name="tarifa">
+            </div>
+            <div class="col-lg-4">
+                <label for="">Moneda</label>
+                <select name="moneda" id="moneda" class="form-control">
+                    <option value="0">$ (dolar)</option>
+                    <option value="1">Q (quetzal)</option>
+                </select>
+            </div>
+            <div class="col-lg-4">
+                <label><b>Valor declarado</b></label>
+                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3">
+                <label><b>Largo</b></label>
+                <input type="number" class="form-control" id="largo" name="largo" onchange="pesoVolumetrico();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label><b>Ancho</b></label>
+                <input type="number" class="form-control" id="ancho" name="ancho" onchange="pesoVolumetrico();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label><b>Alto</b></label>
+                <input type="number" class="form-control" id="alto" name="alto" onchange="pesoVolumetrico();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label for="">Unidad</label>
+                <select name="unidad_medida" id="unidad_medida" class="form-control">
+                    <option value="in">pulgada(s)</option>
+                    <option value="m">metro(s)</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <label><b>Peso</b></label>
+                <input type="number" class="form-control" id="peso" name="peso">
             </div>
             <div class="col-lg-6">
-                <label><b>Valor declarado</b></label>
-                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">                
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-4">
-                <label><b>Largo</b></label>
-                <input type="number" class="form-control" id="largo" name="largo">                
-            </div>
-            <div class="col-lg-4">
-                <label><b>Ancho</b></label>
-                <input type="number" class="form-control" id="ancho" name="ancho">                
-            </div>
-            <div class="col-lg-4">
-                <label><b>Alto</b></label>
-                <input type="number" class="form-control" id="alto" name="alto">                
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-4">
                 <label><b>Unidad</b></label>
-                <input type="number" class="form-control">                
+                <select name="unidad_peso" id="unidad_peso" class="form-control">
+                    <option value="lb">Libras</option>
+                </select>
             </div>
-            <div class="col-lg-4">
-                <label><b>Peso</b></label>
-                <input type="number" class="form-control" id="peso" name="peso">                
-            </div>
-            <div class="col-lg-4">
+            <div class="col-lg-6">
                 <label><b>Peso volumetrico</b></label>
-                <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">                
+                <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">
             </div>
         </div>
 
         <br>
-        <button class="btn btn-primary btn-space">Agregar</button>
-
-        <div id="listaDetalle">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Tarifa</th>
-                        <th>Medidas</th>
-                        <th>Peso Volumetrico</th>
-                        <th>Peso</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-         
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="form-group row">
-            <div class="col-sm-12">
-                <button type="button" onclick="location.href='<?= site_url('neg/orden'); ?>'" class="btn btn-secondary btn-space">Cancelar</button>
-                <?php if($orden > 0): ?>
-                    <button class="btn btn-warning btn-space wizard-next" data-wizard="#wizard1"> Siguiente paso <span class="icon-class mdi mdi-arrow-right"></span></button>
-                <?php endif; ?>
-            </div>
-        </div>
-        
-
+        <button type="button" class="btn btn-primary btn-space" onclick="agregarItems();">Agregar</button>
     </form>
+    <div id="listaDetalleOrden">
+        <?php $this->load->view('neg/orden/tags/detalle_lista', $orden); ?>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-sm-12">
+            <button class="btn btn-secondary btn-space wizard-previous" data-wizard="#wizard1">Anterior</button>
+            <?php if ($orden > 0) : ?>
+                <button class="btn btn-warning btn-space wizard-next" data-wizard="#wizard1"> Siguiente paso <span class="icon-class mdi mdi-arrow-right"></span></button>
+            <?php endif; ?>
+        </div>
+    </div>
+
+
+
 </div>
 <script src="<?= base_url('public/') ?>assets/lib/jquery/jquery.min.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $(document).ready(function(){
+    $(document).ready(function() {
         cargarProducto('<?= $tipo_producto; ?>');
-    });    
+    });
 
     function cargarProducto(value) {
         let tipo_producto = '<?= $producto ?>';
@@ -137,12 +115,14 @@
             url: '<?= site_url('cla/productos/getProductos') ?>',
             method: "POST",
             dataType: "json",
-            data: { tipo_producto: value },               
+            data: {
+                tipo_producto: value
+            },
             success: function(data) {
                 $('#producto').empty();
                 App.ajaxLoader();
                 if (data == 0) {
-                    $("#producto").append('<option value>No existen registros que mostrar..</option>');
+                    $("#producto").append('<option value="0">No existen registros que mostrar..</option>');
                 } else {
                     $("#producto").append('<option value>Seleccione una opción..</option>');
                     data.forEach(function(datosOpcion) {
@@ -153,7 +133,113 @@
                         }
                     });
                 }
+            },
+            error: function(request, status, error) {
+                notificacion("Notificación", "Error al cargar los datos.", "danger");
+                $('#tarifa').val(0);
             }
         });
+    }
+
+    function cargarTarifa(producto, destino) {
+        if (producto > 0) {
+            $.ajax({
+                url: '<?= site_url('cla/tarifas/getTarifas') ?>',
+                method: "POST",
+                dataType: "json",
+                data: {
+                    producto: producto,
+                    destino: destino
+                },
+                success: function(data) {
+                    console.log("data " + data);
+                    App.ajaxLoader();
+                    $('#tarifa').val(data);
+                },
+                error: function(request, status, error) {
+                    notificacion("Notificación", "No existe configuración de tarifas", "danger");
+                    $('#tarifa').val(0);
+                }
+            });
+        }
+
+    }
+
+    function pesoVolumetrico() {
+        let ancho = $('#ancho').val();
+        let largo = $('#largo').val();
+        let alto = $('#alto').val();
+
+        let peso_volumetrico = (ancho * largo * alto) / 5000;
+        let resultado = Math.round(peso_volumetrico);
+    }
+
+    function validaFormulario() {
+        let orden = $('#orden').val();
+        let tipo_producto = $('#tipo_producto').val();
+        let producto = $('#producto').val();
+        let tarifa = $('#tarifa').val();
+        let moneda = $('#moneda').val();
+        let valor_declarado = $('#valor_declarado').val();
+        let largo = $('#largo').val();
+        let ancho = $('#ancho').val();
+        let alto = $('#alto').val();
+        let unidad_medida = $('#unidad_medida').val();
+        let peso = $('#peso').val();
+        let unidad_peso = $('#unidad_peso').val();
+        let peso_volumetrico = $('#peso_volumetrico').val();
+
+        if (orden != '' && tipo_producto != '' && producto != '' && producto > 0 &&
+            tarifa != '' && moneda != '' && valor_declarado != '' &&
+            largo != '' && ancho != '' && alto != '' && unidad_medida != '' &&
+            peso != '' && peso_volumetrico != '') {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    function agregarItems() {
+        let orden = $('#orden').val();
+        if (validaFormulario()) {
+            $.ajax({
+                url: '<?= site_url('neg/Orden/agregarDetalle') ?>',
+                method: "POST",
+                dataType: "json",
+                data: $('#formDetalle').serialize(),
+                success: function(data) {
+                    App.ajaxLoader();
+                    notificacion("Notificación", "Item agregado", "primary");
+                    detalleReresh(orden);
+                    limpiarForm();
+                }
+            });
+        } else {
+            notificacion("Notificación", "Faltan datos obligatorios", "danger");
+        }
+
+    }
+
+    function detalleReresh(orden) {
+        $.ajax({
+            url: '<?= site_url('neg/Orden/mostrarDetalle') ?>',
+            method: "POST",
+            data: {
+                orden: orden
+            },
+            success: function(data) {
+                $('#listaDetalleOrden').html(data);
+            }
+        });
+    }
+
+    function limpiarForm() {
+        $('#orden').val('');
+        $('#valor_declarado').val('');
+        $('#largo').val('');
+        $('#ancho').val('');
+        $('#alto').val('');
+        $('#peso').val('');
+        $('#peso_volumetrico').val('');
     }
 </script>

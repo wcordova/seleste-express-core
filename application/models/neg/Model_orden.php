@@ -51,5 +51,32 @@ class Model_orden extends CI_Model
         } 
     }
 
+    public function agregarOrdenDetalle($datos) {        
+        if ($this->db->insert('neg_detalle_orden', $datos)) {
+            return true;             
+        } else {
+            return false;
+        }        
+    }
+
+    public function getDetalleOrden($orden){
+        return $this->db 
+                    ->select('a.*, b.nombre as nombre_producto, c.nombre as nombre_tipo_producto')
+                    ->join('cla_productos b','b.producto = a.producto','inner')
+                    ->join('cla_tipo_producto c','c.tipo_producto = a.tipo_producto','inner')
+                    ->where('a.orden',$orden)
+                    ->get('neg_detalle_orden a')
+                    ->result();
+    }
+
+    public function eliminarItemDetalle($detalle) {
+        $this->db->where('detalle', $detalle);        
+        if ($this->db->delete('neg_detalle_orden')) {
+            return true;
+        } else {
+            return false;
+        }
+        
+    }
 
 }
