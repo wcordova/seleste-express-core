@@ -29,44 +29,47 @@ $producto = 0;
                 </select>
             </div>
         </div>
+        <hr>
         <div class="row">
-            <div class="col-lg-4">
-                <label><b>Tarifa</b></label>
-                <input type="number" class="form-control" id="tarifa" name="tarifa">
-            </div>
-            <div class="col-lg-4">
-                <label for="">Moneda</label>
-                <select name="moneda" id="moneda" class="form-control">
-                    <option value="0">$ (dolar)</option>
-                    <option value="1">Q (quetzal)</option>
-                </select>
-            </div>
-            <div class="col-lg-4">
-                <label><b>Valor declarado</b></label>
-                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-3">
+            <div class="col-lg-6">
                 <label><b>Largo</b></label>
                 <input type="number" class="form-control" id="largo" name="largo" onchange="pesoVolumetrico();" value="0">
-            </div>
-            <div class="col-lg-3">
+            
                 <label><b>Ancho</b></label>
                 <input type="number" class="form-control" id="ancho" name="ancho" onchange="pesoVolumetrico();" value="0">
-            </div>
-            <div class="col-lg-3">
+                        
                 <label><b>Alto</b></label>
                 <input type="number" class="form-control" id="alto" name="alto" onchange="pesoVolumetrico();" value="0">
-            </div>
-            <div class="col-lg-3">
+
                 <label for="">Unidad</label>
                 <select name="unidad_medida" id="unidad_medida" class="form-control">
                     <option value="in">pulgada(s)</option>
                     <option value="m">metro(s)</option>
                 </select>
             </div>
+            <hr style="border-color:blue;">
+            <div class="col-lg-6">
+                <label for="">Moneda Tarifa</label>
+                <select name="moneda_tarifa" id="moneda_tarifa" class="form-control">
+                    <option value="0">$ (dolar)</option>
+                    <option value="1">Q (quetzal)</option>
+                </select>
+
+                <label><b>Tarifa</b></label>
+                <input type="number" class="form-control" id="tarifa" name="tarifa">
+                        
+                <label for="">Moneda Valor Declarado</label>
+                <select name="moneda" id="moneda" class="form-control">
+                    <option value="0">$ (dolar)</option>
+                    <option value="1">Q (quetzal)</option>
+                </select>
+
+                <label><b>Valor declarado</b></label>
+                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">
+            
+            </div>
         </div>
+        <hr>
         <div class="row">
             <div class="col-lg-6">
                 <label><b>Peso</b></label>
@@ -81,6 +84,13 @@ $producto = 0;
             <div class="col-lg-6">
                 <label><b>Peso volumetrico</b></label>
                 <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-lg-12">
+                <label for="">Descripción</label>
+                <textarea name="descripcion" id="descripcion" cols="30" rows="5" class="form-control"></textarea>
             </div>
         </div>
 
@@ -234,12 +244,12 @@ $producto = 0;
     }
 
     function limpiarForm() {
-        $('#orden').val('');
         $('#valor_declarado').val('');
         $('#largo').val('');
         $('#ancho').val('');
         $('#alto').val('');
         $('#peso').val('');
         $('#peso_volumetrico').val('');
+        $('#descripcion').val('');
     }
 </script>

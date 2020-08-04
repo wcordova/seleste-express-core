@@ -19,10 +19,18 @@
             if($row->moneda != 0){
                 $moneda = 'Q';
             }
+
+            $moneda_tarifa = '$';
+            if ($row->moneda_tarifa != 0) {
+                $moneda_tarifa = 'Q';
+            }
             ?>
             <tr>
-                <td><?= $row->nombre_tipo_producto.' - '.$row->nombre_producto; ?></td>
-                <td><?= $row->tarifa; ?></td>
+                <td class="cell-detail">
+                    <?= $row->nombre_tipo_producto.' - '.$row->nombre_producto; ?>
+                    <span class="cell-detail-description"><?= $row->descripcion ?></span>
+                </td>
+                <td><?= $moneda_tarifa.' '.$row->tarifa; ?></td>
                 <td><?= $moneda.' '.$row->valor_declarado; ?></td>
                 <td><?= $row->alto.' x '.$row->ancho.' x '.$row->largo.' '.$row->unidad_medida; ?></td>
                 <td><?= $row->peso_volumetrico.' lb';?></td>

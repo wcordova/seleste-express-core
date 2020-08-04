@@ -247,6 +247,7 @@ class Orden extends CI_Controller {
 		if($_POST){
 			$orden = $this->input->post('orden');			
 			$producto = $this->input->post('producto');		
+			$moneda_tarifa = $this->input->post('moneda_tarifa');	
 			$tarifa = $this->input->post('tarifa');	
 			$moneda = $this->input->post('moneda');			
 			$valor_declarado = $this->input->post('valor_declarado');		
@@ -257,11 +258,13 @@ class Orden extends CI_Controller {
 			$peso_volumetrico = $this->input->post('peso_volumetrico');
 			$unidad_medida = $this->input->post('unidad_medida');	
 			$unidad_peso = $this->input->post('unidad_peso');
-			$tipo_producto = $this->input->post('tipo_producto');				
+			$tipo_producto = $this->input->post('tipo_producto');	
+			$descripcion = $this->input->post('descripcion');						
 
 			$datos = array(
 				'orden' => $orden,
 				'producto' => $producto,
+				'moneda_tarifa' => $moneda_tarifa,
 				'tarifa' => $tarifa,
 				'moneda' => $moneda,
 				'valor_declarado' => $valor_declarado,
@@ -272,7 +275,8 @@ class Orden extends CI_Controller {
 				'peso' => $peso,
 				'unidad_peso' => $unidad_peso,
 				'peso_volumetrico' => $peso_volumetrico,
-				'tipo_producto' => $tipo_producto
+				'tipo_producto' => $tipo_producto,
+				'descripcion' => $descripcion
 			);	
 			
 			if ($this->Model_orden->agregarOrdenDetalle($datos)) {
