@@ -259,7 +259,8 @@ class Orden extends CI_Controller {
 			$unidad_medida = $this->input->post('unidad_medida');	
 			$unidad_peso = $this->input->post('unidad_peso');
 			$tipo_producto = $this->input->post('tipo_producto');	
-			$descripcion = $this->input->post('descripcion');						
+			$descripcion = $this->input->post('descripcion');				
+			$medida_peso_volumetrico = ($unidad_medida != 'in') ? 'kg' : 'lb';
 
 			$datos = array(
 				'orden' => $orden,
@@ -276,7 +277,8 @@ class Orden extends CI_Controller {
 				'unidad_peso' => $unidad_peso,
 				'peso_volumetrico' => $peso_volumetrico,
 				'tipo_producto' => $tipo_producto,
-				'descripcion' => $descripcion
+				'descripcion' => $descripcion,
+				'medida_peso_volumetrico' => $medida_peso_volumetrico
 			);	
 			
 			if ($this->Model_orden->agregarOrdenDetalle($datos)) {

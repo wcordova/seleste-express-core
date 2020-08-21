@@ -32,8 +32,8 @@
                 </td>
                 <td><?= $moneda_tarifa.' '.$row->tarifa; ?></td>
                 <td><?= $moneda.' '.$row->valor_declarado; ?></td>
-                <td><?= $row->alto.' x '.$row->ancho.' x '.$row->largo.' '.$row->unidad_medida; ?></td>
-                <td><?= $row->peso_volumetrico.' lb';?></td>
+                <td><?= $row->alto.' x '.$row->ancho.' x '.$row->largo.' '.'('.$row->unidad_medida.')'; ?></td>
+                <td><?= $row->peso_volumetrico.' '.$row->medida_peso_volumetrico;?></td>
                 <td><?= $row->peso.' '.$row->unidad_peso; ?></td>
                 <td>
                     <span style="color: red;" class="mdi mdi-delete" onclick="eliminarItemDetalle(<?= $row->detalle; ?>, <?= $row->orden; ?>);"></span>

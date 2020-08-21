@@ -29,47 +29,32 @@ $producto = 0;
                 </select>
             </div>
         </div>
-        <hr>
         <div class="row">
-            <div class="col-lg-6">
-                <label><b>Largo</b></label>
-                <input type="number" class="form-control" id="largo" name="largo" onchange="pesoVolumetrico();" value="0">
-            
-                <label><b>Ancho</b></label>
-                <input type="number" class="form-control" id="ancho" name="ancho" onchange="pesoVolumetrico();" value="0">
-                        
-                <label><b>Alto</b></label>
-                <input type="number" class="form-control" id="alto" name="alto" onchange="pesoVolumetrico();" value="0">
-
-                <label for="">Unidad</label>
-                <select name="unidad_medida" id="unidad_medida" class="form-control">
-                    <option value="in">pulgada(s)</option>
-                    <option value="m">metro(s)</option>
-                </select>
-            </div>
-            <hr style="border-color:blue;">
             <div class="col-lg-6">
                 <label for="">Moneda Tarifa</label>
                 <select name="moneda_tarifa" id="moneda_tarifa" class="form-control">
                     <option value="0">$ (dolar)</option>
                     <option value="1">Q (quetzal)</option>
                 </select>
-
+            </div>
+            <div class="col-lg-6">
                 <label><b>Tarifa</b></label>
                 <input type="number" class="form-control" id="tarifa" name="tarifa">
-                        
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
                 <label for="">Moneda Valor Declarado</label>
                 <select name="moneda" id="moneda" class="form-control">
                     <option value="0">$ (dolar)</option>
                     <option value="1">Q (quetzal)</option>
                 </select>
-
+            </div>
+            <div class="col-lg-6">
                 <label><b>Valor declarado</b></label>
                 <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">
-            
             </div>
         </div>
-        <hr>
         <div class="row">
             <div class="col-lg-6">
                 <label><b>Peso</b></label>
@@ -81,11 +66,35 @@ $producto = 0;
                     <option value="lb">Libras</option>
                 </select>
             </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3">
+                <label><b>Largo</b></label>
+                <input type="number" class="form-control" id="largo" name="largo" onchange="calcVolWeight();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label><b>Ancho</b></label>
+                <input type="number" class="form-control" id="ancho" name="ancho" onchange="calcVolWeight();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label><b>Alto</b></label>
+                <input type="number" class="form-control" id="alto" name="alto" onchange="calcVolWeight();" value="0">
+            </div>
+            <div class="col-lg-3">
+                <label for="">Unidad</label>
+                <select name="unidad_medida" id="unidad_medida" class="form-control" onchange="calcVolWeight();">
+                    <option value="in">pulgadas/libras</option>
+                    <option value="cm">cm/kg</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
             <div class="col-lg-6">
-                <label><b>Peso volumetrico</b></label>
+                <label><b>Peso volumetrico</b></label> <span class="badge badge-primary" id="unidad_peso_vol"></span>
                 <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">
             </div>
         </div>
+
         <hr>
         <div class="row">
             <div class="col-lg-12">
@@ -96,21 +105,18 @@ $producto = 0;
 
         <br>
         <button type="button" class="btn btn-primary btn-space" onclick="agregarItems();">Agregar</button>
+        <div class="form-group row">
+            <div class="col-sm-12">
+                <button class="btn btn-secondary btn-space wizard-previous" data-wizard="#wizard1">Anterior</button>
+                <?php if ($orden > 0) : ?>
+                    <button class="btn btn-warning btn-space wizard-next" data-wizard="#wizard1"> Siguiente paso <span class="icon-class mdi mdi-arrow-right"></span></button>
+                <?php endif; ?>
+            </div>
+        </div>
     </form>
     <div id="listaDetalleOrden">
         <?php $this->load->view('neg/orden/tags/detalle_lista', $orden); ?>
     </div>
-
-    <div class="form-group row">
-        <div class="col-sm-12">
-            <button class="btn btn-secondary btn-space wizard-previous" data-wizard="#wizard1">Anterior</button>
-            <?php if ($orden > 0) : ?>
-                <button class="btn btn-warning btn-space wizard-next" data-wizard="#wizard1"> Siguiente paso <span class="icon-class mdi mdi-arrow-right"></span></button>
-            <?php endif; ?>
-        </div>
-    </div>
-
-
 
 </div>
 <script src="<?= base_url('public/') ?>assets/lib/jquery/jquery.min.js" type="text/javascript"></script>
@@ -251,5 +257,22 @@ $producto = 0;
         $('#peso').val('');
         $('#peso_volumetrico').val('');
         $('#descripcion').val('');
+    }
+
+    function calcVolWeight() {
+        let length = $('#largo').val();
+        let width = $('#ancho').val();
+        let height = $('#alto').val();
+        let weightDivisor = $("#unidad_medida").val() == "in" ? 139 : 5000;
+        let roundFactor = $("#unidad_medida").val() == "in" ? 1 : 0.5;
+
+        let units = $("#unidad_medida").val() == "in" ? 'lb' : 'kg';
+
+        // get the volume first
+        let originalVolume = length * width * height;
+        // Calculate the volumetric weight
+        let calcVolWeight = roundFactor * Math.ceil((originalVolume / weightDivisor) / roundFactor);
+        $("#unidad_peso_vol").html(units);
+        $("#peso_volumetrico").val(parseFloat(calcVolWeight));
     }
 </script>
