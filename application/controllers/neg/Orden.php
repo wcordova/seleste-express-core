@@ -24,8 +24,15 @@ class Orden extends CI_Controller {
 	{
 		parent::__construct();
 		hay_usuario();
-		$model = array('neg/Model_cliente','neg/Model_orden','cla/Model_ciudades','cla/Model_tipo_producto','cla/Model_tarifas');
+		$model = array(
+			'neg/Model_cliente',
+			'neg/Model_orden',
+			'cla/Model_ciudades',
+			'cla/Model_tipo_producto',
+			'cla/Model_tarifas');
+		$helper = array('fechas_helper');
 
+		$this->load->helper($helper);
 		$this->load->model($model);
 	}
 	
@@ -66,6 +73,7 @@ class Orden extends CI_Controller {
 			$origen_ciudad = $this->input->post('origen_ciudad');			
 			$origen_correo = $this->input->post('origen_correo');
 			$origen_direccion = $this->input->post('origen_direccion');
+			$origen_telefono = $this->input->post('origen_telefono');			
 					
 			$destino_nombres = $this->input->post('destino_nombres');
 			$destino_apellidos = $this->input->post('destino_apellidos');
@@ -73,7 +81,8 @@ class Orden extends CI_Controller {
 			$destino_ciudad = $this->input->post('destino_ciudad');			
 			$destino_correo = $this->input->post('destino_correo');
 			$destino_direccion = $this->input->post('destino_direccion');
-
+			$destino_telefono = $this->input->post('destino_telefono');
+			
 			$clienteOrigen = array(
 				'nombres' => $origen_nombres,
 				'apellidos' => $origen_apellidos,
@@ -81,6 +90,7 @@ class Orden extends CI_Controller {
 				'ciudad' => $origen_ciudad,
 				'correo' => $origen_correo,
 				'direccion1' => $origen_direccion,
+				'telefono' => $origen_telefono,
 				'user_add' => $this->session->userdata('usuario')
 			);
 
@@ -91,6 +101,7 @@ class Orden extends CI_Controller {
 				'ciudad' => $destino_ciudad,
 				'correo' => $destino_correo,
 				'direccion1' => $destino_direccion,
+				'telefono' => $destino_telefono,
 				'user_add' => $this->session->userdata('usuario')
 			);
 
@@ -139,6 +150,7 @@ class Orden extends CI_Controller {
 			$origen_ciudad = $this->input->post('origen_ciudad');			
 			$origen_correo = ($this->input->post('origen_correo') != '') ? $this->input->post('origen_correo') : null;
 			$origen_direccion = $this->input->post('origen_direccion');
+			$origen_telefono = $this->input->post('origen_telefono');
 
 			$destino_id = $this->input->post('destino_id');			
 			$destino_nombres = $this->input->post('destino_nombres');
@@ -147,6 +159,7 @@ class Orden extends CI_Controller {
 			$destino_ciudad = $this->input->post('destino_ciudad');			
 			$destino_correo = ($this->input->post('destino_correo') != '') ? $this->input->post('destino_correo') : null;
 			$destino_direccion = $this->input->post('destino_direccion');
+			$destino_telefono = $this->input->post('destino_telefono');
 
 			$clienteOrigen = array(
 				'nombres' => $origen_nombres,
@@ -155,6 +168,7 @@ class Orden extends CI_Controller {
 				'ciudad' => $origen_ciudad,
 				'correo' => $origen_correo,
 				'direccion1' => $origen_direccion,
+				'telefono' => $origen_telefono,
 				'user_update' => $this->session->userdata('usuario'),
 				'date_update' => date("Y-m-d H:i:s")
 			);
@@ -166,6 +180,7 @@ class Orden extends CI_Controller {
 				'ciudad' => $destino_ciudad,
 				'correo' => $destino_correo,
 				'direccion1' => $destino_direccion,
+				'telefono' => $destino_telefono,
 				'user_update' => $this->session->userdata('usuario'),
 				'date_update' => date("Y-m-d H:i:s")
 			);
@@ -312,6 +327,17 @@ class Orden extends CI_Controller {
 		$this->Model_orden->eliminarItemDetalle($detalle);		
 
         $this->load->view('neg/orden/tags/detalle_lista', $this->data);
+	}
+
+	public function printOrden(){
+		$orden = $this->input->post('orden');
+		$datosOrden = $this->Model_orden->getData($orden);		
+
+		$this->data['orden'] = $orden;
+		$this->data['datosOrden'] = $datosOrden;
+		
+		$this->load->view('neg/orden/print/orden', $this->data);
+		
 	}
 
 }

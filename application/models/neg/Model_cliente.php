@@ -28,6 +28,18 @@ class Model_cliente extends CI_Model
         
     }
 
+    public function getCliente($cliente)
+    {
+        return $this->db
+                    ->select('a.*, b.nombre as pais_nombre, c.nombre as ciudad_nombre')
+                    ->join('cla_paises b','b.pais = a.pais','inner')
+                    ->join('cla_ciudades c','c.ciudad = a.ciudad','inner')
+                    ->where('a.cliente', $cliente)
+                    ->get('neg_cliente a')
+                    ->row();
+        
+    }
+
     public function create($datos)
     {
         if ($datos) {

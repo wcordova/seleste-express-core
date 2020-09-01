@@ -1,6 +1,3 @@
-<?php 
-
-?>
 <div class="main-content container-fluid">
     <div class="row wizard-row">
         <div class="col-md-12 fuelux">

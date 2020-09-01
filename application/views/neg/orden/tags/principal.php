@@ -9,6 +9,7 @@
     $origen_apellidos = '';
     $origen_ciudad = '';
     $origen_direccion = '';
+    $origen_telefono = '';
     $origen_correo = '';
 
     $destino_id = '';
@@ -16,6 +17,7 @@
     $destino_apellidos = '';
     $destino_ciudad = '';
     $destino_direccion = '';
+    $destino_telefono = '';
     $destino_correo = '';
 
     $departamentos = $this->Model_ciudades->cargarCuidades($origen_pais);
@@ -34,6 +36,7 @@
         $origen_apellidos = $clienteOrigen->apellidos;
         $origen_ciudad = $clienteOrigen->ciudad;
         $origen_direccion = $clienteOrigen->direccion1;
+        $origen_telefono = $clienteOrigen->telefono;
         $origen_correo = $clienteOrigen->correo;
 
         $clienteDestino = $this->Model_cliente->getData($datosOrden->cliente_destino);
@@ -42,6 +45,7 @@
         $destino_apellidos = $clienteDestino->apellidos;
         $destino_ciudad = $clienteDestino->ciudad;
         $destino_direccion = $clienteDestino->direccion1;
+        $destino_telefono = $clienteDestino->telefono;
         $destino_correo = $clienteDestino->correo;
     }
 
@@ -105,6 +109,9 @@
             
                 <label><b>Dirección</b></label>
                 <input class="form-control" type="text" id="origen_direccion" name="origen_direccion" value="<?= $origen_direccion; ?>" placeholder="Ingrese dirección principal" required>
+
+                <label><b>Teléfono</b></label>
+                <input class="form-control" type="text" id="origen_telefono" name="origen_telefono" value="<?= $origen_telefono; ?>" placeholder="Ingrese teléfono principal" required>
             
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="origen_correo" name="origen_correo" value="<?= $origen_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">            
@@ -141,7 +148,10 @@
 
                 <label><b>Dirección</b></label>
                 <input class="form-control" type="text" id="destino_direccion" name="destino_direccion" value="<?= $destino_direccion; ?>" placeholder="Ingrese dirección principal" required>
-            
+                            
+                <label><b>Teléfono</b></label>
+                <input class="form-control" type="text" id="destino_telefono" name="destino_telefono" value="<?= $destino_telefono; ?>" placeholder="Ingrese teléfono principal" required>
+
                 <label><b>Correo</b></label>
                 <input class="form-control" type="email" id="destino_correo" name="destino_correo" value="<?= $destino_correo; ?>" parsley-type="email" placeholder="Ingrese el e-mail">
                             
