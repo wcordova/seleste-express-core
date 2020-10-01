@@ -10,17 +10,19 @@
                             <li data-step="3">Paso 3<span class="chevron"></span></li>
                         </ul>
                     </div>
- 
+
                     <div class="step-content">
                         <div class="step-pane active" data-step="1">
-                           <?php $this->load->view('neg/orden/tags/principal', $datosOrden); ?> 
+                            <?php $this->load->view('neg/orden/tags/principal', $datosOrden); ?>
                         </div>
-                        <div class="step-pane" data-step="2">
-                            <?php $this->load->view('neg/orden/tags/detalle', $datosOrden); ?>
-                        </div>
-                        <div class="step-pane" data-step="3">
-                            <?php $this->load->view('neg/orden/tags/adicional', $datosOrden); ?>
-                        </div>
+                        <?php if ($datosOrden) :  ?>
+                            <div class="step-pane" data-step="2">
+                                <?php $this->load->view('neg/orden/tags/detalle', $datosOrden); ?>
+                            </div>
+                            <div class="step-pane" data-step="3">
+                                <?php $this->load->view('neg/orden/tags/adicional', $datosOrden); ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -29,8 +31,8 @@
 </div>
 <script src="<?= base_url('public/') ?>assets/lib/jquery/jquery.min.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $(document).ready(function(){
+    $(document).ready(function() {
         //-initialize the javascript
-        App.wizard();   
+        App.wizard();
     });
 </script>

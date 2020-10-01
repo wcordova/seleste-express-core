@@ -228,8 +228,19 @@ $producto = 0;
                     notificacion("Notificación", "Item agregado", "primary");
                     detalleReresh(orden);
                     limpiarForm();
+                    $.ajax({
+                        url: '<?= site_url('neg/Orden/actualizarResumen') ?>',
+                        method: "POST",
+                        data: {
+                            orden: orden
+                        },
+                        success: function(data) {
+                            $('#ordenResumen').html(data);
+                        }
+                    });
                 }
             });
+
         } else {
             notificacion("Notificación", "Faltan datos obligatorios", "danger");
         }

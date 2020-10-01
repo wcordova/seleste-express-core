@@ -110,6 +110,7 @@ class Orden extends CI_Controller {
 				$idCliDestino = $this->Model_cliente->create($clienteDestino);
 				if ($idCliDestino > 0) {
 					$ordenEncabezado = array(
+						'anio' => date("Y"),
 						'origen' => $origen_pais,
 						'ciudad_origen' => $origen_ciudad,
 						'destino' => $destino_pais,
@@ -329,8 +330,9 @@ class Orden extends CI_Controller {
         $this->load->view('neg/orden/tags/detalle_lista', $this->data);
 	}
 
-	public function printOrden(){
-		$orden = $this->input->post('orden');
+	public function printOrden()
+	{
+		$orden = 3;
 		$datosOrden = $this->Model_orden->getData($orden);		
 
 		$this->data['orden'] = $orden;
@@ -338,6 +340,17 @@ class Orden extends CI_Controller {
 		
 		$this->load->view('neg/orden/print/orden', $this->data);
 		
+	}
+
+	public function actualizarResumen() 
+	{
+		$orden = $this->input->post('orden');
+		$datosOrden = $this->Model_orden->getData($orden);		
+
+		$this->data['orden'] = $orden;
+		$this->data['datosOrden'] = $datosOrden;
+		
+		$this->load->view('neg/orden/tags/resumen', $this->data);
 	}
 
 }

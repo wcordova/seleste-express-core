@@ -32,7 +32,7 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                 <div class="invoice">
                     <div class="row invoice-header">
                         <div class="col-sm-7">
-                            <div class="invoice-logo"></div>
+                            <svg id="barcode"></svg>
                         </div>
                         <div class="col-sm-5 invoice-order"><span class="invoice-id">Pedido #<?= $orden; ?></span><span class="incoice-date"><?= fecha_larga(); ?></span></div>
                     </div>
@@ -97,7 +97,6 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                         </div>
                     </div>
                     <div class="row invoice-company-info">
-                        <div class="col-md-6 col-lg-2 logo"><img src="<?php echo base_url("public/assets/img/logo-symbol.png"); ?>" alt="Logo-symbol"></div>
                         <div class="col-md-6 col-lg-4 summary"><span class="title">Seleste Express</span>
                             <p>Tus encomiendas en buenas manos. </p>
                         </div>
@@ -119,7 +118,11 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
     </div>
     <!-- Cargar JS -->
     <?php $this->load->view('layout/footer'); ?>
+    <script src="<?= base_url('public/') ?>js/JsBarcode.all.min.js" type="text/javascript"></script>
 
+    <script type="text/javascript">
+        JsBarcode("#barcode", "<?= $datosOrden->origen . '-' . $datosOrden->anio . '-' . $orden; ?>");
+    </script>
 </body>
 
 </html>

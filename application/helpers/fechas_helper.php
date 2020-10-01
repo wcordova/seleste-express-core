@@ -2,6 +2,6 @@
 
 	function fecha_larga()
     { 
-        setlocale(LC_TIME,'spanish');
+        setlocale(LC_TIME,'es_ES.UTF-8');
         return strftime("%A, %d de %B de %Y");
 	}   
