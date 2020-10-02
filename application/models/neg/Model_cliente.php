@@ -63,5 +63,17 @@ class Model_cliente extends CI_Model
         } 
     }
 
+    public function buscarClientesPorNombre($n, $a) 
+    {
+        if($n != null && $n != ""){
+            $this->db->like('nombres',$n);
+        }
+        if($a != null && $a != ""){
+            $this->db->like('apellidos',$a);
+        }     
+                
+        $query = $this->db->get('neg_cliente');
+        return $query->result();
+    }
 
 }

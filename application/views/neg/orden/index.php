@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de Ordenes <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('neg/orden/form'); ?>'"> Nueva Órden</button>
+    <div class="card-header">Listado de Ordenes Iniciadas<button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('neg/orden/form'); ?>'"> Nueva Órden</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -10,6 +10,7 @@
                     <th>De</th>
                     <th>Destino</th>
                     <th>A</th>
+                    <th>Estado</th>
                     <th></th>
                 </tr>
             </thead>
@@ -34,8 +35,17 @@
                         <th>
                             <?= $cliente_destino->nombres.' '.$cliente_destino->apellidos; ?>
                         </th>
-                        <td class="actions">
-                            <a class="icon" href="<?= site_url('neg/orden/form/'.$row->orden); ?>"><i class="mdi mdi-edit"></i></a>                          
+                        <th>
+                            <?= ($row->estado == 0)? 'Iniciado' : 'Completado'; ?>
+                        </th>
+                        <td class="actions">                            
+                            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
+                              <div class="dropdown-menu" role="menu">
+                                  <a class="dropdown-item" href="<?= site_url('neg/orden/form/'.$row->orden); ?>">Editar</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" onclick="cancelarOrden(<?= $row->orden; ?>);" href="#">Cancelar</a>
+                              </div>
+                            </div>                        
                         </td>
                    </tr>
                <?php endforeach; ?>
@@ -43,3 +53,15 @@
         </table>
     </div>
 </div>
+<script type="text/javascript">
+    function cancelarOrden(orden) {
+        $.ajax({
+            url: '<?= site_url('neg/Orden/cancelarOrden') ?>',
+            method: "POST",
+            data: { orden: orden },
+            success: function(data) {                
+                window.location.href = '<?= site_url('neg/Orden') ?>';
+            }
+        });
+    }
+</script>

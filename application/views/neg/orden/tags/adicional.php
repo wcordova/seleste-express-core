@@ -5,7 +5,7 @@
 <div class="form-group row">
     <div class="col-sm-12">
         <button class="btn btn-secondary btn-space wizard-previous" data-wizard="#wizard1">Anterior</button>
-        <button class="btn btn-success btn-space wizard-next" data-wizard="#wizard1">Completar</button>
+        <button onclick="completarForm(<?= $datosOrden->orden ?>);" class="btn btn-success btn-space wizard-next" data-wizard="#wizard1">Completado</button>
     </div>
 </div>
 
@@ -27,5 +27,16 @@
             }
         });        
 
+    }
+
+    function completarForm(orden) {
+        $.ajax({
+            url: '<?= site_url('neg/Orden/completarOrden') ?>',
+            method: "POST",
+            data: { orden: orden },
+            success: function(data) {                
+                window.location.href = '<?= site_url('neg/Orden') ?>';
+            }
+        });
     }
 </script>

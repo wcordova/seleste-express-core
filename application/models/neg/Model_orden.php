@@ -28,6 +28,14 @@ class Model_orden extends CI_Model
         
     }
 
+    public function getOrdenesIniciadas()
+    {
+        return $this->db
+                    ->where('estado <=', 2)
+                    ->get('neg_orden')
+                    ->result();
+    }
+
     public function create($datos)
     {
         if ($datos) {
@@ -51,7 +59,8 @@ class Model_orden extends CI_Model
         } 
     }
 
-    public function agregarOrdenDetalle($datos) {        
+    public function agregarOrdenDetalle($datos) 
+    {        
         if ($this->db->insert('neg_detalle_orden', $datos)) {
             return true;             
         } else {
@@ -59,7 +68,8 @@ class Model_orden extends CI_Model
         }        
     }
 
-    public function getDetalleOrden($orden){
+    public function getDetalleOrden($orden)
+    {
         return $this->db 
                     ->select('a.*, b.nombre as nombre_producto, c.nombre as nombre_tipo_producto')
                     ->join('cla_productos b','b.producto = a.producto','inner')
@@ -69,7 +79,8 @@ class Model_orden extends CI_Model
                     ->result();
     }
 
-    public function eliminarItemDetalle($detalle) {
+    public function eliminarItemDetalle($detalle) 
+    {
         $this->db->where('detalle', $detalle);        
         if ($this->db->delete('neg_detalle_orden')) {
             return true;
@@ -78,5 +89,17 @@ class Model_orden extends CI_Model
         }
         
     }
+
+    public function actualizarOrden($orden,$datos) 
+    {
+        $this->db->where('orden', $orden);
+        if ($this->db->update('neg_orden', $datos)) {
+            return true;
+        } else {
+            return false;
+        }
+        
+    }
+
 
 }

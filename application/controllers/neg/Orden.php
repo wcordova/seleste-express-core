@@ -42,7 +42,7 @@ class Orden extends CI_Controller {
 		$this->data['view'] = "neg/orden/index";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "orden";
-		$this->data['resultados'] = $this->Model_orden->getData();
+		$this->data['resultados'] = $this->Model_orden->getOrdenesIniciadas();
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -351,6 +351,34 @@ class Orden extends CI_Controller {
 		$this->data['datosOrden'] = $datosOrden;
 		
 		$this->load->view('neg/orden/tags/resumen', $this->data);
+	}
+
+	public function completarOrden() 
+	{
+		$orden = $this->input->post('orden');
+
+		$datos = array('estado' => 1);
+		if ($this->Model_orden->actualizarOrden($orden,$datos)) {
+			return true;
+		} else {
+			return false;
+		}
+		
+		
+	}
+
+	public function cancelarOrden() 
+	{
+		$orden = $this->input->post('orden');
+
+		$datos = array('estado' => 9);
+		if ($this->Model_orden->actualizarOrden($orden,$datos)) {
+			return true;
+		} else {
+			return false;
+		}
+		
+		
 	}
 
 }

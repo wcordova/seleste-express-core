@@ -84,14 +84,14 @@
         <div class="row">
             <div class="col-lg-6">
                 <h4>De</h4>
-
+                <div id="coincideCliOrig"></div>
                 <input type="hidden" type="text" id="origen_id" name="origen_id" value="<?= $origen_id ?>" readonly>
 
                 <label><b>Nombres</b></label>
-                <input class="form-control" type="text" id="origen_nombres" name="origen_nombres" value="<?= $origen_nombres ?>" placeholder="Ingrese los nombres" required>
+                <input class="form-control" type="text" onblur="buscarClientesOrigen();" id="origen_nombres" name="origen_nombres" value="<?= $origen_nombres ?>" placeholder="Ingrese los nombres" required>
 
                 <label><b>Apellidos</b></label>
-                <input class="form-control" type="text" id="origen_apellidos" name="origen_apellidos" value="<?= $origen_apellidos ?>" placeholder="Ingrese los apellidos" required>
+                <input class="form-control" type="text" onblur="buscarClientesOrigen();" id="origen_apellidos" name="origen_apellidos" value="<?= $origen_apellidos ?>" placeholder="Ingrese los apellidos" required>
             
                 <input type="hidden" name="origen_pais" id="origen_pais" value="<?= $origen_pais; ?>" readonly>
                 
@@ -192,6 +192,24 @@
             success: function (data) {        
                 $('#contenidoModal').html(data);
                 $('#form-cliente-origen').modal('show');
+            }
+            
+        });
+    }
+
+    function buscarClientesOrigen() {
+        let nombres = $('#origen_nombres').val();
+        let apellidos = $('#origen_apellidos').val();
+        $.ajax({
+            url:'<?= site_url('neg/clientes/buscarClientesPorNombre') ?>',
+            method: "POST",
+            data: { nombres: nombres, apellidos: apellidos },              
+            success: function (data) {        
+                if (data > 0) {
+                    $("#coincideCliOrig").html('<button type="button" class="btn btn-rounded btn-space btn-secondary">'+ data +' Concidencias</button>');
+                } else {
+                    $("#coincideCliOrig").html("");
+                }
             }
             
         });
