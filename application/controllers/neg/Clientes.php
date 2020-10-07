@@ -25,7 +25,9 @@ class Clientes extends CI_Controller {
 		parent::__construct();
 		hay_usuario();
 		$model = array(
-            'neg/Model_cliente'
+			'neg/Model_cliente',
+			'cla/Model_ciudades',
+			'neg/Model_orden'
         );
 
 		$this->load->model($model);
@@ -34,9 +36,10 @@ class Clientes extends CI_Controller {
     public function buscarClientesPorNombre() 
     {
         $nombres = $this->input->post('nombres');
-        $apellidos = $this->input->post('apellidos');
+		$apellidos = $this->input->post('apellidos');
+		$pais = $this->input->post('pais');		
         
-        $result = $this->Model_cliente->buscarClientesPorNombre($nombres, $apellidos);
+        $result = $this->Model_cliente->buscarClientesPorNombre($nombres, $apellidos, $pais);
         if ($result) {
             echo count($result);
         } else {
@@ -44,7 +47,71 @@ class Clientes extends CI_Controller {
         }
         
         
-    }
+	}
+	
+	public function cargarCliente()
+	{
+		$tipo = $this->input->post('tipo');
+		$nombres = $this->input->post('nombres');
+		$apellidos = $this->input->post('apellidos');
+		$orden = $this->input->post('orden');		
+		$pais = "GT";
+
+		if ($tipo != 1) {
+			$pais = "US";
+		}		
+
+		$resultados = $this->Model_cliente->buscarClientesPorNombre($nombres, $apellidos, $pais);
+
+		$this->data['titulo'] = "Coincidencias con clientes existentes";
+		$this->data['resultado'] = $resultados;
+		$this->data['tipo'] = $tipo;
+		$this->data['pais'] = $pais;
+		$this->data['orden'] = $orden;
+
+        $this->load->view('neg/orden/modal/cliente_existente', $this->data);		
+	}
+
+	public function clienteExistenteNuevaOrden()
+	{
+		$cliente = $this->input->post('cliente');
+		$tipo = $this->input->post('tipo');
+		$orden = $this->input->post('orden');
+		$pais = $this->input->post('pais');
+
+		if ($tipo == 1) {
+			$ordenEncabezado = array(
+				'anio' => date("Y"),
+				'origen' => $pais,
+				'cliente_origen' => $cliente
+			);
+		} else {
+			$ordenEncabezado = array(
+				'anio' => date("Y"),
+				'destino' => $pais,
+				'cliente_destino' => $cliente
+			);
+		}
+
+		if ($orden != null && $orden != "") {
+			$this->Model_orden->edit($orden, $ordenEncabezado);
+			$idOrden = $orden;		
+		} else {
+			$idOrden = $this->Model_orden->create($ordenEncabezado);
+		}
+		
+		
+
+		if ($idOrden > 0) {
+			$this->session->set_flashdata('noti_descrip', 'Se creo la orden #'.$idOrden);
+			echo $idOrden;
+		} else {
+			$this->session->set_flashdata('noti_descrip', 'No se pudo registrar la orden');
+			echo 0;
+		}		
+		
+		
+	}
     
 
 }
