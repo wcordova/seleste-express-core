@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require "vendor/autoload.php";
+
 class Orden extends CI_Controller {
 
 	/**
@@ -328,18 +330,6 @@ class Orden extends CI_Controller {
 		$this->Model_orden->eliminarItemDetalle($detalle);		
 
         $this->load->view('neg/orden/tags/detalle_lista', $this->data);
-	}
-
-	public function printOrden()
-	{
-		$orden = 3;
-		$datosOrden = $this->Model_orden->getData($orden);		
-
-		$this->data['orden'] = $orden;
-		$this->data['datosOrden'] = $datosOrden;
-		
-		$this->load->view('neg/orden/print/orden', $this->data);
-		
 	}
 
 	public function actualizarResumen() 

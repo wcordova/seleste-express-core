@@ -12,7 +12,7 @@
 <script type="text/javascript">
     function imprimir(orden) {
         $.ajax({
-            url: '<?= site_url('neg/Orden/printOrden') ?>',
+            url: '<?= site_url('neg/Reportes/printOrden') ?>',
             method: "POST",
             data: { orden: orden },
             success: function(data) {                

@@ -35,11 +35,10 @@ class Model_tipo_cambio extends CI_Model
 
     public function existeCambioDelDia($fecha)
     {
-        return $this->db
-                    ->limit(1)
-                    ->where('fecha_cambio',$fecha)
-                    ->get('cla_tipo_cambio')
-                    ->row();
+        $sql = "SELECT * FROM selesteexdb.cla_tipo_cambio
+                    WHERE date_add LIKE '%".$fecha."%' OR fecha_cambio = '".$fecha."' ORDER BY tipo_cambio DESC LIMIT 1";
+        $query = $this->db->query($sql);
+        return $query->row();
     }
 
 }

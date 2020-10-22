@@ -94,7 +94,9 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                 <div class="row invoice-footer">
                     <div class="col-lg-12">
                         <button class="btn btn-lg btn-space btn-secondary">Guardar PDF</button>
-                        <button onclick="imprimir(<?= $orden ?>);" class="btn btn-lg btn-space btn-secondary">Imprimir</button>
+                        <a href="<?= site_url('neg/Reportes/printOrden/'.$orden); ?>" target="_blank">
+                            <button type="button" class="btn btn-lg btn-space btn-secondary">Imprimir</button>
+                        </a>
                     </div>
                 </div>
             </div>
