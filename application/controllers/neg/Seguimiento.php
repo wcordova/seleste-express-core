@@ -1,0 +1,95 @@
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Seguimiento extends CI_Controller
+{
+
+	/**
+	 * Index Page for this controller.
+	 *
+	 * Maps to the following URL
+	 * 		http://example.com/index.php/welcome
+	 *	- or -
+	 * 		http://example.com/index.php/welcome/index
+	 *	- or -
+	 * Since this controller is set as the default controller in
+	 * config/routes.php, it's displayed at http://example.com/
+	 *
+	 * So any other public methods not prefixed with an underscore will
+	 * map to /index.php/welcome/<method_name>
+	 * @see https://codeigniter.com/user_guide/general/urls.html
+	 */
+
+
+	public function __construct()
+	{
+		parent::__construct();
+		hay_usuario();
+		$model = array(
+			'neg/Model_cliente',
+			'neg/Model_orden',
+			'cla/Model_ciudades',
+			'cla/Model_tipo_producto',
+			'cla/Model_tarifas'
+		);
+		$helper = array('fechas_helper');
+
+		$this->load->helper($helper);
+		$this->load->model($model);
+	}
+
+	public function index()
+	{
+
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/index/panel";
+		$this->data['menu'] = "neg";
+		$this->data['sub_menu'] = "seg";
+		$this->data['pendiente'] = $this->Model_orden->getOrdenesList(array(1));
+		$this->data['enviado'] = $this->Model_orden->getOrdenesList(array(2));
+		$this->data['recibido'] = $this->Model_orden->getOrdenesList(array(3));
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function cambiarEstadoOrden()
+	{
+		$orden = $this->input->post('orden');
+		$estado = $this->input->post('estado');
+		$regresa = $this->input->post('regresa');		
+
+		$descripion =  "actualizada";
+		switch ($estado) {
+			case '1':
+				$descripion = "Completada";
+				break;
+			case '2':
+				$descripion = "Enviada";
+				break;
+			case '3':
+				$descripion = "Recibida";
+				break;
+			case '4':
+				$descripion = "Finalizada";
+				break;
+		}
+
+		$class = "primary";
+		if ($regresa == 1) {
+			$class = "warning";
+		}
+
+		$datos = array('estado' => $estado);
+		if ($this->Model_orden->actualizarOrden($orden, $datos)) {
+			$this->session->set_flashdata('noti_alert', 'color '.$class);
+			$this->session->set_flashdata('noti_titulo', "Orden actualizada");
+			$this->session->set_flashdata('noti_descrip', 'La orden ha sido '.$descripion);
+			return true;
+		} else {
+			$this->session->set_flashdata('noti_alert', 'color danger');
+			$this->session->set_flashdata('noti_titulo', "Error");
+			$this->session->set_flashdata('noti_descrip', 'No se actualizo la orden.');
+			return false;
+		}
+	}
+}

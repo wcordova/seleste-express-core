@@ -44,7 +44,7 @@ class Orden extends CI_Controller {
 		$this->data['view'] = "neg/orden/index";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "orden";
-		$this->data['resultados'] = $this->Model_orden->getOrdenesIniciadas();
+		$this->data['resultados'] = $this->Model_orden->getOrdenesList(array(0,1));
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -118,7 +118,8 @@ class Orden extends CI_Controller {
 						'destino' => $destino_pais,
 						'ciudad_destino' => $destino_ciudad,
 						'cliente_origen' => $idCliOrigen,
-						'cliente_destino' => $idCliDestino
+						'cliente_destino' => $idCliDestino,
+						'user' => $this->session->userdata('usuario')
 					);
 
 					$idOrden = $this->Model_orden->create($ordenEncabezado);
@@ -196,7 +197,8 @@ class Orden extends CI_Controller {
 						'destino' => $destino_pais,
 						'ciudad_destino' => $destino_ciudad,
 						'cliente_origen' => $origen_id,
-						'cliente_destino' => $destino_id
+						'cliente_destino' => $destino_id,
+						'user' => $this->session->userdata('usuario')
 					);
 
 					if ($this->Model_orden->edit($orden, $ordenEncabezado)) {

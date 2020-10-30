@@ -32,24 +32,29 @@ if ($datosOrden != '') {
 
     if ($datosOrden->cliente_origen > 0) {
         $clienteOrigen = $this->Model_cliente->getData($datosOrden->cliente_origen);
-        $origen_id = $clienteOrigen->cliente;
-        $origen_nombres = $clienteOrigen->nombres;
-        $origen_apellidos = $clienteOrigen->apellidos;
-        $origen_ciudad = $clienteOrigen->ciudad;
-        $origen_direccion = $clienteOrigen->direccion1;
-        $origen_telefono = $clienteOrigen->telefono;
-        $origen_correo = $clienteOrigen->correo;
+        if($clienteOrigen){
+            $origen_id = $clienteOrigen->cliente;
+            $origen_nombres = $clienteOrigen->nombres;
+            $origen_apellidos = $clienteOrigen->apellidos;
+            $origen_ciudad = $clienteOrigen->ciudad;
+            $origen_direccion = $clienteOrigen->direccion1;
+            $origen_telefono = $clienteOrigen->telefono;
+            $origen_correo = $clienteOrigen->correo;
+        }
     }
 
     if ($datosOrden->cliente_destino) {
         $clienteDestino = $this->Model_cliente->getData($datosOrden->cliente_destino);
-        $destino_id = $clienteDestino->cliente;
-        $destino_nombres = $clienteDestino->nombres;
-        $destino_apellidos = $clienteDestino->apellidos;
-        $destino_ciudad = $clienteDestino->ciudad;
-        $destino_direccion = $clienteDestino->direccion1;
-        $destino_telefono = $clienteDestino->telefono;
-        $destino_correo = $clienteDestino->correo;
+        if($clienteDestino){
+            $destino_id = $clienteDestino->cliente;
+            $destino_nombres = $clienteDestino->nombres;
+            $destino_apellidos = $clienteDestino->apellidos;
+            $destino_ciudad = $clienteDestino->ciudad;
+            $destino_direccion = $clienteDestino->direccion1;
+            $destino_telefono = $clienteDestino->telefono;
+            $destino_correo = $clienteDestino->correo;
+        }
+        
     }
 }
 

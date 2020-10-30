@@ -59,13 +59,12 @@
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" onclick="cancelarOrden(<?= $row->orden; ?>);" href="#">Cancelar</a>
                             </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </div>
-    </td>
-    </tr>
-<?php endforeach; ?>
-</tbody>
-</table>
-</div>
 </div>
 <script type="text/javascript">
     function cancelarOrden(orden) {

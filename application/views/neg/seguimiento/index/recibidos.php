@@ -1,0 +1,68 @@
+<div class="card card-table">
+    <div class="card-header">
+        Recibidos
+    </div>
+    <div class="card-body">
+        <table class="table table-striped table-hover table-fw-widget table3">
+            <thead>
+                <tr>
+                    <th>No. Orden</th>
+                    <th>Origen</th>
+                    <th>De</th>
+                    <th>Destino</th>
+                    <th>A</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($recibido as $row) :
+                    if ($row->cliente_origen > 0) {
+                        $cliente_origen = $this->Model_cliente->getData($row->cliente_origen);
+                        $ciudad_origen = $this->Model_ciudades->getData($row->ciudad_origen);
+                    }
+                    if ($row->cliente_destino > 0) {
+                        $cliente_destino = $this->Model_cliente->getData($row->cliente_destino);
+                        $ciudad_destino = $this->Model_ciudades->getData($row->ciudad_destino);
+                    }
+
+                ?>
+                    <tr>
+                        <th style="width:8%"><?= $row->orden; ?></th>
+                        <th>
+                            <?php if ($row->cliente_origen > 0 && $row->ciudad_origen > 0) {
+                                echo $row->origen . ' - ' . $ciudad_origen->nombre;
+                            } ?>
+                        </th>
+                        <th>
+                            <?php if ($row->cliente_origen > 0) {
+                                echo $cliente_origen->nombres . ' ' . $cliente_origen->apellidos;
+                            } ?>
+                        </th>
+                        <th>
+                            <?php if ($row->cliente_destino > 0 && $row->ciudad_destino > 0) {
+                                echo $row->destino . ' - ' . $ciudad_destino->nombre;
+                            } ?>
+                        </th>
+                        <th>
+                            <?php if ($row->cliente_destino > 0) {
+                                echo $cliente_destino->nombres . ' ' . $cliente_destino->apellidos;
+                            } ?>
+
+                        </th>
+                        <th>
+                            <?= ($row->estado == 3) ? 'Recibido' : 'Finalizado'; ?>
+                        </th>
+                        <td class="actions">
+                            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
+                            <div class="dropdown-menu" role="menu">
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 2, 1);" href="#">Regresar</a>  
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 4);" href="#">Finalizar</a>                                 
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
