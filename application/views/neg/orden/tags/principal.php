@@ -25,14 +25,19 @@ $ciudades = $this->Model_ciudades->cargarCuidades($destino_pais);
 
 $action = site_url('neg/orden/encabezado');
 
-if ($datosOrden != '') {
+$existOrden = false;
+$existOrigen = false;
+$existDestino = false;
 
+if ($datosOrden != '') {
+    $existOrden = true;
     $action = site_url('neg/orden/encabezadoActualizar');
     $orden = $datosOrden->orden;
 
     if ($datosOrden->cliente_origen > 0) {
+        $existOrigen = true;
         $clienteOrigen = $this->Model_cliente->getData($datosOrden->cliente_origen);
-        if($clienteOrigen){
+        if ($clienteOrigen) {
             $origen_id = $clienteOrigen->cliente;
             $origen_nombres = $clienteOrigen->nombres;
             $origen_apellidos = $clienteOrigen->apellidos;
@@ -44,8 +49,9 @@ if ($datosOrden != '') {
     }
 
     if ($datosOrden->cliente_destino) {
+        $existDestino = true;
         $clienteDestino = $this->Model_cliente->getData($datosOrden->cliente_destino);
-        if($clienteDestino){
+        if ($clienteDestino) {
             $destino_id = $clienteDestino->cliente;
             $destino_nombres = $clienteDestino->nombres;
             $destino_apellidos = $clienteDestino->apellidos;
@@ -54,7 +60,6 @@ if ($datosOrden != '') {
             $destino_telefono = $clienteDestino->telefono;
             $destino_correo = $clienteDestino->correo;
         }
-        
     }
 }
 
@@ -87,7 +92,7 @@ if ($datosOrden != '') {
         <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>
         <div class="form-group row">
             <div class="col-sm-7">
-                <h3 class="wizard-title">Información de envío</h3>
+                <h3 class="wizard-title">Información de envío <?php if($orden > 0){ echo "Orden #".$orden; }  ?></h3>
             </div>
         </div>
         <div class="row">
@@ -193,6 +198,7 @@ if ($datosOrden != '') {
 </div>
 
 <script type="text/javascript">
+
     function ampliarDatosCliente(cliente) {
         $.ajax({
             url: '<?= site_url('neg/orden/ampliarDatosCliente') ?>',
@@ -211,7 +217,7 @@ if ($datosOrden != '') {
     function buscarClientesOrigen() {
         let nombres = $('#origen_nombres').val();
         let apellidos = $('#origen_apellidos').val();
-        <?php if ($datosOrden->cliente_origen == 0) : ?>
+        <?php if (!$existOrigen) : ?>
             $.ajax({
                 url: '<?= site_url('neg/clientes/buscarClientesPorNombre') ?>',
                 method: "POST",
@@ -235,7 +241,7 @@ if ($datosOrden != '') {
     function buscarClientesDestino() {
         let nombres = $('#destino_nombres').val();
         let apellidos = $('#destino_apellidos').val();
-        <?php if ($datosOrden->cliente_destino == 0) : ?>
+        <?php if (!$existDestino) : ?>
             $.ajax({
                 url: '<?= site_url('neg/clientes/buscarClientesPorNombre') ?>',
                 method: "POST",

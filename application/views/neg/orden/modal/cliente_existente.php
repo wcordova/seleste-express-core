@@ -26,7 +26,7 @@
                     <td><?= $row->telefono; ?></td>
                     <td><?= $row->direccion1 . ', ' . $getCiudad->nombre . ', ' . $row->pais ?></td>
                     <td>
-                    <button class="btn btn-primary md-close btn-xs" type="button" data-dismiss="modal" onclick="clienteExistenteNuevaOrden(<?= $row->cliente; ?>);">Cargar</button>
+                    <button class="btn btn-primary md-close btn-xs" type="button" data-dismiss="modal" onclick="clienteExistenteNuevaOrden(<?= $row->cliente; ?>, <?= $row->ciudad; ?>);">Cargar</button>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -39,20 +39,21 @@
 </div>
 
 <script type="text/javascript">
-    function clienteExistenteNuevaOrden(cliente) {
+    function clienteExistenteNuevaOrden(cliente, ciudad) {
         let orden = "<?= $orden; ?>";
         let pais = "<?= $pais; ?>";
         let tipo = "<?= $tipo; ?>";
         
         console.log("cliente: " + cliente);
         console.log("pais: " + pais);
+        console.log("ciudad: " + ciudad);
         console.log("orden: " + orden);
         console.log("tipo: " + tipo);
 
         $.ajax({
             url: '<?= site_url('neg/clientes/clienteExistenteNuevaOrden') ?>',
             method: "POST",
-            data: { cliente: cliente, tipo: tipo, orden: orden, pais: pais },
+            data: { cliente: cliente, tipo: tipo, orden: orden, pais: pais, ciudad: ciudad },
             success: function(data) {
                 $('#contenidoModal').html(data);
                 $('#form-cliente-origen').modal('show');

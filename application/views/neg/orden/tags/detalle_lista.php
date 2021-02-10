@@ -47,7 +47,6 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
         notificacion("Notificación", '<?= $this->session->flashdata('noti_descrip'); ?>', "primary");
     <?php endif; ?>
 
-
     function eliminarItemDetalle(detalle, orden) {
         $.ajax({
             url: '<?= site_url('neg/Orden/eliminarItemDetalle') ?>',
