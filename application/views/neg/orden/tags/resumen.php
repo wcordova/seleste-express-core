@@ -41,24 +41,31 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                                     $moneda_tarifa = 'Q';
                                 }
 
-                                $total = $total + $row->tarifa;
+                                $tarifa_final = 0;
+                                if($row->peso_volumetrico > $row->peso){
+                                    $tarifa_final = $row->tarifa * $row->peso_volumetrico;
+                                }else{
+                                    $tarifa_final = $row->tarifa * $row->peso;
+                                }
+
+                                $total = $total + $tarifa_final;
                             ?>
                                 <tr>
                                     <td class="description">
                                         <?= $row->nombre_tipo_producto . ' - ' . $row->nombre_producto; ?>
                                     </td>
                                     <td class="amount">
-                                        <?= $moneda . ' ' . $row->valor_declarado; ?>
+                                        <?= $moneda . ' ' . number_format($row->valor_declarado, 2); ?>
                                     </td>
                                     <td class="amount">
-                                        <?= $moneda_tarifa . ' ' . $row->tarifa; ?>
+                                        <?= $moneda_tarifa . ' ' . number_format($tarifa_final, 2); ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                             <tr>
                                 <td></td>
                                 <td class="summary total">Total</td>
-                                <td class="amount total-value"><?= '$' . $total; ?></td>
+                                <td class="amount total-value"><?= '$' . number_format($total, 2); ?></td>
                             </tr>
                         </table>
                     </div>

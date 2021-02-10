@@ -266,11 +266,7 @@ class Orden extends CI_Controller
 	{
 		if ($_POST) {
 			$orden = $this->input->post('orden');
-			$producto = $this->input->post('producto');
-			$moneda_tarifa = $this->input->post('moneda_tarifa');
-			$tarifa = $this->input->post('tarifa');
-			$moneda = $this->input->post('moneda');
-			$valor_declarado = $this->input->post('valor_declarado');
+			$producto = $this->input->post('producto');		
 			$largo = $this->input->post('largo');
 			$ancho = $this->input->post('ancho');
 			$alto = $this->input->post('alto');
@@ -281,6 +277,21 @@ class Orden extends CI_Controller
 			$tipo_producto = $this->input->post('tipo_producto');
 			$descripcion = $this->input->post('descripcion');
 			$medida_peso_volumetrico = ($unidad_medida != 'in') ? 'kg' : 'lb';
+
+			$moneda_tarifa = $this->input->post('moneda_tarifa');
+			$tarifa = $this->input->post('tarifa');
+			$moneda = $this->input->post('moneda');
+			$valor_declarado = $this->input->post('valor_declarado');
+
+			if($moneda_tarifa == 1) {
+				$tarifa =  $tarifa / intval($this->session->userdata('cambio'));
+				$moneda_tarifa = 0;
+			}
+
+			if($moneda == 1) {
+				$valor_declarado =  $valor_declarado / intval($this->session->userdata('cambio'));
+				$moneda = 0;
+			}
 
 			$datos = array(
 				'orden' => $orden,

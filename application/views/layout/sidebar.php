@@ -67,7 +67,7 @@
                                                 <h4>Cambio al día</h4>
                                             </div>
                                             <div class="col-lg-6">
-                                                <h4><?= $this->session->userdata('cambio'); ?></h4>
+                                                <h4>Q. <?= $this->session->userdata('cambio'); ?></h4>
                                             </div>                              
                                         </div>
                                     </li>

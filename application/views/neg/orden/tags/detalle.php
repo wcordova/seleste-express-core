@@ -84,7 +84,7 @@ $producto = 0;
                 <label for="">Unidad</label>
                 <select name="unidad_medida" id="unidad_medida" class="form-control" onchange="calcVolWeight();">
                     <option value="in">pulgadas/libras</option>
-                    <option value="cm">cm/kg</option>
+                    <!-- <option value="cm">cm/kg</option> -->
                 </select>
             </div>
         </div>

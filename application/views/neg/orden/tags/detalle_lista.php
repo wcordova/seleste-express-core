@@ -5,11 +5,12 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
     <thead>
         <tr>
             <th>Producto</th>
-            <th>Tarifa</th>
+            <th>Tarifa x lb</th>
             <th>Valor Declarado</th>
             <th>Medidas</th>
             <th>Peso Volumetrico</th>
             <th>Peso</th>
+            <th>Tarifa final</th>
             <th></th>
         </tr>
     </thead>
@@ -24,6 +25,13 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
             if ($row->moneda_tarifa != 0) {
                 $moneda_tarifa = 'Q';
             }
+
+            $tarifa_final = 0;
+            if($row->peso_volumetrico > $row->peso){
+                $tarifa_final = $row->tarifa * $row->peso_volumetrico;
+            }else{
+                $tarifa_final = $row->tarifa * $row->peso;
+            }
         ?>
             <tr>
                 <td class="cell-detail">
@@ -35,6 +43,7 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                 <td><?= $row->alto . ' x ' . $row->ancho . ' x ' . $row->largo . ' ' . '(' . $row->unidad_medida . ')'; ?></td>
                 <td><?= $row->peso_volumetrico . ' ' . $row->medida_peso_volumetrico; ?></td>
                 <td><?= $row->peso . ' ' . $row->unidad_peso; ?></td>
+                <td><?= $moneda.' '.$tarifa_final; ?></td>
                 <td>
                     <span style="color: red;" class="mdi mdi-delete" onclick="eliminarItemDetalle(<?= $row->detalle; ?>, <?= $row->orden; ?>);"></span>
                 </td>
