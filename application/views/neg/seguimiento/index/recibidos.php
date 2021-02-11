@@ -1,6 +1,11 @@
 <div class="card card-table">
     <div class="card-header">
         Recibidos
+        <div class="row">
+            <div class="col-xs-2">
+                <input type="text" class="form-control" placeholder="Finalizar" onchange="cambiarEstadoOrden(this.value, 4);">
+            </div>
+        </div>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -66,3 +71,20 @@
         </table>
     </div>
 </div>
+<script type="text/javascript">
+    function cambiarEstadoOrden(orden, estado, regresa = 0) {
+        $.ajax({
+            url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
+            method: "POST",
+            data: {
+                orden: orden,
+                estado: estado,
+                regresa: regresa
+            },
+            success: function(data) {
+                window.location.href = '<?= site_url('neg/Seguimiento/recibidas') ?>';
+            }
+        });
+    }
+   
+</script>

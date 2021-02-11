@@ -39,7 +39,13 @@
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i><?= $nuevo ?>Ordenes</a>
                                 </li>                                
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento') ?>"><?= $nuevo ?>Seguimiento</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/pendientes') ?>"><?= $nuevo ?>Pendientes</a>
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $nuevo ?>Consolidados</a>
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/enviadas') ?>"><?= $nuevo ?>Enviadas</a>
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rec'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/recibidas') ?>"><?= $nuevo ?>Recibidas</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
                                 </li>

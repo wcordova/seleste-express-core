@@ -38,17 +38,51 @@ class Seguimiento extends CI_Controller
 		$this->load->model($model);
 	}
 
-	public function index()
+	public function pendientes()
 	{
 
 		$this->data['titulo'] =  "Listado de Ordenes";
-		$this->data['view'] = "neg/seguimiento/index/panel";
+		$this->data['view'] = "neg/seguimiento/index/pendientes";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "seg";
 		$this->data['pendiente'] = $this->Model_orden->getOrdenesList(array(1));
-		$this->data['enviado'] = $this->Model_orden->getOrdenesList(array(2));
-		$this->data['recibido'] = $this->Model_orden->getOrdenesList(array(3));
+		
+		$this->load->view('layout/content', $this->data);
+	}
 
+	public function consolidados()
+	{
+
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/index/consolidado";
+		$this->data['menu'] = "neg";
+		$this->data['sub_menu'] = "con";
+		$this->data['consolidado'] = null; //$this->Model_orden->getOrdenesList(array(2));
+		
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function enviadas()
+	{
+
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/index/enviados";
+		$this->data['menu'] = "neg";
+		$this->data['sub_menu'] = "env";
+		$this->data['enviado'] = $this->Model_orden->getOrdenesList(array(2));
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function recibidas()
+	{
+
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/index/recibidos";
+		$this->data['menu'] = "neg";
+		$this->data['sub_menu'] = "rec";
+		$this->data['recibido'] = $this->Model_orden->getOrdenesList(array(3));
+		
 		$this->load->view('layout/content', $this->data);
 	}
 
@@ -56,7 +90,11 @@ class Seguimiento extends CI_Controller
 	{
 		$orden = $this->input->post('orden');
 		$estado = $this->input->post('estado');
-		$regresa = $this->input->post('regresa');		
+		$regresa = $this->input->post('regresa');	
+		
+		if(strstr($orden, '-')) {
+			$orden = explode("-", $orden)[2];
+		}
 
 		$descripion =  "actualizada";
 		switch ($estado) {
@@ -83,7 +121,12 @@ class Seguimiento extends CI_Controller
 		if ($this->Model_orden->actualizarOrden($orden, $datos)) {
 			$this->session->set_flashdata('noti_alert', 'color '.$class);
 			$this->session->set_flashdata('noti_titulo', "Orden actualizada");
-			$this->session->set_flashdata('noti_descrip', 'La orden ha sido '.$descripion);
+			if ($regresa == 1) {
+				$this->session->set_flashdata('noti_descrip', 'La orden ha regreado a estado: '.$descripion);
+			}else{
+				$this->session->set_flashdata('noti_descrip', 'La orden ha sido '.$descripion);
+			}
+			
 			return true;
 		} else {
 			$this->session->set_flashdata('noti_alert', 'color danger');

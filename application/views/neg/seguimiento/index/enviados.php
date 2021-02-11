@@ -1,6 +1,11 @@
 <div class="card card-table">
     <div class="card-header">
         Enviadas - Pendientes de Recibir
+        <div class="row">
+            <div class="col-xs-2">
+                <input type="text" class="form-control" placeholder="Recibir" onchange="cambiarEstadoOrden(this.value, 3);">
+            </div>
+        </div>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">
@@ -56,7 +61,8 @@
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">
-                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 1, 1);" href="#">Regresar</a>                                 
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 3);" href="#">Recibir</a>
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 1, 1);" href="#">Regresar</a>
                             </div>
                         </td>
                     </tr>
@@ -65,3 +71,20 @@
         </table>
     </div>
 </div>
+<script type="text/javascript">
+    function cambiarEstadoOrden(orden, estado, regresa = 0) {
+        $.ajax({
+            url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
+            method: "POST",
+            data: {
+                orden: orden,
+                estado: estado,
+                regresa: regresa
+            },
+            success: function(data) {
+                window.location.href = '<?= site_url('neg/Seguimiento/enviadas') ?>';
+            }
+        });
+    }
+   
+</script>
