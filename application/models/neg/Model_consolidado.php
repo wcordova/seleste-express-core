@@ -22,5 +22,13 @@ class Model_consolidado extends CI_Model
         }
     }
 
+    public function getOrdenesList($list)
+    {
+        return $this->db 
+                    ->where_in('estado', $list)
+                    ->get('neg_consolidado')
+                    ->result();
+    }
+
 
 }

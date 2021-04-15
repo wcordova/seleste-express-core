@@ -58,7 +58,7 @@ class Seguimiento extends CI_Controller
 		$this->data['view'] = "neg/seguimiento/index/consolidado";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "con";
-		$this->data['consolidado'] = null; //$this->Model_orden->getOrdenesList(array(2));
+		$this->data['consolidado'] = $this->Model_consolidado->getOrdenesList(array(0,1));
 		
 		$this->load->view('layout/content', $this->data);
 	}
@@ -92,7 +92,7 @@ class Seguimiento extends CI_Controller
 		$datos = array('anio' => date("Y"), 'user' => $this->session->userdata('usuario'));
 		$id = $this->Model_consolidado->crearNuevo($datos);
 
-		$this->seguimientoConsolidado($id);				
+		redirect("neg/seguimiento/seguimientoConsolidado/" . $id);		
 	}
 
 	public function seguimientoConsolidado($consolidado)

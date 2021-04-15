@@ -5,9 +5,9 @@
         $colorPendientes = "danger";
     }
     $countPendientes = '<span class="badge badge-'.$colorPendientes.' float-right">'.$pendientes.'</span>';
-    $countConsolidados = '<span class="badge badge-primary float-right">0</span>';
+    $countConsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(0,1))).'</span>';
     $countEnviadas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(2))).'</span>';
-    $countRecibidas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(3))).'</span>';
+    $countRecibidas = '<span class="badge badge-success float-right">'.count($this->Model_orden->getOrdenesList(array(3))).'</span>';
 ?>
 
 <div class="be-left-sidebar">
@@ -48,12 +48,12 @@
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i>Ordenes</a>
                                 </li>                                
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/pendientes') ?>"><?= $countPendientes ?>Pendientes</a>
-                                </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $countConsolidados ?>Consolidados</a>
-                                </li>
+                                </li>                                
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/enviadas') ?>"><?= $countEnviadas ?>Enviadas</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rec'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/recibidas') ?>"><?= $countRecibidas ?>Recibidas</a>
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $countConsolidados ?>Consolidados</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
                                 </li>

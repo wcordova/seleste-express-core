@@ -132,4 +132,4 @@ $autoload['language'] = array();
 |
 |	$autoload['model'] = array('first_model' => 'first');
 */
-$autoload['model'] = array('neg/Model_orden');
+$autoload['model'] = array('neg/Model_orden', 'neg/Model_consolidado');
