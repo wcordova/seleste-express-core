@@ -1,6 +1,6 @@
 <div class="card card-table">
     <div class="card-header">
-        Consolidados
+        Consolidados <button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('neg/seguimiento/createConsolidado'); ?>'"> Crear Consolidado</button>
         <div class="row">
             <div class="col-xs-2">
                 <input type="text" class="form-control" placeholder="Enviar">

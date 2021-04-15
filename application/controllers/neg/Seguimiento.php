@@ -28,6 +28,7 @@ class Seguimiento extends CI_Controller
 		$model = array(
 			'neg/Model_cliente',
 			'neg/Model_orden',
+			'neg/Model_consolidado',
 			'cla/Model_ciudades',
 			'cla/Model_tipo_producto',
 			'cla/Model_tarifas'
@@ -83,6 +84,26 @@ class Seguimiento extends CI_Controller
 		$this->data['sub_menu'] = "rec";
 		$this->data['recibido'] = $this->Model_orden->getOrdenesList(array(3));
 		
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function createConsolidado()
+	{	
+		$datos = array('anio' => date("Y"), 'user' => $this->session->userdata('usuario'));
+		$id = $this->Model_consolidado->crearNuevo($datos);
+
+		$this->seguimientoConsolidado($id);				
+	}
+
+	public function seguimientoConsolidado($consolidado)
+	{
+		$this->data['view'] = "neg/seguimiento/consolidado/seguimiento";
+		$this->data['menu'] = "neg";
+		$this->data['sub_menu'] = "con";
+		$this->data['consolidado'] = $consolidado;
+		$this->data['titulo'] =  "Consolidado #".$consolidado;
+		$this->data['action'] = site_url('neg/seguimiento/editConsolidado');
+
 		$this->load->view('layout/content', $this->data);
 	}
 

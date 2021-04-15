@@ -1,5 +1,13 @@
 <?php
-    $nuevo = '<span class="badge badge-primary float-right">New</span>';
+    $pendientes = count($this->Model_orden->getOrdenesList(array(1)));
+    $colorPendientes = "primary";
+    if($pendientes > 0) {
+        $colorPendientes = "danger";
+    }
+    $countPendientes = '<span class="badge badge-'.$colorPendientes.' float-right">'.$pendientes.'</span>';
+    $countConsolidados = '<span class="badge badge-primary float-right">0</span>';
+    $countEnviadas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(2))).'</span>';
+    $countRecibidas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(3))).'</span>';
 ?>
 
 <div class="be-left-sidebar">
@@ -35,17 +43,17 @@
                         </li>
                         <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
                             <ul class="sub-menu">
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cli'){ echo "active"; } ?>"><a href="#"></i><?= $nuevo ?>Clientes</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cli'){ echo "active"; } ?>"><a href="#"></i>Clientes</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i><?= $nuevo ?>Ordenes</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i>Ordenes</a>
                                 </li>                                
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/pendientes') ?>"><?= $nuevo ?>Pendientes</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/pendientes') ?>"><?= $countPendientes ?>Pendientes</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $nuevo ?>Consolidados</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $countConsolidados ?>Consolidados</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/enviadas') ?>"><?= $nuevo ?>Enviadas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/enviadas') ?>"><?= $countEnviadas ?>Enviadas</a>
                                 </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rec'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/recibidas') ?>"><?= $nuevo ?>Recibidas</a>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rec'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/recibidas') ?>"><?= $countRecibidas ?>Recibidas</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
                                 </li>
