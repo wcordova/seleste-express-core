@@ -22,7 +22,7 @@
             <tbody>
                 <?php foreach ($consolidado as $row) : ?>
                     <tr>
-                        <td><?= $row->consolidado; ?></td>
+                        <td><a href="<?= site_url('neg/seguimiento/seguimientoConsolidado/' . $row->consolidado); ?>"><?= $row->consolidado; ?></a></td>
                         <td><?= $row->anio; ?></td>
                         <td><?= $row->no_referencia; ?></td>
                         <td><?= $row->cantidad_guias; ?></td>
