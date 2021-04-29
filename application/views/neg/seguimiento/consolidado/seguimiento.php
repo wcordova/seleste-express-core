@@ -7,34 +7,12 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
 <div class="card card-border-color card-border-color-primary">
     <div class="card-header card-header-divider"><?= $titulo; ?></div>
 
-    <?php if ($this->session->flashdata('eok') <> '') : ?>
-        <div class="alert alert-success alert-dismissible" role="alert">
-            <div class="icon"><span class="mdi mdi-check"></span></div>
-            <div class="message">
-                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
-                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
-                <strong>Ok!</strong> <?php echo $this->session->flashdata('eok'); ?>
-            </div>
-        </div>
-    <?php endif ?>
-
-    <?php if ($this->session->flashdata('eerror') <> '') : ?>
-        <div class="alert alert-danger alert-dismissible" role="alert">
-            <div class="icon"><span class="mdi mdi-close-circle-o"></span></div>
-            <div class="message">
-                <button class="close" type="button" data-dismiss="alert" aria-label="Close">
-                    <span class="mdi mdi-close" aria-hidden="true"></span></button>
-                <strong>Error!</strong> <?php $this->session->flashdata('eerror'); ?>
-            </div>
-        </div>
-    <?php endif ?>
-
     <div class="card-body">
         <form action="<?= $action; ?>" method="post" data-parsley-validate novalidate>
             <input hidden id="consolidado" name="consolidado" value="<?= $consolidado ?>" readonly>
 
             <label for="">No. Referencia:</label>
-            <input type="text" id="referencia" name="referencia" class="form-control" value="<?= $resultados->no_referencia; ?>">
+            <input readonly type="text" id="referencia" name="referencia" class="form-control" value="<?= $resultados->no_referencia; ?>">
 
             <label for="">Observaciones:</label>
             <textarea class="form-control" rows="3" id="observaciones" name="observaciones"><?= $resultados->observaciones; ?></textarea>
@@ -121,7 +99,7 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
                                         <span style="color: red;" class="mdi mdi-long-arrow-left" onclick="quitarGuia(<?= $consolidado; ?>, <?= $row->orden; ?>);"></span>
                                     </td>
                                     <td>
-                                        <span style="<?= $guia_madre; ?>" class="<?= $tipo_icon ?>" onclick="asignarGuiaMadre(<?= $consolidado; ?>, <?= $row->orden; ?>);"></span>
+                                        <span style="<?= $guia_madre; ?>" class="<?= $tipo_icon ?>" onclick="asignarGuiaMadre(<?= $consolidado; ?>, <?= $row->orden; ?>, '<?= $row->origen . '-' . $row->anio . '-' . $row->orden; ?>');"></span>
                                     <td>
                                         <?php if ($row->cliente_origen > 0 && $row->ciudad_origen > 0) {
                                             echo $row->origen . ' - ' . $ciudad_origen->nombre;
@@ -153,7 +131,7 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
             method: "POST",
             data: {
                 consolidado: consolidado,
-                orden: orden
+                orden: orden            
             },
             success: function(data) {
                 window.location.href = '<?= site_url('neg/Seguimiento/seguimientoConsolidado/') ?>' + consolidado;
@@ -175,13 +153,15 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
         });
     }
 
-    function asignarGuiaMadre(consolidado, orden) {
+    function asignarGuiaMadre(consolidado, orden, guia) {
+
         $.ajax({
             url: '<?= site_url('neg/Seguimiento/asignarGuiaMadre') ?>',
             method: "POST",
             data: {
                 consolidado: consolidado,
-                orden: orden
+                orden: orden,
+                guia: guia
             },
             success: function(data) {
                 window.location.href = '<?= site_url('neg/Seguimiento/seguimientoConsolidado/') ?>' + consolidado;

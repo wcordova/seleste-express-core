@@ -33,7 +33,7 @@ class Seguimiento extends CI_Controller
 			'cla/Model_tipo_producto',
 			'cla/Model_tarifas'
 		);
-		$helper = array('fechas_helper');
+		$helper = array('fechas_helper','notificacion_helper');
 
 		$this->load->helper($helper);
 		$this->load->model($model);
@@ -112,12 +112,13 @@ class Seguimiento extends CI_Controller
 	{
 		$consolidado = $this->input->post('consolidado');
 		$orden = $this->input->post('orden');
-
 		$datos = array('orden' => $orden, 'consolidado' => $consolidado);
 
 		if ($this->Model_consolidado->asignarGuia($datos)) {
+			notification_success('Guia asignada correcctamente');
 			return true;
 		} else {
+			notification_danger('Error en asignación de guia');
 			return false;
 		}
 	}
@@ -128,8 +129,10 @@ class Seguimiento extends CI_Controller
 		$orden = $this->input->post('orden');
 
 		if ($this->Model_consolidado->quitarGuia($consolidado, $orden)) {
+			notification_warning('Guia eliminada');
 			return true;
 		} else {
+			notification_danger('Error al eliminar la guia');
 			return false;
 		}
 	}
@@ -138,14 +141,26 @@ class Seguimiento extends CI_Controller
 	{
 		$consolidado = $this->input->post('consolidado');
 		$orden = $this->input->post('orden');
+		$guia = $this->input->post('guia');	
+		
+		$datos = array('no_referencia' => $guia);
 
 		if ($this->Model_consolidado->limpiarGuiaMadre($consolidado, $orden)) {
 			if ($this->Model_consolidado->asignarGuiaMadre($consolidado, $orden)) {
-				return true;
+				if ($this->Model_consolidado->editarConsolidado($consolidado, $datos)) {
+					notification_primary('Guia madre asignada');
+					return true;
+				} else {
+					notification_danger('Error al editar registro de consolidado');
+					return false;
+				}
+
 			} else {
+				notification_danger('Error al asignar guia madre');
 				return false;
 			}
 		} else {
+			notification_danger('Error al limpiar guia madre');
 			return false;
 		}
 		
@@ -161,13 +176,9 @@ class Seguimiento extends CI_Controller
 		$datos = array('no_referencia' => $referencia, 'observaciones' => $observaciones);
 
 		if ($this->Model_consolidado->editarConsolidado($consolidado, $datos)) {
-			$this->session->set_flashdata('noti_alert', 'color success');
-			$this->session->set_flashdata('noti_titulo', "Exito");
-			$this->session->set_flashdata('noti_descrip', 'Datos actualizados exitosamente.');
+			notification_success('Datos actualizados exitosamente.');
 		} else {
-			$this->session->set_flashdata('noti_alert', 'color danger');
-			$this->session->set_flashdata('noti_titulo', "Error");
-			$this->session->set_flashdata('noti_descrip', 'No se actualizo el registro.');
+			notification_danger('No se actualizo el registro.');
 		}
 		redirect("neg/seguimiento/seguimientoConsolidado/" . $consolidado);
 	}
@@ -205,19 +216,15 @@ class Seguimiento extends CI_Controller
 
 		$datos = array('estado' => $estado);
 		if ($this->Model_orden->actualizarOrden($orden, $datos)) {
-			$this->session->set_flashdata('noti_alert', 'color ' . $class);
-			$this->session->set_flashdata('noti_titulo', "Orden actualizada");
 			if ($regresa == 1) {
-				$this->session->set_flashdata('noti_descrip', 'La orden ha regreado a estado: ' . $descripion);
+				notification_primary('La orden ha regreado a estado: ' . $descripion);
 			} else {
-				$this->session->set_flashdata('noti_descrip', 'La orden ha sido ' . $descripion);
+				notification_primary('La orden ha sido ' . $descripion);
 			}
 
 			return true;
 		} else {
-			$this->session->set_flashdata('noti_alert', 'color danger');
-			$this->session->set_flashdata('noti_titulo', "Error");
-			$this->session->set_flashdata('noti_descrip', 'No se actualizo la orden.');
+			notification_danger('No se actualizo la orden.');
 			return false;
 		}
 	}
