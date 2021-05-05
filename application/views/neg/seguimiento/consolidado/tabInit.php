@@ -2,7 +2,7 @@
     <div class="card-header">
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Enviar">
+                <input type="text" class="form-control" placeholder="Enviar" onchange="cambiarEstadoConsolidado(this.value, 1);">
             </div>
         </div>
     </div>
@@ -20,7 +20,7 @@
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($consolidado as $row) : ?>
+                <?php foreach ($iniciados as $row) : ?>
                     <tr>
                         <td><a href="<?= site_url('neg/seguimiento/seguimientoConsolidado/' . $row->consolidado); ?>"><?= $row->consolidado; ?></a></td>
                         <td><?= $row->anio; ?></td>

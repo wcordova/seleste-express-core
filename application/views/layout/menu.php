@@ -8,6 +8,7 @@
     $countConsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(0,1))).'</span>';
     $countEnviadas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(2))).'</span>';
     $countRecibidas = '<span class="badge badge-success float-right">'.count($this->Model_orden->getOrdenesList(array(3))).'</span>';
+    $countDesconsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(2,3))).'</span>';
 ?>
 
 <div class="be-left-sidebar">
@@ -41,10 +42,18 @@
                                 </li>                          
                             </ul>
                         </li>
-                        <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-chart-donut"></i><span>Negocio</span></a>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'neg'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Negocio</span></a>
                             <ul class="sub-menu">
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cli'){ echo "active"; } ?>"><a href="#"></i>Clientes</a>
                                 </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
+                                </li>
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rep'){ echo "active"; } ?>"><a href="#">Reportes</a>
+                                </li>                            
+                            </ul>
+                        </li>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'ord'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Ordenes</span></a>
+                            <ul class="sub-menu">
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i>Ordenes</a>
                                 </li>                                
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'seg'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/pendientes') ?>"><?= $countPendientes ?>Pendientes</a>
@@ -52,13 +61,15 @@
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'env'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/enviadas') ?>"><?= $countEnviadas ?>Enviadas</a>
                                 </li>
                                 <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rec'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/recibidas') ?>"><?= $countRecibidas ?>Recibidas</a>
-                                </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'con'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $countConsolidados ?>Consolidados</a>
-                                </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'his'){ echo "active"; } ?>"><a href="#">Historial</a>
-                                </li>
-                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rep'){ echo "active"; } ?>"><a href="#">Reportes</a>
-                                </li>                            
+                                </li>                        
+                            </ul>
+                        </li>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'con'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-folder-star"></i><span>Consolidados</span></a>
+                            <ul class="sub-menu">
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'init'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/consolidados') ?>"><?= $countConsolidados ?>Consolidados</a>
+                                </li> 
+                                <li class="<?php if(!empty($sub_menu) && $sub_menu == 'desc'){ echo "active"; } ?>"><a href="<?=  site_url('neg/seguimiento/desconsolidar') ?>"><?= $countDesconsolidados ?>Desconsolidados</a>
+                                </li>                           
                             </ul>
                         </li>
 

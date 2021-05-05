@@ -2,7 +2,7 @@
     <div class="card-header">
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Desconsolidar">
+                <input type="text" class="form-control" placeholder="Recibir">
             </div>
         </div>
     </div>
@@ -20,18 +20,18 @@
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($consolidado as $row) : ?>
+                <?php foreach ($recibidos as $row) : ?>
                     <tr>
                         <td><?= $row->consolidado; ?></td>
                         <td><?= $row->anio; ?></td>
                         <td><?= $row->no_referencia; ?></td>
                         <td><?= $row->cantidad_guias; ?></td>
                         <td><?= $row->fecha_creacion; ?></td>
-                        <td><?= ($row->estado == 0) ? 'Iniciado' : 'Enviado'; ?></td>
+                        <td><?= ($row->estado == 2) ? 'Recibido' : 'No aplica'; ?></td>
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">
-                                <a class="dropdown-item" href="<?= site_url('neg/seguimiento/seguimientoConsolidado/' . $row->consolidado); ?>">Editar</a>
+                                <a class="dropdown-item" href="<?= site_url('neg/seguimiento/seguimientoConsolidado/' . $row->consolidado); ?>"> Recibir</a>
                             </div>
                         </td>
                     </tr>

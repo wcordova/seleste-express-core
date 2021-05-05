@@ -33,7 +33,7 @@ class Seguimiento extends CI_Controller
 			'cla/Model_tipo_producto',
 			'cla/Model_tarifas'
 		);
-		$helper = array('fechas_helper','notificacion_helper');
+		$helper = array('fechas_helper', 'notificacion_helper');
 
 		$this->load->helper($helper);
 		$this->load->model($model);
@@ -44,7 +44,7 @@ class Seguimiento extends CI_Controller
 
 		$this->data['titulo'] =  "Listado de Ordenes";
 		$this->data['view'] = "neg/seguimiento/index/pendientes";
-		$this->data['menu'] = "neg";
+		$this->data['menu'] = "ord";
 		$this->data['sub_menu'] = "seg";
 		$this->data['pendiente'] = $this->Model_orden->getOrdenesList(array(1));
 
@@ -53,12 +53,24 @@ class Seguimiento extends CI_Controller
 
 	public function consolidados()
 	{
-
 		$this->data['titulo'] =  "Listado de Ordenes";
 		$this->data['view'] = "neg/seguimiento/index/consolidado";
-		$this->data['menu'] = "neg";
-		$this->data['sub_menu'] = "con";
-		$this->data['consolidado'] = $this->Model_consolidado->getOrdenesList(array(0, 1));
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "init";
+		$this->data['iniciados'] = $this->Model_consolidado->getOrdenesList(array(0));
+		$this->data['enviados'] = $this->Model_consolidado->getOrdenesList(array(1));
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function desconsolidar()
+	{
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/index/desconsolidado";
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "desc";
+		$this->data['recibidos'] = $this->Model_consolidado->getOrdenesList(array(1, 2));
+		$this->data['desconsolidar'] = $this->Model_consolidado->getOrdenesList(array(3));
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -68,7 +80,7 @@ class Seguimiento extends CI_Controller
 
 		$this->data['titulo'] =  "Listado de Ordenes";
 		$this->data['view'] = "neg/seguimiento/index/enviados";
-		$this->data['menu'] = "neg";
+		$this->data['menu'] = "ord";
 		$this->data['sub_menu'] = "env";
 		$this->data['enviado'] = $this->Model_orden->getOrdenesList(array(2));
 
@@ -80,7 +92,7 @@ class Seguimiento extends CI_Controller
 
 		$this->data['titulo'] =  "Listado de Ordenes";
 		$this->data['view'] = "neg/seguimiento/index/recibidos";
-		$this->data['menu'] = "neg";
+		$this->data['menu'] = "ord";
 		$this->data['sub_menu'] = "rec";
 		$this->data['recibido'] = $this->Model_orden->getOrdenesList(array(3));
 
@@ -98,8 +110,8 @@ class Seguimiento extends CI_Controller
 	public function seguimientoConsolidado($consolidado)
 	{
 		$this->data['view'] = "neg/seguimiento/consolidado/seguimiento";
-		$this->data['menu'] = "neg";
-		$this->data['sub_menu'] = "con";
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "init";
 		$this->data['consolidado'] = $consolidado;
 		$this->data['titulo'] =  "Consolidado #" . $consolidado;
 		$this->data['resultados'] = $this->Model_consolidado->getConsolidado($consolidado);
@@ -141,8 +153,9 @@ class Seguimiento extends CI_Controller
 	{
 		$consolidado = $this->input->post('consolidado');
 		$orden = $this->input->post('orden');
-		$guia = $this->input->post('guia');	
-		
+		$guia = $this->input->post('guia');
+		$guia .= '-CO-'.$consolidado;
+
 		$datos = array('no_referencia' => $guia);
 
 		if ($this->Model_consolidado->limpiarGuiaMadre($consolidado, $orden)) {
@@ -154,7 +167,6 @@ class Seguimiento extends CI_Controller
 					notification_danger('Error al editar registro de consolidado');
 					return false;
 				}
-
 			} else {
 				notification_danger('Error al asignar guia madre');
 				return false;
@@ -163,8 +175,6 @@ class Seguimiento extends CI_Controller
 			notification_danger('Error al limpiar guia madre');
 			return false;
 		}
-		
-		
 	}
 
 	public function editConsolidado()
@@ -209,17 +219,43 @@ class Seguimiento extends CI_Controller
 				break;
 		}
 
-		$class = "primary";
-		if ($regresa == 1) {
-			$class = "warning";
-		}
-
 		$datos = array('estado' => $estado);
 		if ($this->Model_orden->actualizarOrden($orden, $datos)) {
 			if ($regresa == 1) {
-				notification_primary('La orden ha regreado a estado: ' . $descripion);
+				notification_warning('La orden ha regresado a estado: ' . $descripion);
 			} else {
 				notification_primary('La orden ha sido ' . $descripion);
+			}
+
+			return true;
+		} else {
+			notification_danger('No se actualizo la orden.');
+			return false;
+		}
+	}
+
+	function cambiarEstadoConsolidado()
+	{
+		$consolidado = $this->input->post('consolidado');
+		$estado = $this->input->post('estado');
+		$regresa = $this->input->post('regresa');
+
+		$descripion =  "Iniciado";
+		switch ($estado) {
+			case '1':
+				$descripion = "Enviado";
+				break;
+			case '2':
+				$descripion = "Recibido";
+				break;
+		}
+
+		$datos = array('estado' => $estado);
+		if ($this->Model_consolidado->editarConsolidado($consolidado, $datos)) {
+			if ($regresa == 1) {
+				notification_warning('El consolidado ha regresado a estado: ' . $descripion);
+			} else {
+				notification_primary('El consolidado ha sido ' . $descripion);
 			}
 
 			return true;

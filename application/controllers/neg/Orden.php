@@ -44,7 +44,7 @@ class Orden extends CI_Controller
 	{
 		$this->data['titulo'] =  "Ordenes de Envío";
 		$this->data['view'] = "neg/orden/index";
-		$this->data['menu'] = "neg";
+		$this->data['menu'] = "ord";
 		$this->data['sub_menu'] = "orden";
 		$this->data['resultados'] = $this->Model_orden->getOrdenesList(array(0, 1));
 
@@ -55,7 +55,7 @@ class Orden extends CI_Controller
 	{
 		$this->data['titulo'] =  "Ordenes de Envío";
 		$this->data['view'] = "neg/orden/form";
-		$this->data['menu'] = "neg";
+		$this->data['menu'] = "ord";
 		$this->data['sub_menu'] = "orden";
 
 		$datosOrden = '';
