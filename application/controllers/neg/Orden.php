@@ -282,14 +282,15 @@ class Orden extends CI_Controller
 			$tarifa = $this->input->post('tarifa');
 			$moneda = $this->input->post('moneda');
 			$valor_declarado = $this->input->post('valor_declarado');
+			$cambio = floatval($this->session->userdata('cambio'));
 
 			if($moneda_tarifa == 1) {
-				$tarifa =  $tarifa / intval($this->session->userdata('cambio'));
+				$tarifa =  $tarifa / $cambio;
 				$moneda_tarifa = 0;
 			}
 
 			if($moneda == 1) {
-				$valor_declarado =  $valor_declarado / intval($this->session->userdata('cambio'));
+				$valor_declarado = $valor_declarado / $cambio;
 				$moneda = 0;
 			}
 
@@ -309,7 +310,8 @@ class Orden extends CI_Controller
 				'peso_volumetrico' => $peso_volumetrico,
 				'tipo_producto' => $tipo_producto,
 				'descripcion' => $descripcion,
-				'medida_peso_volumetrico' => $medida_peso_volumetrico
+				'medida_peso_volumetrico' => $medida_peso_volumetrico,
+				'cambio' => $cambio
 			);
 
 			if ($this->Model_orden->agregarOrdenDetalle($datos)) {
