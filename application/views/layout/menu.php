@@ -8,7 +8,7 @@
     $countConsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(0,1))).'</span>';
     $countEnviadas = '<span class="badge badge-primary float-right">'.count($this->Model_orden->getOrdenesList(array(2))).'</span>';
     $countRecibidas = '<span class="badge badge-success float-right">'.count($this->Model_orden->getOrdenesList(array(3))).'</span>';
-    $countDesconsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(2,3))).'</span>';
+    $countDesconsolidados = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(1,2))).'</span>';
 ?>
 
 <div class="be-left-sidebar">

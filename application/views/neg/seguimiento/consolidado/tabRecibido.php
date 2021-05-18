@@ -2,7 +2,7 @@
     <div class="card-header">
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Recibir">
+                <input type="text" class="form-control" placeholder="Recibir" onchange="cambiarEstadoConsolidado(this.value, 2);">
             </div>
         </div>
     </div>
@@ -27,7 +27,7 @@
                         <td><?= $row->no_referencia; ?></td>
                         <td><?= $row->cantidad_guias; ?></td>
                         <td><?= $row->fecha_creacion; ?></td>
-                        <td><?= ($row->estado == 2) ? 'Recibido' : 'No aplica'; ?></td>
+                        <td><?= ($row->estado == 1) ? 'En ruta' : 'Recibido'; ?></td>
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">

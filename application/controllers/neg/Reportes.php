@@ -54,17 +54,13 @@ class Reportes extends CI_Controller
 
 		$nombre = "Orden #".$orden;
 		
-		if (true) {
-			$html = $this->load->view('neg/orden/print/orden', $this->data, true);
+		$html = $this->load->view('neg/orden/print/orden', $this->data, true);
 
-			$dompdf = new DOMPDF(); //if you use namespaces you may use new \DOMPDF()
-			$dompdf->set_paper('A4', 'portrait');
-			$dompdf->load_html($html, 'UTF-8');
-			$dompdf->render();
-			$dompdf->stream($nombre, array("Attachment" => 0));
-		} else {
-			$this->load->view('neg/orden/print/orden', $this->data);
-		}
+		$dompdf = new DOMPDF(); //if you use namespaces you may use new \DOMPDF()
+		$dompdf->set_paper('A4', 'portrait');
+		$dompdf->load_html($html, 'UTF-8');
+		$dompdf->render();
+		$dompdf->stream($nombre, array("Attachment" => 0));
 		
 	}
 }

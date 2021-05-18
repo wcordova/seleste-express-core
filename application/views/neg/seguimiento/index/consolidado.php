@@ -1,7 +1,6 @@
 <?php 
-$countInit = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(0))).'</span>';
-$countEnviados = '<span class="badge badge-primary float-right">'.count($this->Model_consolidado->getOrdenesList(array(1))).'</span>';
-$countRecibidos = '<span class="badge badge-success float-right">'.count($this->Model_consolidado->getOrdenesList(array(2,3))).'</span>';
+$countInit = '<span class="badge badge-default float-right">'.count($this->Model_consolidado->getOrdenesList(array(0,1))).'</span>';
+$countEnviados = '<span class="badge badge-primary float-right">'.count($this->Model_consolidado->getOrdenesList(array(2))).'</span>';
 ?>
 <div class="card">
     <div class="card-header">Tabla de Consolidados</div>

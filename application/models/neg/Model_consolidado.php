@@ -78,6 +78,28 @@ class Model_consolidado extends CI_Model
                     ->result();
     }
 
+    public function getOrdenesByConsolidado($consolidado, $desc)
+    {
+        return $this->db 
+                    ->select('b.*, a.guia_madre')
+                    ->where('a.consolidado',$consolidado)
+                    ->where('a.desconsolidado', $desc)
+                    ->join('neg_orden b', 'a.orden = b.orden','inner')
+                    ->get('neg_consolidado_orden a')
+                    ->result();
+    }
+
+    public function editarOrdenConsolidado($consolidado, $orden, $datos) 
+    {
+        $this->db->where('consolidado', $consolidado);
+        $this->db->where('orden', $orden);
+        if ($this->db->update('neg_consolidado_orden',$datos)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public function asignarGuiaMadre($consolidado, $orden)
     {
         $this->db->where('consolidado', $consolidado);

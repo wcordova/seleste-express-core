@@ -69,8 +69,8 @@ class Seguimiento extends CI_Controller
 		$this->data['view'] = "neg/seguimiento/index/desconsolidado";
 		$this->data['menu'] = "con";
 		$this->data['sub_menu'] = "desc";
-		$this->data['recibidos'] = $this->Model_consolidado->getOrdenesList(array(1, 2));
-		$this->data['desconsolidar'] = $this->Model_consolidado->getOrdenesList(array(3));
+		$this->data['recibidos'] = $this->Model_consolidado->getOrdenesList(array(1));
+		$this->data['desconsolidar'] = $this->Model_consolidado->getOrdenesList(array(2,9));
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -264,4 +264,47 @@ class Seguimiento extends CI_Controller
 			return false;
 		}
 	}
+
+	public function validarConsolidado($consolidado)
+	{
+		$this->data['view'] = "neg/seguimiento/consolidado/desconsolidar";
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "desc";
+		$this->data['consolidado'] = $consolidado;
+		$this->data['titulo'] =  "Consolidado #" . $consolidado;
+		$this->data['resultados'] = $this->Model_consolidado->getConsolidado($consolidado);
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function desconsolidarOrden()
+	{
+		$consolidado = $this->input->post('consolidado');
+		$orden = $this->input->post('orden');
+		$datos = array('desconsolidado' => 1);
+
+		if ($this->Model_consolidado->editarOrdenConsolidado($consolidado, $orden, $datos)) {
+			notification_primary('La orden ha sido valida y desconsolidada.');
+			return true;
+		} else {
+			notification_danger('No se desconsolido la orden.');
+			return false;
+		}
+
+	}
+
+	public function cerrarConsolidado()
+	{
+		$consolidado = $this->input->post('consolidado');
+		$datos = array('estado' => 9);
+
+		if ($this->Model_consolidado->editarConsolidado($consolidado, $datos)) {
+			notification_primary('El consolidado ha sido cerrado.');
+			return true;
+		} else {
+			notification_danger('No se cerro el consolidado.');
+			return false;
+		}
+	}
+
 }
