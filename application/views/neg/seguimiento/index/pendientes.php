@@ -61,7 +61,7 @@
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">
-                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 2);" href="#">Enviar</a>
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden('<?= $row->orden; ?>', 2);" href="#">Enviar</a>
                             </div>
                         </td>
                     </tr>
@@ -72,18 +72,24 @@
 </div>
 <script type="text/javascript">
     function cambiarEstadoOrden(orden, estado, regresa = 0) {
-        $.ajax({
-            url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
-            method: "POST",
-            data: {
-                orden: orden,
-                estado: estado,
-                regresa: regresa
-            },
-            success: function(data) {
-                window.location.href = '<?= site_url('neg/Seguimiento/pendientes') ?>';
-            }
-        });
+        let listOrdenes = <?= json_encode($pendiente); ?>;
+        let resultado = listOrdenes.find(element => element.orden == orden);
+        if (resultado != undefined) {
+            $.ajax({
+                url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
+                method: "POST",
+                data: {
+                    orden: orden,
+                    estado: estado,
+                    regresa: regresa
+                },
+                success: function(data) {
+                    window.location.href = '<?= site_url('neg/Seguimiento/pendientes') ?>';
+                }
+            });
+        } else {
+            alert("Orden no encontrada");
+        }
+
     }
-   
 </script>

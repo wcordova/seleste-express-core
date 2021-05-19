@@ -26,17 +26,35 @@ $countDesconsolidar = '<span class="badge badge-warning float-right">'.count($th
 
 <script type="text/javascript">
     function cambiarEstadoConsolidado(consolidado, estado, regresa = 0) {
-        $.ajax({
-            url: '<?= site_url('neg/Seguimiento/cambiarEstadoConsolidado') ?>',
-            method: "POST",
-            data: {
-                consolidado: consolidado,
-                estado: estado,
-                regresa: regresa
-            },
-            success: function(data) {
-                window.location.href = '<?= site_url('neg/Seguimiento/desconsolidar') ?>';
-            }
-        });
+        let listConsolidados = <?= json_encode($recibidos); ?>;
+        let resultado = listConsolidados.find(element => element.consolidado == consolidado);
+
+        if (resultado != undefined) {
+            $.ajax({
+                url: '<?= site_url('neg/Seguimiento/cambiarEstadoConsolidado') ?>',
+                method: "POST",
+                data: {
+                    consolidado: consolidado,
+                    estado: estado,
+                    regresa: regresa
+                },
+                success: function(data) {
+                    window.location.href = '<?= site_url('neg/Seguimiento/desconsolidar') ?>';
+                }
+            });
+        } else {
+            alert("Consolidado no encontrado");
+        }
+
+    }
+
+    function desconsolidarGuia(consolidado) {
+        let listConsolidados = <?= json_encode($desconsolidar); ?>;
+        let resultado = listConsolidados.find(element => element.consolidado == consolidado);
+        if (resultado != undefined) {
+            window.location.href = '<?= site_url('neg/Seguimiento/validarConsolidado/') ?>' + consolidado;
+        } else {
+            alert("Consolidado no encontrado");
+        }
     }
 </script>

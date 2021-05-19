@@ -2,7 +2,7 @@
     <div class="card-header">
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Regresar" onchange="cambiarEstadoConsolidado(this.value, 0, 1);">
+                <input type="text" class="form-control" placeholder="Regresar" onchange="cambiarEstadoConsolidado(this.value, 0, 1, 1);">
             </div>
         </div>
     </div>
@@ -31,7 +31,7 @@
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">
-                                <a class="dropdown-item" onclick="cambiarEstadoConsolidado(<?= $row->consolidado; ?>, 0, 1);" href="#">Regresar</a>
+                                <a class="dropdown-item" onclick="cambiarEstadoConsolidado(<?= $row->consolidado; ?>, 0, 1, 1);" href="#">Regresar</a>
                             </div>
                         </td>
                     </tr>

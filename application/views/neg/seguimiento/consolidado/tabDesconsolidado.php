@@ -51,8 +51,3 @@
         </table>
     </div>
 </div>
-<script>
-    function desconsolidarGuia(consolidado) {
-        window.location.href = '<?= site_url('neg/Seguimiento/validarConsolidado/') ?>' + consolidado;
-    }
-</script>

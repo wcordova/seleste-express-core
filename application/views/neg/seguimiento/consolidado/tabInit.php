@@ -2,7 +2,7 @@
     <div class="card-header">
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Enviar" onchange="cambiarEstadoConsolidado(this.value, 1);">
+                <input type="text" class="form-control" placeholder="Enviar" onchange="cambiarEstadoConsolidado(this.value, 1, 0, 0);">
             </div>
         </div>
     </div>
