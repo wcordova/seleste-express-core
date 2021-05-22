@@ -61,8 +61,8 @@
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">
-                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 3);" href="#">Recibir</a>
-                                <a class="dropdown-item" onclick="cambiarEstadoOrden(<?= $row->orden; ?>, 1, 1);" href="#">Regresar</a>
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden('<?= $row->orden; ?>', 1, 1);" href="#">Regresar</a>
+                                <a class="dropdown-item" onclick="cambiarEstadoOrden('<?= $row->orden; ?>', 3);" href="#">Recibir</a>
                             </div>
                         </td>
                     </tr>
@@ -73,18 +73,24 @@
 </div>
 <script type="text/javascript">
     function cambiarEstadoOrden(orden, estado, regresa = 0) {
-        $.ajax({
-            url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
-            method: "POST",
-            data: {
-                orden: orden,
-                estado: estado,
-                regresa: regresa
-            },
-            success: function(data) {
-                window.location.href = '<?= site_url('neg/Seguimiento/enviadas') ?>';
-            }
-        });
+        let listOrdenes = <?= json_encode($enviado); ?>;
+        let resultado = listOrdenes.find(element => element.orden == orden);
+        if (resultado != undefined) {
+            $.ajax({
+                url: '<?= site_url('neg/Seguimiento/cambiarEstadoOrden') ?>',
+                method: "POST",
+                data: {
+                    orden: orden,
+                    estado: estado,
+                    regresa: regresa
+                },
+                success: function(data) {
+                    window.location.href = '<?= site_url('neg/Seguimiento/enviadas') ?>';
+                }
+            });
+        } else {
+            alert("Orden no encontrada");
+        }
+
     }
-   
 </script>

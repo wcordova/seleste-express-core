@@ -27,31 +27,31 @@
 
                 ?>
                     <tr>
-                        <th style="width:8%"><?= $row->orden; ?></th>
-                        <th>
+                        <td style="width:8%"><?= $row->orden; ?></td>
+                        <td>
                             <?php if ($row->cliente_origen > 0 && $row->ciudad_origen > 0) {
                                 echo $row->origen . ' - ' . $ciudad_origen->nombre;
                             } ?>
-                        </th>
-                        <th>
+                        </td>
+                        <td>
                             <?php if ($row->cliente_origen > 0) {
                                 echo $cliente_origen->nombres . ' ' . $cliente_origen->apellidos;
                             } ?>
-                        </th>
-                        <th>
+                        </td>
+                        <td>
                             <?php if ($row->cliente_destino > 0 && $row->ciudad_destino > 0) {
                                 echo $row->destino . ' - ' . $ciudad_destino->nombre;
                             } ?>
-                        </th>
-                        <th>
+                        </td>
+                        <td>
                             <?php if ($row->cliente_destino > 0) {
                                 echo $cliente_destino->nombres . ' ' . $cliente_destino->apellidos;
                             } ?>
 
-                        </th>
-                        <th>
+                        </td>
+                        <td>
                             <?= ($row->estado == 0) ? 'Iniciado' : 'Completado'; ?>
-                        </th>
+                        </td>
                         <td class="actions">
                             <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown">Acciones <span class="icon-dropdown mdi mdi-chevron-down"></span></button>
                             <div class="dropdown-menu" role="menu">

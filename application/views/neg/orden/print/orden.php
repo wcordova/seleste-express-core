@@ -1,7 +1,7 @@
 <html>
 
 <head>
-    <title>Seleste Express</title>
+    <title>Seleste Express <?= $orden; ?></title>
 
     <!-- Cargar CSS -->
     <?php $this->load->view('layout/header'); ?>
