@@ -9,13 +9,6 @@
 </head>
 
 <?php
-    $de = $this->Model_cliente->getCliente($datosOrden->cliente_origen);
-    $para = $this->Model_cliente->getCliente($datosOrden->cliente_destino);
-
-    $detalle = $this->Model_orden->getDetalleOrden($orden);
-
-    $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-    $codigo = $datosOrden->origen . '-' . $datosOrden->anio . '-' . $orden;
 ?>
 
 <body>
@@ -31,8 +24,8 @@
                     </div>
                     <div class="row invoice-data">
                         <div class="col-sm-5 invoice-person"><span class="name"><?= $de->nombres . ' ' . $de->apellidos; ?></span><span><?= $de->telefono; ?></span><span><?= $de->direccion1; ?></span><span><?= $de->ciudad_nombre . ', ' . $de->pais_nombre; ?></span></div>
-                        <div class="col-sm-2 invoice-payment-direction"><?php echo '<img src="data:image/png;base64,' . base64_encode($generator->getBarcode($codigo, $generator::TYPE_CODE_128)) . '">' ?></div>
-                        <div class="col-sm-5 invoice-person"><span class="name"><?= $para->nombres . ' ' . $para->apellidos; ?></span><span><?= $para->telefono; ?></span><span><?= $para->direccion1; ?></span><span><?= $para->ciudad_nombre . ', ' . $para->pais_nombre; ?></span></div>
+                        <div class="col-sm-2 invoice-payment-direction"><?php echo '<img src="data:image/png;base64,' . $barCode . '">' ?></div>
+                        <div class="col-sm-5 invoice-person"></div>
                     </div>
                     <div class="row">
                         <div class="col-lg-12">
