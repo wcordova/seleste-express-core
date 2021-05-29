@@ -30,6 +30,7 @@
         }
         td.nombre_producto {
             font-size: 11px;
+            width:10px;
         }
         td.valor_declarado {
             text-align: center;
@@ -75,7 +76,7 @@
 			<thead>
 				<tr class="centrado">
 					<th class="nombre_producto">Des.</th>
-					<th class="valor_declarado">Valor Declarado</th>
+					<th class="valor_declarado">Valor</th>
 					<th class="tarifa">Tarifa</th>
 				</tr>
 			</thead>

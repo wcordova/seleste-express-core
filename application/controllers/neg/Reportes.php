@@ -52,7 +52,7 @@ class Reportes extends CI_Controller
 
 		// falta incrementar el largo dependiendo de la cantidad de registros
 		
-		$largo = 188 ; // mm de alto del tiket
+		$largo = 200 ; // mm de alto del tiket
 		
 		if (true) {
 			$html = $this->load->view('neg/orden/print/orden2', $data, true);
