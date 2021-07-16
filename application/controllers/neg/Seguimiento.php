@@ -51,26 +51,46 @@ class Seguimiento extends CI_Controller
 		$this->load->view('layout/content', $this->data);
 	}
 
-	public function consolidados()
+	public function consolidadoInicializado()
 	{
 		$this->data['titulo'] =  "Listado de Ordenes";
-		$this->data['view'] = "neg/seguimiento/index/consolidado";
+		$this->data['view'] = "neg/seguimiento/desconsolidado/tabInit";
 		$this->data['menu'] = "con";
 		$this->data['sub_menu'] = "init";
 		$this->data['iniciados'] = $this->Model_consolidado->getOrdenesList(array(0));
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function consolidadoEnviado()
+	{
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/desconsolidado/tabEnviado";
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "sen";
 		$this->data['enviados'] = $this->Model_consolidado->getOrdenesList(array(1));
 
 		$this->load->view('layout/content', $this->data);
 	}
 
-	public function desconsolidar()
+	public function consolidadoRecibido()
 	{
 		$this->data['titulo'] =  "Listado de Ordenes";
-		$this->data['view'] = "neg/seguimiento/index/desconsolidado";
+		$this->data['view'] = "neg/seguimiento/desconsolidado/tabRecibido";
 		$this->data['menu'] = "con";
 		$this->data['sub_menu'] = "desc";
 		$this->data['recibidos'] = $this->Model_consolidado->getOrdenesList(array(1));
-		$this->data['desconsolidar'] = $this->Model_consolidado->getOrdenesList(array(2,9));
+
+		$this->load->view('layout/content', $this->data);
+	}
+
+	public function consolidadoDesconsolidar()
+	{
+		$this->data['titulo'] =  "Listado de Ordenes";
+		$this->data['view'] = "neg/seguimiento/desconsolidado/tabDesconsolidado";
+		$this->data['menu'] = "con";
+		$this->data['sub_menu'] = "desf";
+		$this->data['desconsolidar'] = $this->Model_consolidado->getOrdenesList(array(2));
 
 		$this->load->view('layout/content', $this->data);
 	}

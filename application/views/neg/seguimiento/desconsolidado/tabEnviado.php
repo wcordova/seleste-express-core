@@ -1,8 +1,9 @@
 <div class="card card-table">
     <div class="card-header">
+    Tabla de Consolidados Enviados
         <div class="row">
             <div class="col-xs-2">
-                <input type="text" class="form-control" placeholder="Regresar" onchange="cambiarEstadoConsolidado(this.value, 0, 1, 1);">
+                <input type="text" class="form-control" placeholder="Regresar" onchange="cambiarEstadoConsolidado(this.value, 0, 1);">
             </div>
         </div>
     </div>
@@ -40,3 +41,27 @@
         </table>
     </div>
 </div>
+<script type="text/javascript">
+    function cambiarEstadoConsolidado(consolidado, estado, regresa = 0) {
+        let listConsolidados = <?= json_encode($enviados); ?>;
+        let resultado = listConsolidados.find(element => element.consolidado == consolidado);
+
+        if (resultado != undefined) {
+            $.ajax({
+                url: '<?= site_url('neg/Seguimiento/cambiarEstadoConsolidado') ?>',
+                method: "POST",
+                data: {
+                    consolidado: consolidado,
+                    estado: estado,
+                    regresa: regresa
+                },
+                success: function(data) {
+                    window.location.href = '<?= site_url('neg/Seguimiento/consolidadoEnviado') ?>';
+                }
+            });
+        } else {
+            alert("Consolidado no encontrado");
+        }
+
+    }
+</script>

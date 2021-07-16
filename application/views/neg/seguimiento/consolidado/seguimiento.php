@@ -20,7 +20,7 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
             <div class="row pt-3">
                 <p class="text-right">
                     <button class="btn btn-space btn-primary" type="submit">Guardar</button>
-                    <button onclick="location.href='<?= site_url('neg/seguimiento/consolidados'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
+                    <button onclick="location.href='<?= site_url('neg/seguimiento/consolidadoInicializado'); ?>'" type="button" class="btn btn-space btn-secondary">Cancel</button>
                 </p>
             </div>
         </form>

@@ -38,34 +38,29 @@ class Reportes extends CI_Controller
 
 		$generator = new Picqer\Barcode\BarcodeGeneratorPNG();
 		$barCode = base64_encode($generator->getBarcode($codigo, $generator::TYPE_CODE_128));
-		
+
 		$data = array(
-			'orden' => $orden, 
-			'datosOrden' => $datosOrden, 
-			'de' => $de, 
-			'para' => $para, 
-			'detalle' => $detalle, 
+			'orden' => $orden,
+			'datosOrden' => $datosOrden,
+			'de' => $de,
+			'para' => $para,
+			'detalle' => $detalle,
 			'barCode' => $barCode
 		);
 
-		$nombre = "Orden #".$orden;
+		$nombre = "Orden #" . $orden;
 
 		// falta incrementar el largo dependiendo de la cantidad de registros
-		
-		$largo = 200 ; // mm de alto del tiket
-		
-		if (true) {
-			$html = $this->load->view('neg/orden/print/orden2', $data, true);
 
-			$dompdf = new DOMPDF(); 
-			//hoja personalizada de 50mm por 10cm en puntos tipograficos
-			$dompdf->set_paper(array(0,0,141,($largo * 2.8346)));
-			$dompdf->load_html($html, 'UTF-8');
-			$dompdf->render();
-			$dompdf->stream($nombre, array("Attachment" => 0));
-		} else {
-			$this->load->view('neg/orden/print/orden2', $data);
-		}
-		
+		$largo = 200; // mm de alto del tiket
+
+		$html = $this->load->view('neg/orden/print/orden2', $data, true);
+
+		$dompdf = new DOMPDF();
+		//hoja personalizada de 50mm por 10cm en puntos tipograficos
+		$dompdf->set_paper(array(0, 0, 141, ($largo * 2.8346)));
+		$dompdf->load_html($html, 'UTF-8');
+		$dompdf->render();
+		$dompdf->stream($nombre, array("Attachment" => 0));
 	}
 }

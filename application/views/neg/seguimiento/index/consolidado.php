@@ -21,33 +21,3 @@ $countEnviados = '<span class="badge badge-primary float-right">' . count($this-
         </div>
     </div>
 </div>
-<script type="text/javascript">
-    function cambiarEstadoConsolidado(consolidado, estado, regresa = 0, tipo) {
-        let listConsolidados = null;
-        if (tipo == 0) {
-            listConsolidados = <?= json_encode($iniciados); ?>;
-        } else {
-            listConsolidados = <?= json_encode($enviados); ?>;
-        }
-
-        let resultado = listConsolidados.find(element => element.consolidado == consolidado);
-
-        if (resultado != undefined) {
-            $.ajax({
-                url: '<?= site_url('neg/Seguimiento/cambiarEstadoConsolidado') ?>',
-                method: "POST",
-                data: {
-                    consolidado: consolidado,
-                    estado: estado,
-                    regresa: regresa
-                },
-                success: function(data) {
-                    window.location.href = '<?= site_url('neg/Seguimiento/consolidados') ?>';
-                }
-            });
-        } else {
-            alert("Consolidado no encontrado");
-        }
-
-    }
-</script>

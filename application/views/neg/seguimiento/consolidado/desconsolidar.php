@@ -18,7 +18,7 @@ $listOrdenDesco = $this->Model_consolidado->getOrdenesByConsolidado($consolidado
 
         <div class="row pt-3">
             <p class="text-right">
-                <button onclick="location.href='<?= site_url('neg/seguimiento/desconsolidar'); ?>'" type="button" class="btn btn-space btn-secondary">Regresar</button>
+                <button onclick="location.href='<?= site_url('neg/seguimiento/consolidadoDesconsolidar'); ?>'" type="button" class="btn btn-space btn-secondary">Regresar</button>
                 <?php if (count($listOrdenConso) == 0 && $resultados->estado != 9) { ?>
                     <button onclick="cerrarConsolidado();" type="button" class="btn btn-space btn-primary">Cerrar Consolidado</button>
                 <?php } ?>

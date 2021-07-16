@@ -54,7 +54,7 @@
 <body>
 	<div class="ticket">
 		<div class="centrado">
-			<h1>Pedido #<?= $orden; ?></h1>
+			<h1>Guia #<?= $orden; ?></h1>
 			<h2><?=date("d/m/Y H:i:s")?></h2>
 			<img src="data:image/png;base64,<?=$barCode ?>">
 		</div>
