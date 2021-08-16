@@ -11,6 +11,22 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
         <form action="<?= $action; ?>" method="post" data-parsley-validate novalidate>
             <input hidden id="consolidado" name="consolidado" value="<?= $consolidado ?>" readonly>
 
+            <div class="row">
+                <div class="col-lg-6">
+                    <label><b>Embarque:</b></label>
+                    <select class="select2" name="embarque" id="embarque">
+                        <option value="0">Seleccione una opción..</option>
+                        <?php foreach ($embarque as $key) : ?>
+                            <?php if($key->embarque == $resultados->embarque): ?>
+                                <option value="<?= $key->embarque; ?>" selected><?= "E-".$key->embarque; ?></option>
+                            <?php else: ?>
+                                <option value="<?= $key->embarque; ?>"><?= "E-".$key->embarque; ?></option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
             <label for="">No. Referencia:</label>
             <input readonly type="text" id="referencia" name="referencia" class="form-control" value="<?= $resultados->no_referencia; ?>">
 
@@ -92,7 +108,7 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
                                     $guia_madre = "color: red;";
                                     $tipo_icon = "mdi mdi-favorite";
                                 }
-                            
+
                             ?>
                                 <tr>
                                     <td>
@@ -131,7 +147,7 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
             method: "POST",
             data: {
                 consolidado: consolidado,
-                orden: orden            
+                orden: orden
             },
             success: function(data) {
                 window.location.href = '<?= site_url('neg/Seguimiento/seguimientoConsolidado/') ?>' + consolidado;
@@ -168,5 +184,4 @@ $listAsignadas = $this->Model_consolidado->getOrdenesAsignadas($consolidado);
             }
         });
     }
-
 </script>

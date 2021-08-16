@@ -87,6 +87,8 @@ class Orden extends CI_Controller
 			$destino_direccion = $this->input->post('destino_direccion');
 			$destino_telefono = $this->input->post('destino_telefono');
 
+			$cobro_destino = !is_null($this->input->post('cobro_destino')) ? 1 : 0;
+
 			$clienteOrigen = array(
 				'nombres' => $origen_nombres,
 				'apellidos' => $origen_apellidos,
@@ -121,6 +123,7 @@ class Orden extends CI_Controller
 						'ciudad_destino' => $destino_ciudad,
 						'cliente_origen' => $idCliOrigen,
 						'cliente_destino' => $idCliDestino,
+						'cobro_origen_destino ' => $cobro_destino,
 						'user' => $this->session->userdata('usuario')
 					);
 
@@ -164,6 +167,8 @@ class Orden extends CI_Controller
 			$destino_direccion = $this->input->post('destino_direccion');
 			$destino_telefono = $this->input->post('destino_telefono');
 
+			$cobro_destino = !is_null($this->input->post('cobro_destino')) ? 1 : 0;
+
 			$clienteOrigen = array(
 				'nombres' => $origen_nombres,
 				'apellidos' => $origen_apellidos,
@@ -206,6 +211,7 @@ class Orden extends CI_Controller
 				'ciudad_destino' => $destino_ciudad,
 				'cliente_origen' => $origen_id,
 				'cliente_destino' => $destino_id,
+				'cobro_origen_destino ' => $cobro_destino,
 				'user' => $this->session->userdata('usuario')
 			);
 
@@ -277,6 +283,7 @@ class Orden extends CI_Controller
 			$tipo_producto = $this->input->post('tipo_producto');
 			$descripcion = $this->input->post('descripcion');
 			$medida_peso_volumetrico = ($unidad_medida != 'in') ? 'kg' : 'lb';
+			$envios_domesticos = $this->input->post('envios_domesticos');			 						
 
 			$moneda_tarifa = $this->input->post('moneda_tarifa');
 			$tarifa = $this->input->post('tarifa');
@@ -311,7 +318,8 @@ class Orden extends CI_Controller
 				'tipo_producto' => $tipo_producto,
 				'descripcion' => $descripcion,
 				'medida_peso_volumetrico' => $medida_peso_volumetrico,
-				'cambio' => $cambio
+				'cambio' => $cambio,
+				'envios_domesticos' => $envios_domesticos
 			);
 
 			if ($this->Model_orden->agregarOrdenDetalle($datos)) {

@@ -53,7 +53,7 @@ if (!empty($resultado)) {
 
             <div class="form-group pt-2">
                 <label for="nombre">Código Embarque</label>
-                <input class="form-control" id="codigo" name="codigo" type="text" value="<?= $codigo; ?>" placeholder="Ingrese el codigo del embarque" readonly required>
+                <input class="form-control" id="codigo" name="codigo" type="text" value="<?= $codigo; ?>" placeholder="Ingrese el codigo del embarque" readonly>
             </div>
             <div class="form-group pt-2">
                 <label for="nombre">Descripción</label>

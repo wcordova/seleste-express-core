@@ -1,5 +1,6 @@
 <?php
 $orden = '';
+$checked = '';
 
 $origen_pais = 'GT';
 $destino_pais = 'US';
@@ -33,6 +34,7 @@ if ($datosOrden != '') {
     $existOrden = true;
     $action = site_url('neg/orden/encabezadoActualizar');
     $orden = $datosOrden->orden;
+    $checked = $datosOrden->cobro_origen_destino == 1 ? 'checked' : '';
 
     if ($datosOrden->cliente_origen > 0) {
         $existOrigen = true;
@@ -92,7 +94,18 @@ if ($datosOrden != '') {
         <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>
         <div class="form-group row">
             <div class="col-sm-7">
-                <h3 class="wizard-title">Información de envío <?php if($orden > 0){ echo "Orden #".$orden; }  ?></h3>
+                <h3 class="wizard-title">Información de envío <?php if($orden > 0){ echo "Guía #".$orden; }  ?></h3>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <label><b>Cobrar en destino</b></label>
+                <div class="col-12 col-sm-8 col-lg-6 pt-1">
+                    <div class="switch-button switch-button-success">
+                        <input type="checkbox"  name="cobro_destino" id="swt5" <?= $checked ?> value="1"><span>
+                            <label for="swt5"></label></span>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="row">

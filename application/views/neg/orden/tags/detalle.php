@@ -90,10 +90,14 @@ $producto = 0;
         </div>
         <div class="row">
             <div class="col-lg-6">
-                <label><b>Peso volumetrico</b></label> <span class="badge badge-primary" id="unidad_peso_vol"></span>
+                <label><b>Peso volumétrico</b></label> <span class="badge badge-primary" id="unidad_peso_vol"></span>
                 <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">
             </div>
-        </div>
+            <div class="col-lg-6">
+                <label><b>Envíos domésticos ($)</b></label>
+                <input type="number" class="form-control" id="envios_domesticos" name="envios_domesticos">
+            </div>
+        </div>       
 
         <hr>
         <div class="row">
@@ -127,6 +131,7 @@ $producto = 0;
 
     function cargarProducto(value) {
         let tipo_producto = '<?= $producto ?>';
+        $('#tarifa').val(0);
         $.ajax({
             url: '<?= site_url('cla/productos/getProductos') ?>',
             method: "POST",
@@ -268,6 +273,7 @@ $producto = 0;
         $('#peso').val('');
         $('#peso_volumetrico').val('');
         $('#descripcion').val('');
+        $('#envios_domesticos').val('');
     }
 
     function calcVolWeight() {

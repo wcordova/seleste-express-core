@@ -31,7 +31,8 @@ class Seguimiento extends CI_Controller
 			'neg/Model_consolidado',
 			'cla/Model_ciudades',
 			'cla/Model_tipo_producto',
-			'cla/Model_tarifas'
+			'cla/Model_tarifas',
+			'neg/Model_embarque'
 		);
 		$helper = array('fechas_helper', 'notificacion_helper');
 
@@ -133,6 +134,7 @@ class Seguimiento extends CI_Controller
 		$this->data['menu'] = "con";
 		$this->data['sub_menu'] = "init";
 		$this->data['consolidado'] = $consolidado;
+		$this->data['embarque'] = $this->Model_embarque->getEmbarques(0);
 		$this->data['titulo'] =  "Consolidado #" . $consolidado;
 		$this->data['resultados'] = $this->Model_consolidado->getConsolidado($consolidado);
 		$this->data['action'] = site_url('neg/seguimiento/editConsolidado');
@@ -202,8 +204,9 @@ class Seguimiento extends CI_Controller
 		$consolidado = $this->input->post('consolidado');
 		$referencia = $this->input->post('referencia');
 		$observaciones = $this->input->post('observaciones');
+		$embarque = $this->input->post('embarque');		
 
-		$datos = array('no_referencia' => $referencia, 'observaciones' => $observaciones);
+		$datos = array('no_referencia' => $referencia, 'observaciones' => $observaciones, 'embarque' => $embarque);
 
 		if ($this->Model_consolidado->editarConsolidado($consolidado, $datos)) {
 			notification_success('Datos actualizados exitosamente.');

@@ -38,7 +38,7 @@ class Embarque extends CI_Controller
 		$this->data['view'] = "neg/embarque/index";
 		$this->data['menu'] = "neg";
 		$this->data['sub_menu'] = "emb";
-		$this->data['resultados'] = $this->Model_embarque->getData();;
+		$this->data['resultados'] = $this->Model_embarque->getData();
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -79,7 +79,6 @@ class Embarque extends CI_Controller
 				$this->session->set_flashdata('eerror', 'Ocurrio un error al intentar crear el registro');
 			}
 			
-
 		}else{
 			$this->session->set_flashdata('eerror', 'Error al guardar el registro, contacte al administrador');
 		}

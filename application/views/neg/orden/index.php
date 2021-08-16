@@ -1,5 +1,5 @@
 <div class="card card-table">
-    <div class="card-header">Listado de Ordenes Iniciadas<button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('neg/orden/form'); ?>'"> Nueva Órden</button>
+    <div class="card-header">Listado de Guías Iniciadas<button class="btn btn-space btn-primary mdi mdi-collection-plus" onclick="location.href='<?= site_url('neg/orden/form'); ?>'"> Nueva Órden</button>
     </div>
     <div class="card-body">
         <table class="table table-striped table-hover table-fw-widget table3">

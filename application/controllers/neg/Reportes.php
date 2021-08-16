@@ -27,7 +27,7 @@ class Reportes extends CI_Controller
 		$this->generar_pdf = true;
 	}
 
-	public function printOrden($orden)
+	public function printOrden($orden, $tipo = 0)
 	{
 		//$orden = $this->input->post('orden');
 		$datosOrden = $this->Model_orden->getData($orden);
@@ -45,7 +45,8 @@ class Reportes extends CI_Controller
 			'de' => $de,
 			'para' => $para,
 			'detalle' => $detalle,
-			'barCode' => $barCode
+			'barCode' => $barCode,
+			'tipo' => $tipo
 		);
 
 		$nombre = "Orden #" . $orden;
