@@ -60,7 +60,7 @@
                                 </ul>
                             </li>
                         <?php endif; ?> 
-                        <li class="parent <?php if(!empty($menu) && $menu == 'ord'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Guias</span></a>
+                        <li class="parent <?php if(!empty($menu) && $menu == 'ord'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Guías</span></a>
                             <ul class="sub-menu">
                                 <?php if($this->session->userdata('rol') == 1): ?>                             
                                     <li class="<?php if(!empty($sub_menu) && $sub_menu == 'orden'){ echo "active"; } ?>"><a href="<?=  site_url('neg/orden') ?>"></i>Iniciadas</a>
