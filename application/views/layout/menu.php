@@ -30,7 +30,9 @@
                                     <li class="<?php if(!empty($sub_menu) && $sub_menu == 'user'){ echo "active"; } ?>"><a href="<?= site_url('core/usuarios') ?>">Usuarios</a>
                                     </li>  
                                     <li class="<?php if(!empty($sub_menu) && $sub_menu == 'rol'){ echo "active"; } ?>"><a href="<?= site_url('core/roles') ?>">Roles</a>
-                                    </li>                         
+                                    </li>  
+                                    <li class="<?php if(!empty($sub_menu) && $sub_menu == 'cliente') echo "active"; ?>"><a href="<?= site_url('core/cliente') ?>">Clientes</a>
+                                    </li>                       
                                 </ul>
                             </li>
                             <li class="parent <?php if(!empty($menu) && $menu == 'cla'){ echo "active"; } ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
