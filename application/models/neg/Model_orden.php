@@ -67,8 +67,12 @@ class Model_orden extends CI_Model
         }
     }
 
-    public function getDetalleOrden($orden)
+    public function getDetalleOrden($orden, $detalle = 0)
     {
+
+        if (isset($detalle) && $detalle > 0) {
+            $this->db->where('a.detalle', $detalle);
+        }
         return $this->db
             ->select('a.*, b.nombre as nombre_producto, c.nombre as nombre_tipo_producto')
             ->join('cla_productos b', 'b.producto = a.producto', 'inner')
@@ -83,6 +87,16 @@ class Model_orden extends CI_Model
         $this->db->where('detalle', $detalle);
         if ($this->db->delete('neg_detalle_orden')) {
             return true;
+        } else {
+            return false;
+        }
+    }
+
+    public function actualizarItemDetalle($datos, $detalle)
+    {
+        $this->db->where('detalle', $detalle);
+        if ($this->db->update('neg_detalle_orden', $datos)) {
+           return true;
         } else {
             return false;
         }

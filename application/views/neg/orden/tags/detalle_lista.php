@@ -12,6 +12,7 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
             <th>Peso</th>
             <th>Tarifa final</th>
             <th></th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -44,7 +45,12 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                 <td><?= $row->peso_volumetrico . ' ' . $row->medida_peso_volumetrico; ?></td>
                 <td><?= $row->peso . ' ' . $row->unidad_peso; ?></td>
                 <td><?= $moneda.' '.$tarifa_final; ?></td>
-                <td>
+                <td class="actions">
+                    <a class="icon" href="<?= site_url("neg/orden/form/{$row->orden}/{$row->detalle}"); ?>">
+                        <i class="mdi mdi-edit"></i>
+                    </a>
+                </td>
+                <td class="actions">
                     <span style="color: red;" class="mdi mdi-delete" onclick="eliminarItemDetalle(<?= $row->detalle; ?>, <?= $row->orden; ?>);"></span>
                 </td>
             </tr>

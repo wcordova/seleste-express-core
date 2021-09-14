@@ -51,19 +51,27 @@ class Orden extends CI_Controller
 		$this->load->view('layout/content', $this->data);
 	}
 
-	public function form($orden = 0)
+	public function form($orden = 0, $detalle = 0)
 	{
-		$this->data['titulo'] =  "Ordenes de Envío";
-		$this->data['view'] = "neg/orden/form";
-		$this->data['menu'] = "ord";
+		$this->data['titulo']   =  "Ordenes de Envío";
+		$this->data['view']     = "neg/orden/form";
+		$this->data['menu']     = "ord";
 		$this->data['sub_menu'] = "orden";
+		$this->data['detalle']  =  $detalle;
 
 		$datosOrden = '';
 		if ($orden > 0) {
 			$datosOrden = $this->Model_orden->getData($orden);
 		}
 
-		$this->data['datosOrden'] = $datosOrden;
+		$datosDetalle = '';
+
+		if ($detalle > 0) {
+			$datosDetalle = $this->Model_orden->getDetalleOrden($orden, $detalle);
+		}
+
+		$this->data['datosOrden']   = $datosOrden;
+		$this->data['datosDetalle'] = $datosDetalle;
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -272,6 +280,7 @@ class Orden extends CI_Controller
 	{
 		if ($_POST) {
 			$orden = $this->input->post('orden');
+			$detalle = $this->input->post('detalle');
 			$producto = $this->input->post('producto');		
 			$largo = $this->input->post('largo');
 			$ancho = $this->input->post('ancho');
@@ -322,10 +331,18 @@ class Orden extends CI_Controller
 				'envios_domesticos' => $envios_domesticos
 			);
 
-			if ($this->Model_orden->agregarOrdenDetalle($datos)) {
-				echo true;
+			if ($detalle > 0) {
+				if ($this->Model_orden->actualizarItemDetalle($datos, $detalle)) {
+					echo true;
+				} else {
+					echo false;
+				}
 			} else {
-				echo false;
+				if ($this->Model_orden->agregarOrdenDetalle($datos)) {
+					echo true;
+				} else {
+					echo false;
+				}
 			}
 		} else {
 			echo false;
@@ -338,6 +355,14 @@ class Orden extends CI_Controller
 		$this->data['orden'] = $orden;
 
 		$this->load->view('neg/orden/tags/detalle_lista', $this->data);
+	}
+
+
+
+	function editarItemDetalle(){
+		$this->data['datosOrden'] = '';
+
+		$this->load->view('neg/orden/tags/detalle', $this->data);
 	}
 
 	public function eliminarItemDetalle()

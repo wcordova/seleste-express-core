@@ -1,12 +1,51 @@
 <?php
 $datosTipoProducto = $this->Model_tipo_producto->getData();
 
-$tipo_producto = 0;
-$producto = 0;
+# $tipo_producto = 0;
+# $producto = 0;
+
+$detalle            = 0;
+$tipo_producto      = 0;
+$producto           = 0;
+$moneda_tarifa      = 0;
+$tarifa             = 0;
+$moneda             = 0;
+$valor_declarado    = 0;
+$peso               = 0;
+$unidad_medida      = 0;
+$unidad_peso        = 0;
+$largo              = 0;
+$ancho              = 0;
+$alto               = 0;
+$peso_volumetrico   = 0;
+$envios_domesticos  = 0;
+$descripcion        = 0;
+
+if (!empty($this->data["datosDetalle"])) {
+    $detalle            = $this->data["datosDetalle"][0]->detalle;
+    $tipo_producto      = $this->data["datosDetalle"][0]->tipo_producto;
+    $producto           = $this->data["datosDetalle"][0]->producto;
+    $moneda_tarifa      = $this->data["datosDetalle"][0]->moneda_tarifa;
+    $tarifa             = $this->data["datosDetalle"][0]->tarifa;
+    $moneda             = $this->data["datosDetalle"][0]->moneda;
+    $valor_declarado    = $this->data["datosDetalle"][0]->valor_declarado;
+    $peso               = $this->data["datosDetalle"][0]->peso;
+    $unidad_medida      = $this->data["datosDetalle"][0]->unidad_medida;
+    $unidad_peso        = $this->data["datosDetalle"][0]->unidad_peso;
+    $largo              = $this->data["datosDetalle"][0]->largo;
+    $ancho              = $this->data["datosDetalle"][0]->ancho;
+    $alto               = $this->data["datosDetalle"][0]->alto;
+    $peso_volumetrico   = $this->data["datosDetalle"][0]->peso_volumetrico;
+    $envios_domesticos  = $this->data["datosDetalle"][0]->envios_domesticos;
+    $descripcion        = $this->data["datosDetalle"][0]->descripcion;
+}
+
 ?>
+
 <div class="container p-0">
     <form id="formDetalle" class="form-horizontal group-border-dashed" method="post">
         <input type="hidden" id="orden" name="orden" value="<?= $orden; ?>" readonly>
+        <input type="hidden" id="detalle" name="detalle" value="<?= $detalle; ?>">
         <div class="form-group row">
             <div class="col-sm-7">
                 <h3 class="wizard-title">Detalle de envío</h3>
@@ -18,13 +57,17 @@ $producto = 0;
                 <select class="select2" name="tipo_producto" id="tipo_producto" onchange="cargarProducto(this.value);">
                     <option value="0">Seleccione una opción..</option>
                     <?php foreach ($datosTipoProducto as $key) : ?>
-                        <option value="<?= $key->tipo_producto; ?>"><?= $key->nombre; ?></option>
+                        <?php if($tipo_producto == $key->tipo_producto): ?>
+                            <option value="<?= $key->tipo_producto; ?>" selected><?= $key->nombre; ?></option>
+                        <?php else : ?>
+                            <option value="<?= $key->tipo_producto; ?>"><?= $key->nombre; ?></option>
+                        <?php endif ?>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="col-lg-6">
                 <label><b>Producto</b></label>
-                <select class="select2" name="producto" id="producto" onchange="cargarTarifa(this.value, <?= $datosOrden->ciudad_destino ?>);">
+                <select class="select2" name="producto" id="producto" onchange="cargarTarifa(this.value, <?= $this->data["datosOrden"]->ciudad_destino ?>);">
                     <option value="0">Seleccione una opción..</option>
                 </select>
             </div>
@@ -33,32 +76,46 @@ $producto = 0;
             <div class="col-lg-6">
                 <label for="">Moneda Tarifa</label>
                 <select name="moneda_tarifa" id="moneda_tarifa" class="form-control">
-                    <option value="0">$ (dolar)</option>
-                    <option value="1">Q (quetzal)</option>
+
+                    <?php if($moneda_tarifa == 0 && $detalle > 0):?>
+                        <option value="0" selected>$ (dolar)</option>
+                    <?php elseif($moneda_tarifa == 1 && $detalle > 0): ?>
+                        <option value="1" selected>Q (quetzal)</option>e
+                    <?php else: ?>
+                         <option value="0">$ (dolar)</option>
+                         <option value="1">Q (quetzal)</option>
+                    <?php endif ?>
                 </select>
             </div>
             <div class="col-lg-6">
                 <label><b>Tarifa</b></label>
-                <input type="number" class="form-control" id="tarifa" name="tarifa">
+                <input type="number" class="form-control" id="tarifa" name="tarifa" value="<?= $tarifa; ?>">
             </div>
         </div>
         <div class="row">
             <div class="col-lg-6">
                 <label for="">Moneda Valor Declarado</label>
                 <select name="moneda" id="moneda" class="form-control">
-                    <option value="0">$ (dolar)</option>
-                    <option value="1">Q (quetzal)</option>
+
+                    <?php if($moneda == 0 && $detalle > 0): ?>
+                        <option value="0" selected>$ (dolar)</option>
+                    <?php elseif($moneda == 1 && $detalle > 0): ?>
+                        <option value="1" selected>Q (quetzal)</option>
+                    <?php else: ?>
+                        <option value="0">$ (dolar)</option>
+                        <option value="1">Q (quetzal)</option>
+                    <?php endif ?>
                 </select>
             </div>
             <div class="col-lg-6">
                 <label><b>Valor declarado</b></label>
-                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado">
+                <input type="number" class="form-control" id="valor_declarado" name="valor_declarado" value="<?= $valor_declarado; ?>">
             </div>
         </div>
         <div class="row">
             <div class="col-lg-6">
                 <label><b>Peso</b></label>
-                <input type="number" class="form-control" id="peso" name="peso">
+                <input type="number" class="form-control" id="peso" name="peso" value="<?= $peso; ?>">
             </div>
             <div class="col-lg-6">
                 <label><b>Unidad</b></label>
@@ -70,15 +127,15 @@ $producto = 0;
         <div class="row">
             <div class="col-lg-3">
                 <label><b>Largo</b></label>
-                <input type="number" class="form-control" id="largo" name="largo" onchange="calcVolWeight();" value="0">
+                <input type="number" class="form-control" id="largo" name="largo" onchange="calcVolWeight();" value="<?= $largo; ?>">
             </div>
             <div class="col-lg-3">
                 <label><b>Ancho</b></label>
-                <input type="number" class="form-control" id="ancho" name="ancho" onchange="calcVolWeight();" value="0">
+                <input type="number" class="form-control" id="ancho" name="ancho" onchange="calcVolWeight();" value="<?= $ancho; ?>">
             </div>
             <div class="col-lg-3">
                 <label><b>Alto</b></label>
-                <input type="number" class="form-control" id="alto" name="alto" onchange="calcVolWeight();" value="0">
+                <input type="number" class="form-control" id="alto" name="alto" onchange="calcVolWeight();" value="<?= $alto; ?>">
             </div>
             <div class="col-lg-3">
                 <label for="">Unidad</label>
@@ -91,11 +148,11 @@ $producto = 0;
         <div class="row">
             <div class="col-lg-6">
                 <label><b>Peso volumétrico</b></label> <span class="badge badge-primary" id="unidad_peso_vol"></span>
-                <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico">
+                <input type="number" class="form-control" id="peso_volumetrico" name="peso_volumetrico" value="<?= $peso_volumetrico;?>">
             </div>
             <div class="col-lg-6">
                 <label><b>Envíos domésticos ($)</b></label>
-                <input type="number" class="form-control" id="envios_domesticos" name="envios_domesticos">
+                <input type="number" class="form-control" id="envios_domesticos" name="envios_domesticos" value="<?= $envios_domesticos; ?>">
             </div>
         </div>       
 
@@ -103,7 +160,7 @@ $producto = 0;
         <div class="row">
             <div class="col-lg-12">
                 <label for="">Descripción</label>
-                <textarea name="descripcion" id="descripcion" cols="30" rows="5" class="form-control"></textarea>
+                <textarea name="descripcion" id="descripcion" cols="30" rows="5" class="form-control" value="<?= $descripcion;?>"></textarea>
             </div>
         </div>
 
@@ -274,6 +331,7 @@ $producto = 0;
         $('#peso_volumetrico').val('');
         $('#descripcion').val('');
         $('#envios_domesticos').val('');
+        $('#detalle'.val(''));
     }
 
     function calcVolWeight() {
