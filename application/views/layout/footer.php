@@ -25,17 +25,52 @@
 <script src="<?= base_url('public/') ?>assets/js/app-form-elements.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/datetimepicker/js/bootstrap-datetimepicker.min.js" type="text/javascript"></script>
 <script src="<?= base_url('public/') ?>assets/lib/bootstrap-slider/bootstrap-slider.min.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/jquery.maskedinput/jquery.maskedinput.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-form-masks.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/fuelux/js/wizard.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-form-wizard.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/lib/jquery.gritter/js/jquery.gritter.js" type="text/javascript"></script>
+<script src="<?= base_url('public/') ?>assets/js/app-ui-notifications.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $(document).ready(function(){
+    $(document).ready(function() {
         //-initialize the javascript
         App.init();
-        App.formElements();  
+        App.formElements();
         App.ajaxLoader();
         $('form').parsley();
         //-Runs prettify
         prettyPrint();
         //dataTables
-        App.dataTables();    
-          
+        App.dataTables();
+
+        $("#tablePaises").dataTable({
+            "order": [
+                [2, "asc"]
+            ]
+        });
+
+        App.masks();
+
     });
+
+    function notificacion(titulo, texto, clase) {
+        $.gritter.add({
+            title: titulo,
+            text: texto,
+            class_name: clase
+        });
+    }
 </script>
+
+<?php if ($this->session->flashdata('noti_titulo') <> '' && $this->session->flashdata('noti_titulo') <> '') : ?>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $.gritter.add({
+                title: '<?= $this->session->flashdata('noti_titulo'); ?>',
+                text: '<?= $this->session->flashdata('noti_descrip'); ?>',
+                class_name: '<?= $this->session->flashdata('noti_alert'); ?>'
+            });
+
+        });
+    </script>
+<?php endif; ?>

@@ -23,4 +23,9 @@ class Login extends CI_Controller {
 		$this->load->view('login/inicio');
 	}
 
+	public function sesionInvalida()
+	{
+		$this->load->view('layout/redirect');
+	}
+
 }

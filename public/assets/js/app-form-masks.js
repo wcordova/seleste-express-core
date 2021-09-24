@@ -19,7 +19,7 @@ var App = (function () {
     $("[data-mask='product-key']").mask("a*-999-a999");
     $("[data-mask='percent']").mask("99%");
     $("[data-mask='currency']").mask("$999,999,999.99");
-    
+    $("[data-mask='tarifas']").mask("99.99");
   };
 
   return App;

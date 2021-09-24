@@ -3,8 +3,8 @@
         <div class="tab-navigation">
             <ul class="nav nav-tabs nav-justified" role="tablist">
                 <li class="nav-item" role="presentation"><a class="nav-link" href="#tab1" aria-controls="tab1" role="tab" data-toggle="tab">Actividad</a></li>
-                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Hoy</a></li>
-                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link" href="#tab2" aria-controls="tab2" role="tab" data-toggle="tab">Hoy</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
             </ul>
         </div>
         <div class="tab-panel">
@@ -27,7 +27,7 @@
                         </div>  
                     </div>  
                 </div>
-                <div class="tab-pane tab-todo active" id="tab2" role="tabpanel">
+                <div class="tab-pane tab-todo" id="tab2" role="tabpanel">
                     <div class="todo-container">
                         <div class="todo-wrapper">
                             <div class="be-scroller-todo">
@@ -56,18 +56,22 @@
                         </div>
                     </div>
                 </div>
-                <div class="tab-pane tab-settings" id="tab3" role="tabpanel">
+                <div class="tab-pane tab-settings active" id="tab3" role="tabpanel">
                     <div class="settings-wrapper">
                         <div class="settings-wrapper">
                             <div class="be-scroller-settings"><span class="category-title">General</span>
                                 <ul class="settings-list">
                                     <li>
-                                        <div class="switch-button switch-button-sm">
-                                            <input type="checkbox" checked="" name="st1" id="st1"><span>
-                                                <label for="st1"></label></span>
-                                        </div><span class="name">En construcción..</span>
+                                        <div class="row">
+                                            <div class="col-lg-6">
+                                                <h4>Cambio al día</h4>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <h4>Q. <?= $this->session->userdata('cambio'); ?></h4>
+                                            </div>                              
+                                        </div>
                                     </li>
-
+                                <!--
                                 </ul><span class="category-title">Otra categoria</span>
                                 <ul class="settings-list">
                                     <li>
@@ -77,6 +81,7 @@
                                         </div><span class="name">En construcción..</span>
                                     </li>
                                 </ul>
+                                -->
                             </div>
                         </div>
                     </div>

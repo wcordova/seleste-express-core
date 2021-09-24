@@ -22,6 +22,7 @@ class Roles extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('core/Model_roles');		
 
 		$this->load->model($model);
@@ -67,7 +68,7 @@ class Roles extends CI_Controller {
 			$datos = array(
 				'nombre' => $nombre,
 				'descripcion' => $descripcion,
-				'user_add' => 1
+				'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_roles->create($datos);
@@ -97,7 +98,8 @@ class Roles extends CI_Controller {
 				'nombre' => $nombre,
 				'descripcion' => $descripcion,
 				'inactivo' => $inactivo,
-				'user_add' => 1
+				'user_update' => $this->session->userdata('usuario'),
+                'date_update' => date("Y-m-d H:i:s")
 			);
 
 

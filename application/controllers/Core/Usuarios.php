@@ -22,7 +22,8 @@ class Usuarios extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
-		$model = array('core/Model_usuarios','core/Model_personas');		
+		hay_usuario();
+		$model = array('core/Model_usuarios','core/Model_personas','core/Model_roles');		
 
 		$this->load->model($model);
 	}
@@ -33,7 +34,7 @@ class Usuarios extends CI_Controller {
 		$this->data['view'] = "core/usuarios/index";
 		$this->data['menu'] = "core";
 		$this->data['sub_menu'] = "user";
-		$this->data['resultados'] = $this->Model_usuarios->getData();
+		$this->data['resultados'] = $this->Model_usuarios->infoUser();
 		
 		$this->load->view('layout/content', $this->data);
 	}
@@ -42,13 +43,14 @@ class Usuarios extends CI_Controller {
 	{
 		$this->data['titulo'] = "Mantenimiento de usuarios";
 		$this->data['menu'] = "core";
-		$this->data['sub_menu'] = "per";
+		$this->data['sub_menu'] = "user";
 		$this->data['view'] = "core/usuarios/form";
 		$this->data['titulo'] = "Formulario de Persona.";
 		$this->data['subTitulo'] = "Este es el formulario para crear una nueva persona.";
 		$this->data['action'] = site_url('core/usuarios/create');
 		$this->data['resultado'] = null;
 		$this->data['personas'] = $this->Model_personas->getData();
+		$this->data['roles'] = $this->Model_roles->getData();
 
 		if ($usuario > 0) {
 			$this->data['action'] = site_url('core/usuarios/edit');
@@ -62,19 +64,21 @@ class Usuarios extends CI_Controller {
 	{
 		if($_POST){
 
-			$persona = $this->input->post('persona');			
+			$persona = $this->input->post('persona');		
+			$rol = $this->input->post('rol');		
 			$name = $this->input->post('name');			
-			$pass = $this->input->post('pass');			
+			$pass = $this->input->post('pass');								
 			$fecha_expira = $this->input->post('fecha_expira');		
 			$_date = str_replace('/', '-', $fecha_expira);
 			$timestamp = date('Y-m-d', strtotime($_date));	
 
 			$datos = array(
 					'persona' => $persona,
+					'rol' => $rol,
 					'name' => $name,
-					'pass' => $pass,
+					'pass' => sha1($pass),
 					'fecha_expira' => $timestamp,
-					'user_add' => 1
+					'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_usuarios->create($datos);
@@ -96,7 +100,8 @@ class Usuarios extends CI_Controller {
 		if($_POST){
 
 			$usuario = $this->input->post('usuario');			
-			$persona = $this->input->post('persona');			
+			$persona = $this->input->post('persona');
+			$rol = $this->input->post('rol');				
 			$name = $this->input->post('name');			
 			$pass = $this->input->post('pass');			
 			$fecha_expira = $this->input->post('fecha_expira');		
@@ -106,10 +111,12 @@ class Usuarios extends CI_Controller {
 
 			$datos = array(
 					'persona' => $persona,
+					'rol' => $rol,
 					'name' => $name,
-					'pass' => $pass,
+					'pass' => sha1($pass),
 					'fecha_expira' => $timestamp,
-					'user_add' => 1,
+					'user_update' => $this->session->userdata('usuario'),
+                	'date_update' => date("Y-m-d H:i:s"),
 					'inactivo' => $inactivo
 			);
 

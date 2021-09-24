@@ -22,6 +22,7 @@ class Personas extends CI_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+		hay_usuario();
 		$model = array('core/Model_personas');		
 
 		$this->load->model($model);
@@ -74,7 +75,8 @@ class Personas extends CI_Controller {
 				'cui' => $cui,
 				'email' => $email,
 				'telefono' => $telefono,
-				'sexo' => $sexo
+				'sexo' => $sexo,
+				'user_add' => $this->session->userdata('usuario')
 			);
 
 			$result = $this->Model_personas->create($datos);
@@ -111,6 +113,8 @@ class Personas extends CI_Controller {
 				'email' => $email,
 				'telefono' => $telefono,
 				'sexo' => $sexo,
+				'user_update' => $this->session->userdata('usuario'),
+                'date_update' => date("Y-m-d H:i:s"),
 				'inactivo' => $inactivo
 			);
 

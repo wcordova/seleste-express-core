@@ -7,6 +7,8 @@
                 <tr>
                     <th>Id</th>
                     <th>Name</th>
+                    <th>Persona</th>
+                    <th>Rol</th>
                     <th>Fecha expira</th>
                     <th>Estado</th>
                     <th></th>
@@ -17,6 +19,8 @@
                     <tr class="<?php if($row->inactivo == 0){ echo "primary"; }else{ echo "danger"; } ?>">
                         <td><?= $row->usuario; ?></td>
                         <td><?= $row->name; ?></td>
+                        <td><?= $row->nombres.' '.$row->apellidos; ?></td>
+                        <td><?= $row->nombreRol; ?></td>
                         <td><?= date("d/m/Y",strtotime($row->fecha_expira)); ?></td>
                         <td><?php if($row->inactivo == 0){ echo "Activo"; }else{ echo "Inactivo"; } ?></td>
                         <td class="actions">
