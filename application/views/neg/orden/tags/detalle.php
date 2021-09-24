@@ -160,7 +160,7 @@ if (!empty($this->data["datosDetalle"])) {
         <div class="row">
             <div class="col-lg-12">
                 <label for="">Descripción</label>
-                <textarea name="descripcion" id="descripcion" cols="30" rows="5" class="form-control" value="<?= $descripcion;?>"></textarea>
+                <textarea name="descripcion" id="descripcion" cols="30" rows="5" class="form-control"><?= $descripcion;?></textarea>
             </div>
         </div>
 
@@ -188,7 +188,6 @@ if (!empty($this->data["datosDetalle"])) {
 
     function cargarProducto(value) {
         let tipo_producto = '<?= $producto ?>';
-        $('#tarifa').val(0);
         $.ajax({
             url: '<?= site_url('cla/productos/getProductos') ?>',
             method: "POST",
