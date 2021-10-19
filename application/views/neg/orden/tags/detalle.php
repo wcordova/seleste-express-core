@@ -183,7 +183,11 @@ if (!empty($this->data["datosDetalle"])) {
 <script src="<?= base_url('public/') ?>assets/lib/jquery/jquery.min.js" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function() {
-        cargarProducto('<?= $tipo_producto; ?>');
+        let tipo_producto = '<?= $tipo_producto; ?>';
+        if(tipo_producto > 0){
+            cargarProducto('<?= $tipo_producto; ?>');
+        }
+        
     });
 
     function cargarProducto(value) {
