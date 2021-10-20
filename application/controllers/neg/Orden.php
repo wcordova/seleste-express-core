@@ -32,7 +32,8 @@ class Orden extends CI_Controller
 			'neg/Model_orden',
 			'cla/Model_ciudades',
 			'cla/Model_tipo_producto',
-			'cla/Model_tarifas'
+			'cla/Model_tarifas',
+			'neg/Model_embarque'
 		);
 		$helper = array('fechas_helper');
 
@@ -56,7 +57,7 @@ class Orden extends CI_Controller
 		$this->data['titulo']   =  "Ordenes de Envío";
 		$this->data['view']     = "neg/orden/form";
 		$this->data['menu']     = "ord";
-		$this->data['sub_menu'] = "orden";
+		$this->data['sub_menu'] = "orden";		
 		$this->data['detalle']  =  $detalle;
 
 		$datosOrden = '';
@@ -79,6 +80,7 @@ class Orden extends CI_Controller
 	public function encabezado()
 	{
 		if ($_POST) {
+			$embarque = $this->input->post('embarque');			
 			$origen_nombres = $this->input->post('origen_nombres');
 			$origen_apellidos = $this->input->post('origen_apellidos');
 			$origen_pais = $this->input->post('origen_pais');
@@ -105,6 +107,7 @@ class Orden extends CI_Controller
 				'correo' => $origen_correo,
 				'direccion1' => $origen_direccion,
 				'telefono' => $origen_telefono,
+				'embarque' => $embarque,
 				'user_add' => $this->session->userdata('usuario')
 			);
 
@@ -157,6 +160,7 @@ class Orden extends CI_Controller
 		if ($_POST) {
 			$orden = $this->input->post('orden');
 
+			$embarque = $this->input->post('embarque');			
 			$origen_id = $this->input->post('origen_id');
 			$origen_nombres = $this->input->post('origen_nombres');
 			$origen_apellidos = $this->input->post('origen_apellidos');
@@ -220,6 +224,7 @@ class Orden extends CI_Controller
 				'cliente_origen' => $origen_id,
 				'cliente_destino' => $destino_id,
 				'cobro_origen_destino ' => $cobro_destino,
+				'embarque' => $embarque,
 				'user' => $this->session->userdata('usuario')
 			);
 
