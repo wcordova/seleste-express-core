@@ -33,7 +33,8 @@ class Orden extends CI_Controller
 			'cla/Model_ciudades',
 			'cla/Model_tipo_producto',
 			'cla/Model_tarifas',
-			'neg/Model_embarque'
+			'neg/Model_embarque',
+			'cla/Model_gasto'
 		);
 		$helper = array('fechas_helper');
 
@@ -52,13 +53,14 @@ class Orden extends CI_Controller
 		$this->load->view('layout/content', $this->data);
 	}
 
-	public function form($orden = 0, $detalle = 0)
+	public function form($orden = 0, $detalle = 0, $gasto = 0)
 	{
 		$this->data['titulo']   =  "Ordenes de Envío";
 		$this->data['view']     = "neg/orden/form";
 		$this->data['menu']     = "ord";
 		$this->data['sub_menu'] = "orden";		
 		$this->data['detalle']  =  $detalle;
+		$this->data['gasto']    =  $gasto;
 
 		$datosOrden = '';
 		if ($orden > 0) {
@@ -66,13 +68,18 @@ class Orden extends CI_Controller
 		}
 
 		$datosDetalle = '';
-
 		if ($detalle > 0) {
 			$datosDetalle = $this->Model_orden->getDetalleOrden($orden, $detalle);
 		}
 
+		$datosGasto = '';
+		if ($gasto > 0) {
+			$datosGasto = $this->Model_gasto->getGastos($orden, $gasto); 
+		}
+
 		$this->data['datosOrden']   = $datosOrden;
 		$this->data['datosDetalle'] = $datosDetalle;
+		$this->data['datosGasto']   = $datosGasto;
 
 		$this->load->view('layout/content', $this->data);
 	}
@@ -415,5 +422,62 @@ class Orden extends CI_Controller
 		} else {
 			return false;
 		}
+	}
+
+
+	public function agregarGasto()
+	{
+		if ($_POST) {
+
+			$gasto  = $this->input->post('gasto');
+
+			$datos = array(
+				'tipo_gasto'  => $this->input->post('tipo_gasto'),
+				'descripcion' => $this->input->post('nombre'),
+				'monto'       => $this->input->post('monto'),
+				'user_add'    => $this->session->userdata('usuario'),
+				'orden'       => $this->input->post('orden'),
+				'moneda'      => $this->input->post('moneda')
+			);
+
+
+			if ($gasto > 0) {
+				if ($this->Model_gasto->actualizarGasto($datos, $gasto)) {
+					echo true;
+				} else {
+					echo false;
+				}
+			} else {
+				if ($this->Model_gasto->agregarGasto($datos)) {
+					echo true;
+				} else {
+					echo false;
+				}
+			}
+		
+		} else {
+			echo false;
+		}
+	}
+
+
+	public function eliminarGasto()
+	{
+		$orden = $this->input->post('orden');
+		$gasto = $this->input->post('gasto');
+		$this->data['orden'] = $orden;
+		$this->session->set_flashdata('noti_descrip', 'Item eliminado');
+
+		$this->Model_gasto->eliminarGasto($gasto);
+
+		$this->load->view('neg/orden/tags/detalle_gasto', $this->data);
+	}
+
+	public function mostrarDetalleGasto()
+	{
+		$orden = $this->input->post('orden');
+		$this->data['orden'] = $orden;
+
+		$this->load->view('neg/orden/tags/detalle_gasto', $this->data);
 	}
 }
