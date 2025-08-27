@@ -68,3 +68,6 @@ Acknowledgement
 
 The CodeIgniter team would like to thank EllisLab, all the
 contributors to the CodeIgniter project and you, the CodeIgniter user.
+
+#Two versions of php
+C:\php5\php.exe -S localhost:80
