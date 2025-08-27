@@ -61,7 +61,7 @@ class Init extends CI_Controller {
 			
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol, $cambio);
 
-			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia(date("Y-m-d"));
+			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia($fechaHoy);
 			
 			if ($cambioDelDia == null) {
 				$resultado = $this->actualizarTipoCambio();
@@ -120,36 +120,46 @@ class Init extends CI_Controller {
 
 	public function actualizarTipoCambio()
 	{
+		$wsdlUrl = 'http://www.banguat.gob.gt/variables/ws/TipoCambio.asmx?WSDL';
+		$startTime = microtime(true);
+		log_message('info', 'Consumiendo WS TipoCambioDia en: '.$wsdlUrl);
+
 		$client = new nusoap_client(
-			'http://www.banguat.gob.gt/variables/ws/TipoCambio.asmx?WSDL',
+			$wsdlUrl,
 			'wsdl'
 		);
 		$isResult = false;
 
 		$err = $client->getError();
 		if ($err) {
-			echo 'Error: '.$err;
+			log_message('error', 'Error inicializando cliente SOAP: '.$err);
 		}
 
 		$param = array();
+		log_message('debug', 'Invocando TipoCambioDia con parámetros: '.json_encode($param));
 		$result = $client->call('TipoCambioDia', array('parameters' => $param), '', '', false, true);
 
 		if ($client->fault) {
-			print_r($result);
+			log_message('error', 'Fault SOAP en TipoCambioDia: '.json_encode($result));
 		} else {
 			// Check for errors
 			$err = $client->getError();
 			if ($err) {
-				echo $err;
+				log_message('error', 'Error SOAP en TipoCambioDia: '.$err);
 			} else {
+				$elapsedMs = round((microtime(true) - $startTime) * 1000);
+				log_message('info', 'TipoCambioDia consumido correctamente en '.$elapsedMs.' ms');
 				$isResult = true;
 				$resultado = $this->establecerTipoCambio($result);
+				log_message('debug', 'Resultado procesado de TipoCambioDia: '.(is_scalar($resultado) ? $resultado : json_encode($resultado)));
 			}
 		}
 
 		if ($isResult && $resultado != "false") {
+			log_message('info', 'WS TipoCambioDia OK. Cambio: '.$resultado);
 			return $resultado;
 		} else {
+			log_message('error', 'Consumo de WS TipoCambioDia falló');
 			return "Error";
 		}
 		
