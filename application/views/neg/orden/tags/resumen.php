@@ -1,8 +1,9 @@
 <?php
-$de = $this->Model_cliente->getCliente($datosOrden->cliente_origen);
-$para = $this->Model_cliente->getCliente($datosOrden->cliente_destino);
+    $de = $this->Model_cliente->getCliente($datosOrden->cliente_origen);
+    $para = $this->Model_cliente->getCliente($datosOrden->cliente_destino);
 
-$detalle = $this->Model_orden->getDetalleOrden($orden);
+    $detalle = $this->Model_orden->getDetalleOrden($orden);
+    $gasto   = $this->Model_gasto->getGastos($orden);
 ?>
 <div class="main-content container-fluid" id="orden_print">
     <div class="row">
@@ -22,6 +23,10 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                 <div class="row">
                     <div class="col-lg-12">
                         <table class="invoice-details">
+                            <tr>
+                                <th colspan="3" class="text-center">DETALLE </th>
+                            </tr>
+
                             <tr>
                                 <th style="width:60%;">Descripción</th>
                                 <th class="hours" style="width:17%;">Valor Declarado</th>
@@ -64,9 +69,45 @@ $detalle = $this->Model_orden->getDetalleOrden($orden);
                             <?php endforeach; ?>
                             <tr>
                                 <td></td>
-                                <td class="summary total">Total</td>
-                                <td class="amount total-value"><?= '$' . number_format($total, 2); ?></td>
+                                <td class="summary total">SUBTOTAL</td>
+                                <td class="amount total-value"><?= '$ ' . number_format($total, 2); ?></td>
                             </tr>
+
+                            <tr>
+                                <th colspan="3" class="text-center">OTROS GASTOS </th>
+                            </tr>
+
+                            <tr>
+                                <th style="width:60%;">Descripción</th>
+                                <th class="hours" style="width:17%;">Tipo Gasto</th>
+                                <th class="amount" style="width:15%;">Monto</th>
+                            </tr>
+
+                            <?php $subTotalGasto = 0; ?>
+                            <?php foreach ($gasto as $value) : ?>
+                                <?php
+                                    $subTotalGasto = ($subTotalGasto + $value->monto); 
+                                ?>
+                                
+                                <tr>
+                                    <td class="description"><?= $value->nombre; ?></td>
+                                    <td class="description"><?= $value->descripcion; ?></td>
+                                    <td class="amount" style="width:15%;"><?= number_format($value->monto, 2); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+
+                            <tr>
+                                <td></td>
+                                <td class="summary total">SUBTOTAL</td>
+                                <td class="amount total-value"><?= '$ ' . number_format($subTotalGasto, 2); ?></td>
+                            </tr>
+
+                            <tr>
+                                <td></td>
+                                <td class="summary total">TOTAL</td>
+                                <td class="amount total-value"><?= '$ ' . number_format(($total + $subTotalGasto), 2); ?></td>
+                            </tr>
+
                         </table>
                     </div>
                 </div>

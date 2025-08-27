@@ -1,5 +1,6 @@
 <?php
 $orden = '';
+$embarqueSelected = '';
 $checked = '';
 
 $origen_pais = 'GT';
@@ -23,6 +24,7 @@ $destino_correo = '';
 
 $departamentos = $this->Model_ciudades->cargarCuidades($origen_pais);
 $ciudades = $this->Model_ciudades->cargarCuidades($destino_pais);
+$embarque = $this->Model_embarque->getEmbarques(0);
 
 $action = site_url('neg/orden/encabezado');
 
@@ -35,6 +37,7 @@ if ($datosOrden != '') {
     $action = site_url('neg/orden/encabezadoActualizar');
     $orden = $datosOrden->orden;
     $checked = $datosOrden->cobro_origen_destino == 1 ? 'checked' : '';
+    $embarqueSelected =  $datosOrden->embarque;
 
     if ($datosOrden->cliente_origen > 0) {
         $existOrigen = true;
@@ -106,6 +109,19 @@ if ($datosOrden != '') {
                             <label for="swt5"></label></span>
                     </div>
                 </div>
+            </div>
+            <div class="col-lg-6">
+            <label><b>Embarque:</b></label>
+                <select class="select2" name="embarque" id="embarque">
+                    <option value="0">Seleccione una opción..</option>
+                    <?php foreach ($embarque as $key) : ?>
+                        <?php if ($key->embarque == $embarqueSelected) : ?>
+                            <option value="<?= $key->embarque; ?>" selected><?= "E-" . $key->embarque; ?></option>
+                        <?php else : ?>
+                            <option value="<?= $key->embarque; ?>"><?= "E-" . $key->embarque; ?></option>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
             </div>
         </div>
         <div class="row">
