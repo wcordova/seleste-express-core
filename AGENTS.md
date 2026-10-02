@@ -9,11 +9,24 @@
 ## Stack
 
 - Stack detectado: php
-- <<< PENDIENTE >>> versiones exactas (lenguaje, framework, BD)
+- Codeigniter 3 y 4
+- PHP 5 y 8
+- MySQL / MariaDB
 
 ## Estructura
 
-- <<< PENDIENTE >>> describir módulos / carpetas principales
+- `index.php` (raíz): front controller de CI3.
+- `system/`: core de CodeIgniter 3, no se modifica.
+- `application/`: código de la aplicación (CI3). `controllers/`, `models/` y `views/` se organizan en los mismos módulos:
+  - `core/`: seguridad y administración (usuarios, roles, personas, cliente). Tablas `seg_*`.
+  - `cla/`: catálogos (países, ciudades, productos, tipo de producto, tarifas, tipo de cambio). Tablas `cla_*`.
+  - `neg/`: negocio (órdenes, embarques, seguimiento/consolidados, clientes, reportes). Tablas `neg_*`.
+  - `home/Init.php` y `Login.php`: login, sesión y actualización del tipo de cambio (WS Banguat).
+- `application/views/layout/`: plantilla base (`content.php` + head, header, menu, sidebar, footer).
+- `application/helpers/`: `validacion_usuario` (`hay_usuario()`), `fechas`, `notificacion`.
+- `application/libraries/`: `Usuarios`, `Nusoap_library` y NuSOAP.
+- `public/assets/`: CSS, JS y librerías del tema admin (Bootstrap 4).
+- `public/docs/script.sql`: esquema de la base de datos.
 
 ## Comandos
 
