@@ -1,0 +1,11 @@
+{
+	"name": "seleste-express/e0-characterization",
+	"description": "Red de seguridad E0: tests de caracterización contra el árbol CI3",
+	"require-dev": {
+		"php": ">=8.1",
+		"phpunit/phpunit": "^11.0"
+	},
+	"config": {
+		"sort-packages": true
+	}
+}

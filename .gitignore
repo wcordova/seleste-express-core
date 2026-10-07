@@ -11,7 +11,7 @@ application/logs/*
 #application/config/database.php
 #application/config/config.php
 
-composer.lock
+/composer.lock
 
 user_guide_src/build/*
 user_guide_src/cilexer/build/*
@@ -32,6 +32,8 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 *.sublime-project
 /tests/tests/
 /tests/results/
+/tests/e0/vendor/
+/tests/e0/.phpunit.cache/
 
 #logs
 public/log/*
