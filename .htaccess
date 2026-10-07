@@ -1,6 +1,12 @@
     Options +FollowSymlinks
     RewriteEngine on
 
+    # E1: CI4 en paralelo bajo /v2/. CI3 sigue siendo el front de la raíz.
+    RewriteRule ^v2$ v2/ [R=302,L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^v2/(.*)$ v2/index.php/$1 [L]
+
     # On Rackspace and getting 404's? Uncoment this by removing the # :
     # RewriteBase /
 
