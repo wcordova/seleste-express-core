@@ -38,7 +38,7 @@ $sub_menu = $sub_menu ?? '';
                         <li class="parent <?= $menu === 'ord' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Guías</span></a>
                             <ul class="sub-menu">
                                 <?php if ($rol === 1): ?>
-                                    <li class="<?= $sub_menu === 'orden' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/orden'), 'attr') ?>">Iniciadas</a></li>
+                                    <li class="<?= $sub_menu === 'orden' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/orden'), 'attr') ?>">Iniciadas</a></li>
                                     <li class="<?= $sub_menu === 'seg' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/seguimiento/pendientes'), 'attr') ?>">Pendientes</a></li>
                                 <?php endif; ?>
                                 <?php if ($rol === 4 || $rol === 1): ?>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E6</span><span class="name">Embarque CI4</span></div>
+            <div class="progress-data"><span class="progress-value">E7</span><span class="name">Guías CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

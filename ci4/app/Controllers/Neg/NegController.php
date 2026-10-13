@@ -11,14 +11,15 @@ abstract class NegController extends BaseController
     /**
      * @param array<string, mixed> $data
      */
-    protected function shell(string $title, string $subMenu, string $view, array $data = [])
+    protected function shell(string $title, string $subMenu, string $view, array $data = [], string $menu = 'neg', string $pageScript = '')
     {
         return view('layout/shell', [
-            'title'    => $title,
-            'menu'     => 'neg',
-            'sub_menu' => $subMenu,
-            'view'     => $view,
-            'data'     => $data,
+            'title'      => $title,
+            'menu'       => $menu,
+            'sub_menu'   => $subMenu,
+            'view'       => $view,
+            'data'       => $data,
+            'pageScript' => $pageScript,
         ]);
     }
 

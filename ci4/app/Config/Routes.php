@@ -76,4 +76,17 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->get('embarque/form/(:num)', 'Neg\Embarque::form/$1');
     $routes->post('embarque', 'Neg\Embarque::create');
     $routes->post('embarque/(:num)', 'Neg\Embarque::update/$1');
+
+    $routes->get('orden', 'Neg\Orden::index');
+    $routes->get('orden/form', 'Neg\Orden::form');
+    $routes->get('orden/form/(:num)', 'Neg\Orden::form/$1');
+    $routes->get('orden/clientes', 'Neg\Orden::clientes');
+    $routes->get('orden/tarifa/(:num)/(:num)', 'Neg\Orden::tarifa/$1/$2');
+    $routes->post('orden', 'Neg\Orden::create');
+    $routes->post('orden/(:num)', 'Neg\Orden::update/$1');
+    $routes->post('orden/(:num)/detalle', 'Neg\Orden::guardarDetalle/$1');
+    $routes->post('orden/(:num)/detalle/(:num)', 'Neg\Orden::guardarDetalle/$1/$2');
+    $routes->post('orden/(:num)/detalle/(:num)/eliminar', 'Neg\Orden::eliminarDetalle/$1/$2');
+    $routes->post('orden/(:num)/completar', 'Neg\Orden::completar/$1');
+    $routes->post('orden/(:num)/cancelar', 'Neg\Orden::cancelar/$1');
 });
