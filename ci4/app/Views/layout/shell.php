@@ -20,5 +20,8 @@
             <?= view('layout/sidebar') ?>
         </div>
         <?= view('layout/footer_js') ?>
+        <?php if (! empty($pageScript)): ?>
+            <?= view($pageScript, $data ?? []) ?>
+        <?php endif ?>
     </body>
 </html>

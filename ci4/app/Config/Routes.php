@@ -33,3 +33,33 @@ $routes->group('core', ['filter' => ['auth', 'role:admin']], static function (Ro
     $routes->post('usuarios', 'Core\Usuarios::create');
     $routes->post('usuarios/(:num)', 'Core\Usuarios::update/$1');
 });
+
+$routes->group('cla', ['filter' => ['auth', 'role:admin']], static function (RouteCollection $routes): void {
+    $routes->get('tipo_producto', 'Cla\TipoProducto::index');
+    $routes->get('tipo_producto/form', 'Cla\TipoProducto::form');
+    $routes->get('tipo_producto/form/(:num)', 'Cla\TipoProducto::form/$1');
+    $routes->post('tipo_producto', 'Cla\TipoProducto::create');
+    $routes->post('tipo_producto/(:num)', 'Cla\TipoProducto::update/$1');
+
+    $routes->get('productos/tipo/(:num)', 'Cla\Productos::porTipo/$1');
+    $routes->get('productos', 'Cla\Productos::index');
+    $routes->get('productos/form', 'Cla\Productos::form');
+    $routes->get('productos/form/(:num)', 'Cla\Productos::form/$1');
+    $routes->post('productos', 'Cla\Productos::create');
+    $routes->post('productos/(:num)', 'Cla\Productos::update/$1');
+
+    $routes->get('paises', 'Cla\Paises::index');
+    $routes->get('paises/form', 'Cla\Paises::form');
+    $routes->get('paises/form/(:alpha)', 'Cla\Paises::form/$1');
+    $routes->post('paises', 'Cla\Paises::create');
+    $routes->post('paises/(:alpha)', 'Cla\Paises::update/$1');
+
+    $routes->get('ciudades/(:alpha)', 'Cla\Ciudades::porPais/$1');
+    $routes->post('ciudades/(:num)/estado', 'Cla\Ciudades::estado/$1');
+
+    $routes->get('tarifas', 'Cla\Tarifas::index');
+    $routes->get('tarifas/form', 'Cla\Tarifas::form');
+    $routes->get('tarifas/form/(:num)', 'Cla\Tarifas::form/$1');
+    $routes->post('tarifas', 'Cla\Tarifas::create');
+    $routes->post('tarifas/(:num)', 'Cla\Tarifas::update/$1');
+});

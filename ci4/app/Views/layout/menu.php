@@ -23,10 +23,10 @@ $sub_menu = $sub_menu ?? '';
                             </li>
                             <li class="parent <?= $menu === 'cla' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
                                 <ul class="sub-menu">
-                                    <li class="<?= $sub_menu === 'tipoProd' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('cla/tipo_producto'), 'attr') ?>">Tipo Productos</a></li>
-                                    <li class="<?= $sub_menu === 'producto' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('cla/productos'), 'attr') ?>">Productos</a></li>
-                                    <li class="<?= $sub_menu === 'pais' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('cla/paises'), 'attr') ?>">Destinos</a></li>
-                                    <li class="<?= $sub_menu === 'tarifa' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('cla/tarifas'), 'attr') ?>">Tarifas</a></li>
+                                    <li class="<?= $sub_menu === 'tipoProd' ? 'active' : '' ?>"><a href="<?= esc(site_url('cla/tipo_producto'), 'attr') ?>">Tipo Productos</a></li>
+                                    <li class="<?= $sub_menu === 'producto' ? 'active' : '' ?>"><a href="<?= esc(site_url('cla/productos'), 'attr') ?>">Productos</a></li>
+                                    <li class="<?= $sub_menu === 'pais' ? 'active' : '' ?>"><a href="<?= esc(site_url('cla/paises'), 'attr') ?>">Destinos</a></li>
+                                    <li class="<?= $sub_menu === 'tarifa' ? 'active' : '' ?>"><a href="<?= esc(site_url('cla/tarifas'), 'attr') ?>">Tarifas</a></li>
                                 </ul>
                             </li>
                             <li class="parent <?= $menu === 'neg' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Negocio</span></a>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E3</span><span class="name">Core CI4</span></div>
+            <div class="progress-data"><span class="progress-value">E4</span><span class="name">Clasificadores CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

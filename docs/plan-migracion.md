@@ -8,7 +8,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E1 CI4 paralelo `/v2/` + `/health` | **Hecho** | 2026-10-07; **BD verificada 2026-10-13** | `ci4/` CI4.7. `SELECT 1` OK contra `selesteexdb` (MySQL Docker en este host). |
 | E2 Auth + layout Beagle | **Hecho** | 2026-10-13 | Login OK/KO, logout y dashboard Beagle verificados en navegador (`localhost:8080`, host = `app.baseURL`). Menú Guías → CI3. Sin SOAP ni Material. PHPUnit 19 tests (SQLite; no toca `selesteexdb`). Rama `cursor/ci4-e2-auth-layout-3107`. |
 | E3 Core (personas/roles/usuarios) | **Hecho** | 2026-10-13 | CRUD personas/roles/usuarios en CI4. Filtro `role:admin` (403 si no es rol 1). `pass` varchar(255). Hash moderno al crear o al cambiar clave; SHA-1 intacto si no se toca. CI3 login acepta ambos. Clientes siguen en CI3. PHPUnit 26 tests. |
-| E4–E12 | No iniciado | — | Siguiente: E4 clasificadores. |
+| E4 Clasificadores | **Hecho** | 2026-10-13 | Tipos, productos, destinos y tarifas en CI4. Ciudades por país en AJAX. Filtro admin (403). Clientes, embarque, guías y PDF siguen en CI3. PHPUnit 32 tests. |
+| E5–E12 | No iniciado | — | Siguiente: E5 clientes. |
 
 ## Cómo entrar (E2)
 
@@ -38,7 +39,7 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Tipo de cambio: último registro de `cla_tipo_cambio` (binds). NuSOAP no se porta.
 - Assets Beagle: symlink `ci4/public/assets` → `public/assets` (no duplicar el tema comercial).
 - CSRF (sesión) en POST; `/health` exceptuado.
-- Menú Guías, clasificadores y negocio → URLs CI3 (`app.ci3BaseURL` + `index.php/...`). Personas, usuarios y roles apuntan a CI4; clientes sigue en CI3.
+- Menú Guías y negocio → URLs CI3 (`app.ci3BaseURL` + `index.php/...`). Core se partió en E3 y clasificadores en E4. Clientes y embarque siguen en CI3.
 - `pass` se alargó en E3 a varchar(255).
 
 ## Decisiones E3
@@ -47,3 +48,11 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Solo el rol 1 entra a esas URLs. Un autenticado con otro rol recibe 403, no un redirect.
 - Contraseña nueva o cambiada: `password_hash`. Editar sin escribir clave no pisa el hash (el bug de CI3 que hacía `sha1` de vacío no se replica). El redirect de edición usa el id de usuario.
 - CI3 `Init::login` verifica SHA-1 o `password_verify`, para que una cuenta rehasheada en CI4 siga entrando por CI3.
+
+## Decisiones E4
+
+- Menú Clasificadores (tipos, productos, destinos, tarifas) apunta a CI4. Clientes y embarque siguen en CI3.
+- Mismas URLs de administrador que el menú: solo rol 1. Otro rol autenticado recibe 403.
+- La tarifa elige país y tipo; las ciudades y los productos llegan por GET JSON (no pelean el CSRF de la sesión).
+- Al editar, el redirect usa el id de la tarifa. CI3 redirige con el id de producto.
+- El interruptor de ciudad vive en el formulario de destino, como en CI3. No hay pantalla aparte de ciudades ni se porta el tipo de cambio (E11) ni `getTarifas` del wizard (E7).
