@@ -57,7 +57,8 @@ final class ClaFeatureTest extends CIUnitTestCase
         $this->assertStringNotContainsString('index.php/cla/tipo_producto', $body);
         $this->assertStringContainsString('/core/cliente', $body);
         $this->assertStringNotContainsString('index.php/core/cliente', $body);
-        $this->assertStringContainsString('index.php/neg/embarque', $body);
+        $this->assertStringContainsString('/neg/embarque', $body);
+        $this->assertStringNotContainsString('index.php/neg/embarque', $body);
     }
 
     public function testCrearTipoRechazaNombreVacio(): void

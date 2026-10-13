@@ -69,3 +69,11 @@ $routes->group('cla', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->post('tarifas', 'Cla\Tarifas::create');
     $routes->post('tarifas/(:num)', 'Cla\Tarifas::update/$1');
 });
+
+$routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (RouteCollection $routes): void {
+    $routes->get('embarque', 'Neg\Embarque::index');
+    $routes->get('embarque/form', 'Neg\Embarque::form');
+    $routes->get('embarque/form/(:num)', 'Neg\Embarque::form/$1');
+    $routes->post('embarque', 'Neg\Embarque::create');
+    $routes->post('embarque/(:num)', 'Neg\Embarque::update/$1');
+});

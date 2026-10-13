@@ -31,7 +31,7 @@ $sub_menu = $sub_menu ?? '';
                             </li>
                             <li class="parent <?= $menu === 'neg' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-folder"></i><span>Negocio</span></a>
                                 <ul class="sub-menu">
-                                    <li class="<?= $sub_menu === 'emb' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/embarque'), 'attr') ?>">Embarque</a></li>
+                                    <li class="<?= $sub_menu === 'emb' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/embarque'), 'attr') ?>">Embarque</a></li>
                                 </ul>
                             </li>
                         <?php endif; ?>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E5</span><span class="name">Clientes CI4</span></div>
+            <div class="progress-data"><span class="progress-value">E6</span><span class="name">Embarque CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

@@ -10,7 +10,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E3 Core (personas/roles/usuarios) | **Hecho** | 2026-10-13 | CRUD personas/roles/usuarios en CI4. Filtro `role:admin` (403 si no es rol 1). `pass` varchar(255). Hash moderno al crear o al cambiar clave; SHA-1 intacto si no se toca. CI3 login acepta ambos. Clientes siguen en CI3. PHPUnit 26 tests. |
 | E4 Clasificadores | **Hecho** | 2026-10-13 | Tipos, productos, destinos y tarifas en CI4. Ciudades por país en AJAX. Filtro admin (403). Clientes, embarque, guías y PDF siguen en CI3. PHPUnit 32 tests. |
 | E5 Clientes | **Hecho** | 2026-10-13 | CRUD de `neg_cliente` en CI4. NIT duplicado rechazado. Ciudades por país. El modal de la guía sigue en CI3. PHPUnit 36 tests. |
-| E6–E12 | No iniciado | — | Siguiente: E6 embarque. |
+| E6 Embarque | **Hecho** | 2026-10-13 | CRUD de `neg_embarque` en CI4, con conteos de consolidados y órdenes. Guías siguen en CI3 y leen la misma tabla. PHPUnit 40 tests. |
+| E7–E12 | No iniciado | — | Siguiente: E7 órdenes / guías. |
 
 ## Cómo entrar (E2)
 
@@ -40,7 +41,7 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Tipo de cambio: último registro de `cla_tipo_cambio` (binds). NuSOAP no se porta.
 - Assets Beagle: symlink `ci4/public/assets` → `public/assets` (no duplicar el tema comercial).
 - CSRF (sesión) en POST; `/health` exceptuado.
-- Menú Guías y negocio → URLs CI3 (`app.ci3BaseURL` + `index.php/...`). Core se partió en E3, clasificadores en E4 y clientes en E5. Embarque sigue en CI3.
+- Menú Guías y Negocio → URLs CI3 (`app.ci3BaseURL` + `index.php/...`). Core se partió en E3 y clasificadores en E4.
 - `pass` se alargó en E3 a varchar(255).
 
 ## Decisiones E3
@@ -63,3 +64,9 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Un solo modelo `neg_cliente`. La pantalla de mantenimiento está en CI4; el modal de la guía y `buscarClientesPorNombre` siguen en CI3 hasta E7.
 - NIT vacío se puede repetir. Un NIT con texto que ya existe se rechaza, también al editar otro cliente.
 - CI3 leía el correo con el nombre `correo'` y no lo guardaba al crear. CI4 guarda `correo`.
+
+## Decisiones E6
+
+- El menú Embarque apunta a CI4. Guías, seguimiento, consolidados y PDF siguen en CI3.
+- El alta deja `estado` 0. Los conteos salen de las mismas tablas (`neg_consolidado`, órdenes y detalle), así que un embarque creado aquí aparece al armar una guía en CI3.
+- CI3, si el insert falla, redirige a `form/` con un id vacío. CI4 vuelve al formulario en blanco y solo entra al registro cuando el alta sí se guardó.
