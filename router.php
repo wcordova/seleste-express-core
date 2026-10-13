@@ -1,18 +1,37 @@
 <?php
+
 /**
- * Router para el servidor embebido de PHP.
- * index.php arranca CI4. El front CI3 está en ci3-front.php y no se publica.
+ * Servidor embebido de PHP cuando el document root es la raíz del repo.
  * Uso: php -S localhost:8080 router.php
+ * Preferible: php spark serve --port 8080
  */
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
+$publicFile = __DIR__ . '/public' . $uri;
 
-if ($path !== '/' && is_file(__DIR__ . $path)) {
-	return false;
+if ($uri !== '/' && is_file($publicFile)) {
+    $extension = strtolower(pathinfo($publicFile, PATHINFO_EXTENSION));
+    $types = [
+        'css'   => 'text/css',
+        'js'    => 'text/javascript',
+        'png'   => 'image/png',
+        'jpg'   => 'image/jpeg',
+        'jpeg'  => 'image/jpeg',
+        'gif'   => 'image/gif',
+        'svg'   => 'image/svg+xml',
+        'webp'  => 'image/webp',
+        'ico'   => 'image/x-icon',
+        'woff'  => 'font/woff',
+        'woff2' => 'font/woff2',
+        'ttf'   => 'font/ttf',
+        'map'   => 'application/json',
+        'json'  => 'application/json',
+    ];
+    if (isset($types[$extension])) {
+        header('Content-Type: ' . $types[$extension]);
+    }
+    readfile($publicFile);
+
+    return true;
 }
 
-if (getenv('CI_ENV')) {
-	$_SERVER['CI_ENV'] = getenv('CI_ENV');
-}
-
-$_SERVER['SCRIPT_NAME'] = '/index.php';
-require __DIR__ . '/index.php';
+require __DIR__ . '/public/index.php';
