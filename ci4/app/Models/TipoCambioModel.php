@@ -11,11 +11,17 @@ use CodeIgniter\Model;
  */
 class TipoCambioModel extends Model
 {
-    protected $table         = 'cla_tipo_cambio';
-    protected $primaryKey    = 'tipo_cambio';
-    protected $returnType    = 'object';
-    protected $useTimestamps = false;
-    protected $allowedFields = [];
+    protected $table          = 'cla_tipo_cambio';
+    protected $primaryKey     = 'tipo_cambio';
+    protected $returnType     = 'object';
+    protected $useTimestamps  = false;
+    protected $allowedFields  = [
+        'fecha_cambio',
+        'cambio',
+        'user_add',
+        'date_add',
+        'comentario',
+    ];
     protected $skipValidation = true;
 
     public function latest(): ?object

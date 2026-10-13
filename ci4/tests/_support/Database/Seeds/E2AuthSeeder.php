@@ -42,6 +42,22 @@ class E2AuthSeeder extends Seeder
             'rol'      => 1,
         ]);
 
+        $this->db->table('seg_personas')->insert([
+            'persona'   => 3,
+            'nombres'   => 'Ina',
+            'apellidos' => 'Activa',
+            'email'     => 'ina@example.com',
+        ]);
+
+        $this->db->table('seg_usuarios')->insert([
+            'usuario'  => 3,
+            'persona'  => 3,
+            'name'     => 'ina',
+            'pass'     => sha1('secret'),
+            'inactivo' => 1,
+            'rol'      => 1,
+        ]);
+
         $this->db->table('cla_tipo_cambio')->insert([
             'tipo_cambio'  => 1,
             'cambio'       => '7.80',

@@ -51,6 +51,8 @@ class AuthService
 
     public function destroySession(): void
     {
+        session()->remove(['nombre', 'email', 'usuario', 'rol', 'session', 'cambio']);
+        // En PHPUnit, Session::destroy() no llama a session_destroy(); las claves igual quedan fuera.
         session()->destroy();
     }
 

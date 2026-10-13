@@ -72,6 +72,47 @@ final class AuthFeatureTest extends CIUnitTestCase
 
         $out = $this->withSession()->get('logout');
         $out->assertRedirectTo(site_url('login'));
+        $out->assertSessionMissing('session');
+        $out->assertSessionMissing('usuario');
+    }
+
+    public function testLoginAceptaPasswordEnBase64ComoElFormulario(): void
+    {
+        $token  = $this->csrfFromLogin();
+        $result = $this->post('login', [
+            'username'       => 'ana',
+            'password'       => base64_encode('secret'),
+            'csrf_test_name' => $token,
+        ]);
+        $result->assertRedirectTo(site_url('dashboard'));
+        $this->assertTrue(session()->get('session'));
+    }
+
+    public function testUsuarioInactivoNoEntra(): void
+    {
+        $token  = $this->csrfFromLogin();
+        $result = $this->post('login', [
+            'username'       => 'ina',
+            'password'       => 'secret',
+            'csrf_test_name' => $token,
+        ]);
+        $result->assertRedirectTo(site_url('login'));
+        $this->assertNotTrue(session()->get('session'));
+    }
+
+    public function testMenuRolEnviosApuntaGuiasACi3(): void
+    {
+        $result = $this->withSession([
+            'session' => true,
+            'rol'     => 4,
+            'nombre'  => 'Envios',
+            'cambio'  => '7.80',
+        ])->get('dashboard');
+        $result->assertOK();
+        $body = html_entity_decode($result->response()->getBody(), ENT_QUOTES | ENT_HTML5);
+        $this->assertStringNotContainsString('core/personas', $body);
+        $this->assertStringContainsString('index.php/neg/seguimiento/enviadas', $body);
+        $this->assertStringNotContainsString('mdc-', $body);
     }
 
     public function testLoginPasswordHashModerno(): void

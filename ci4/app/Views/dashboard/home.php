@@ -8,7 +8,7 @@
                     <p>UI: tema <strong>Beagle</strong> + Bootstrap 4. No hay Material Design.</p>
                     <p>Hola, <?= esc((string) session('nombre')) ?>.</p>
                     <p><a class="btn btn-secondary" href="<?= esc(ci3_url('neg/orden'), 'attr') ?>">Ir a Guías (CI3)</a>
-                       <a class="btn btn-primary" href="<?= site_url('health') ?>">Salud /v2/health</a></p>
+                       <a class="btn btn-primary" href="<?= site_url('health') ?>">Salud</a></p>
                 </div>
             </div>
         </div>
