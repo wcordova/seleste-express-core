@@ -14,7 +14,7 @@
             <?= view('layout/menu', ['menu' => $menu ?? '', 'sub_menu' => $sub_menu ?? '']) ?>
             <div class="be-content">
                 <?php if (! empty($view)): ?>
-                    <?= view($view) ?>
+                    <?= view($view, $data ?? []) ?>
                 <?php endif ?>
             </div>
             <?= view('layout/sidebar') ?>

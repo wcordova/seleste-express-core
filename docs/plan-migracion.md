@@ -6,9 +6,9 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | --- | --- | --- | --- |
 | E0 Contrato + tests CI3 | **Hecho** | 2026-10-07 | `docs/e0-contrato-negocio.md`, `tests/e0`. Caracterización sin arrancar CI3. |
 | E1 CI4 paralelo `/v2/` + `/health` | **Hecho** | 2026-10-07; **BD verificada 2026-10-13** | `ci4/` CI4.7. `SELECT 1` OK contra `selesteexdb` (MySQL Docker en este host). |
-| E2 Auth + layout Beagle | **Hecho (esta tanda)** | 2026-10-13 | Login/logout CI4, filter Auth, CSRF, shell Beagle, menú mixto CI4/CI3. Sin SOAP. |
-| E3 Core (personas/roles/usuarios) | No iniciado | — | Siguiente. No se abrió: conviene validar login con un usuario real en UI. |
-| E4–E12 | No iniciado | — | No adelantar. |
+| E2 Auth + layout Beagle | **Hecho** | 2026-10-13 | Login OK/KO, logout y dashboard Beagle verificados en navegador (`localhost:8080`, host = `app.baseURL`). Menú Guías → CI3. Sin SOAP ni Material. PHPUnit 19 tests (SQLite; no toca `selesteexdb`). Rama `cursor/ci4-e2-auth-layout-3107`. |
+| E3 Core (personas/roles/usuarios) | **Hecho** | 2026-10-13 | CRUD personas/roles/usuarios en CI4. Filtro `role:admin` (403 si no es rol 1). `pass` varchar(255). Hash moderno al crear o al cambiar clave; SHA-1 intacto si no se toca. CI3 login acepta ambos. Clientes siguen en CI3. PHPUnit 26 tests. |
+| E4–E12 | No iniciado | — | Siguiente: E4 clasificadores. |
 
 ## Cómo entrar (E2)
 
@@ -20,7 +20,7 @@ cd ci4
 php spark serve --port 8080
 ```
 
-- Login: http://localhost:8080/login  (también `/` redirige aquí). En Docker Desktop, `database.default.hostname = 127.0.0.1` (no `localhost`/socket).
+- Login: http://localhost:8080/login  (también `/` redirige aquí). Entrar por el mismo host que `app.baseURL`; si el host no coincide (p. ej. `127.0.0.1` vs `localhost`), la cookie de sesión no viaja y el CSRF del POST responde 403. En Docker Desktop, `database.default.hostname = 127.0.0.1` (no `localhost`/socket).
 - Tras login: http://localhost:8080/dashboard
 - Salud: http://localhost:8080/health  (`database` = `ok` si MySQL responde)
 - Mismo vhost: http://HOST/v2/login  (`.htaccess` raíz → `v2/index.php`)
@@ -38,5 +38,12 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Tipo de cambio: último registro de `cla_tipo_cambio` (binds). NuSOAP no se porta.
 - Assets Beagle: symlink `ci4/public/assets` → `public/assets` (no duplicar el tema comercial).
 - CSRF (sesión) en POST; `/health` exceptuado.
-- Menú Guías/Core/Cla/Neg → URLs CI3 (`app.ci3BaseURL` + `index.php/...`).
-- `pass` varchar(45) sigue en schema; bcrypt para altas nuevas queda para E3 (hay que alargar columna).
+- Menú Guías, clasificadores y negocio → URLs CI3 (`app.ci3BaseURL` + `index.php/...`). Personas, usuarios y roles apuntan a CI4; clientes sigue en CI3.
+- `pass` se alargó en E3 a varchar(255).
+
+## Decisiones E3
+
+- Menú Core: Personas, Usuarios y Roles apuntan a CI4. Clientes sigue en CI3.
+- Solo el rol 1 entra a esas URLs. Un autenticado con otro rol recibe 403, no un redirect.
+- Contraseña nueva o cambiada: `password_hash`. Editar sin escribir clave no pisa el hash (el bug de CI3 que hacía `sha1` de vacío no se replica). El redirect de edición usa el id de usuario.
+- CI3 `Init::login` verifica SHA-1 o `password_verify`, para que una cuenta rehasheada en CI4 siga entrando por CI3.

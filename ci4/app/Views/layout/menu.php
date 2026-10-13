@@ -15,9 +15,9 @@ $sub_menu = $sub_menu ?? '';
                         <?php if ($rol === 1): ?>
                             <li class="parent <?= $menu === 'core' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-face"></i><span>Core</span></a>
                                 <ul class="sub-menu">
-                                    <li class="<?= $sub_menu === 'per' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('core/personas'), 'attr') ?>">Personas</a></li>
-                                    <li class="<?= $sub_menu === 'user' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('core/usuarios'), 'attr') ?>">Usuarios</a></li>
-                                    <li class="<?= $sub_menu === 'rol' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('core/roles'), 'attr') ?>">Roles</a></li>
+                                    <li class="<?= $sub_menu === 'per' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/personas'), 'attr') ?>">Personas</a></li>
+                                    <li class="<?= $sub_menu === 'user' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/usuarios'), 'attr') ?>">Usuarios</a></li>
+                                    <li class="<?= $sub_menu === 'rol' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/roles'), 'attr') ?>">Roles</a></li>
                                     <li class="<?= $sub_menu === 'cliente' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('core/cliente'), 'attr') ?>">Clientes</a></li>
                                 </ul>
                             </li>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E2</span><span class="name">CI4 auth + Beagle</span></div>
+            <div class="progress-data"><span class="progress-value">E3</span><span class="name">Core CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

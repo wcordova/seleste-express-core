@@ -51,6 +51,36 @@ class Model_usuarios extends CI_Model
         } 
     }
 
+    public function buscarActivo($name)
+    {
+        if ($name === null || $name === '') {
+            return null;
+        }
+
+        return $this->db
+                    ->select('usu.usuario, usu.pass, usu.rol, per.nombres, per.apellidos, per.email')
+                    ->join('seg_personas per', 'usu.persona = per.persona', 'inner')
+                    ->where('usu.name', $name)
+                    ->where('usu.inactivo', 0)
+                    ->get('seg_usuarios usu')
+                    ->row();
+    }
+
+    public function claveValida($plain, $stored)
+    {
+        if ($plain === null || $plain === false || $plain === '' || $stored === null || $stored === '') {
+            return false;
+        }
+
+        $plain = (string) $plain;
+        $stored = (string) $stored;
+        if (strpos($stored, '$2y$') === 0 || strpos($stored, '$2a$') === 0 || strpos($stored, '$2b$') === 0 || strpos($stored, '$argon2') === 0) {
+            return password_verify($plain, $stored);
+        }
+
+        return hash_equals($stored, sha1($plain));
+    }
+
     public function validar($data)
     {
         return $this->db

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Libraries;
 
 /**
- * Dual verify: SHA-1 legado (CI3) y password_hash para cuentas nuevas (E3).
- * No reescribe hashes existentes.
+ * Verificación dual: SHA-1 legado (CI3) y password_hash para cuentas nuevas.
+ * No reescribe hashes existentes de un golpe. Desde E3, `seg_usuarios.pass` es
+ * varchar(255) y las cuentas nuevas o editadas guardan password_hash.
  */
 class PasswordHasher
 {

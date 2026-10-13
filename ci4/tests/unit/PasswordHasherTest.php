@@ -17,6 +17,14 @@ final class PasswordHasherTest extends CIUnitTestCase
         $this->assertFalse($hasher->verify('otra', sha1('secret')));
     }
 
+    public function testHashModernoCabeEnVarchar255YNoEn45(): void
+    {
+        $hash = (new PasswordHasher())->hash('moderna');
+        $this->assertGreaterThan(45, strlen($hash));
+        $this->assertLessThanOrEqual(255, strlen($hash));
+        $this->assertStringStartsWith('$2y$', $hash);
+    }
+
     public function testVerificaPasswordHash(): void
     {
         $hasher = new PasswordHasher();

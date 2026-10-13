@@ -39,18 +39,22 @@ class Init extends CI_Controller {
 	function login()
 	{
 		$name = $this->input->post('username');
-		$pass = base64_decode($this->input->post('password'), TRUE);
+		$posted = (string) $this->input->post('password');
+		$plain = base64_decode($posted, TRUE);
+		if ($plain === false || $plain === '') {
+			$plain = $posted;
+		}
 
-		$data = array(
-			'usu.name'     => $name,
-			'usu.pass'	 => sha1($pass),
-			'usu.inactivo' => 0,
-			//'usu.fecha_expira >=' => date("Y-m-d")
-		);
+		$resultados = $this->Model_usuarios->buscarActivo($name);
+		$claveOk = false;
+		if ($resultados) {
+			$claveOk = $this->Model_usuarios->claveValida($plain, $resultados->pass);
+			if (!$claveOk && $posted !== (string) $plain) {
+				$claveOk = $this->Model_usuarios->claveValida($posted, $resultados->pass);
+			}
+		}
 
-		$resultados = $this->Model_usuarios->validar($data);
-
-		if($resultados <>""){	
+		if ($claveOk) {	
 
 			$cambio = 'Q. 0.00';
 			
