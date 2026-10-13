@@ -20,7 +20,7 @@ cd ci4
 php spark serve --port 8080
 ```
 
-- Login: http://localhost:8080/login  (también `/` redirige aquí)
+- Login: http://localhost:8080/login  (también `/` redirige aquí). En Docker Desktop, `database.default.hostname = 127.0.0.1` (no `localhost`/socket).
 - Tras login: http://localhost:8080/dashboard
 - Salud: http://localhost:8080/health  (`database` = `ok` si MySQL responde)
 - Mismo vhost: http://HOST/v2/login  (`.htaccess` raíz → `v2/index.php`)

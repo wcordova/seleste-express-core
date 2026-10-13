@@ -67,7 +67,7 @@ final class AuthFeatureTest extends CIUnitTestCase
         $this->assertStringContainsString('be-wrapper', $body);
         $this->assertStringContainsString('be-left-sidebar', $body);
         $this->assertStringContainsString('Guías', $body);
-        $this->assertStringContainsString('index.php/neg/orden', $body);
+        $this->assertStringContainsString('index.php/neg/orden', html_entity_decode($body, ENT_QUOTES | ENT_HTML5));
         $this->assertStringContainsString('Ana Prueba', $body);
 
         $out = $this->withSession()->get('logout');
@@ -88,11 +88,11 @@ final class AuthFeatureTest extends CIUnitTestCase
 
     public function testPostLoginSinCsrfEsRechazado(): void
     {
-        $result = $this->post('login', [
+        $this->expectException(\CodeIgniter\Security\Exceptions\SecurityException::class);
+        $this->post('login', [
             'username' => 'ana',
             'password' => 'secret',
         ]);
-        $this->assertSame(403, $result->response()->getStatusCode());
     }
 
     private function csrfFromLogin(): string

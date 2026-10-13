@@ -35,7 +35,8 @@
 #--------------------------------------------------------------------
 
 # Misma BD que CI3. Completar usuario/clave en .env (nunca en git).
-# database.default.hostname = localhost
+# En Docker Desktop usar 127.0.0.1 (localhost intenta socket Unix).
+# database.default.hostname = 127.0.0.1
 # database.default.database = selesteexdb
 # database.default.username =
 # database.default.password =

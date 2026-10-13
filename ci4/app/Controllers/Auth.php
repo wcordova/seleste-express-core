@@ -35,7 +35,15 @@ class Auth extends BaseController
         $password = (string) $this->request->getPost('password');
 
         $auth = new AuthService(model(UserModel::class), new PasswordHasher());
-        $user = $auth->attempt($username, $password);
+
+        try {
+            $user = $auth->attempt($username, $password);
+        } catch (\Throwable $e) {
+            log_message('error', 'Login BD: {msg}', ['msg' => $e->getMessage()]);
+            session()->setFlashdata('ilogin', 'No se pudo validar el usuario. Revise la conexión a la base.');
+
+            return redirect()->to(site_url('login'));
+        }
 
         if ($user === null) {
             session()->setFlashdata('ilogin', 'Credenciales Invalidas');
