@@ -70,7 +70,8 @@ final class AuthFeatureTest extends CIUnitTestCase
         $decoded = html_entity_decode($body, ENT_QUOTES | ENT_HTML5);
         $this->assertStringContainsString('/neg/orden', $decoded);
         $this->assertStringContainsString('/neg/seguimiento/pendientes', $decoded);
-        $this->assertStringContainsString('index.php/neg/seguimiento/consolidadoInicializado', $decoded);
+        $this->assertStringContainsString('/neg/seguimiento/consolidadoInicializado', $decoded);
+        $this->assertStringNotContainsString('index.php/neg/seguimiento/consolidadoInicializado', $decoded);
         $this->assertStringContainsString('Ana Prueba', $body);
 
         $out = $this->withSession()->get('logout');

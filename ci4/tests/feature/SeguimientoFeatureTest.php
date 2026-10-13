@@ -45,7 +45,8 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
         $this->assertStringContainsString('/neg/seguimiento/enviadas', $body);
         $this->assertStringContainsString('/neg/seguimiento/recibidas', $body);
         $this->assertStringNotContainsString('index.php/neg/seguimiento/pendientes', $body);
-        $this->assertStringContainsString('index.php/neg/seguimiento/consolidadoInicializado', $body);
+        $this->assertStringContainsString('/neg/seguimiento/consolidadoInicializado', $body);
+        $this->assertStringNotContainsString('index.php/neg/seguimiento/consolidadoInicializado', $body);
     }
 
     public function testAvanzaYRegresaConCodigoDeBarra(): void

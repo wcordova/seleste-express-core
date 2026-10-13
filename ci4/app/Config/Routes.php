@@ -91,10 +91,24 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->post('orden/(:num)/cancelar', 'Neg\Orden::cancelar/$1');
 
     $routes->get('seguimiento/pendientes', 'Neg\Seguimiento::pendientes');
+    $routes->get('seguimiento/consolidadoInicializado', 'Neg\Consolidado::inicializados');
+    $routes->get('seguimiento/consolidadoEnviado', 'Neg\Consolidado::enviados');
+    $routes->post('seguimiento/consolidado', 'Neg\Consolidado::crear');
+    $routes->get('seguimiento/consolidado/(:num)', 'Neg\Consolidado::form/$1');
+    $routes->post('seguimiento/consolidado/(:num)', 'Neg\Consolidado::actualizar/$1');
+    $routes->post('seguimiento/consolidado/(:num)/asignar', 'Neg\Consolidado::asignar/$1');
+    $routes->post('seguimiento/consolidado/(:num)/quitar', 'Neg\Consolidado::quitar/$1');
+    $routes->post('seguimiento/consolidado/(:num)/madre', 'Neg\Consolidado::madre/$1');
 });
 
 $routes->group('neg', ['filter' => ['auth', 'role:guias']], static function (RouteCollection $routes): void {
     $routes->get('seguimiento/enviadas', 'Neg\Seguimiento::enviadas');
     $routes->get('seguimiento/recibidas', 'Neg\Seguimiento::recibidas');
     $routes->post('seguimiento/estado', 'Neg\Seguimiento::estado');
+    $routes->get('seguimiento/consolidadoRecibido', 'Neg\Consolidado::enRuta');
+    $routes->get('seguimiento/consolidadoDesconsolidar', 'Neg\Consolidado::desconsolidarLista');
+    $routes->get('seguimiento/consolidado/(:num)/validar', 'Neg\Consolidado::validar/$1');
+    $routes->post('seguimiento/consolidado/(:num)/desconsolidar', 'Neg\Consolidado::desconsolidar/$1');
+    $routes->post('seguimiento/consolidado/(:num)/cerrar', 'Neg\Consolidado::cerrar/$1');
+    $routes->post('seguimiento/consolidado/estado', 'Neg\Consolidado::estado');
 });

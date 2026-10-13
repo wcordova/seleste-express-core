@@ -13,7 +13,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E6 Embarque | **Hecho** | 2026-10-13 | CRUD de `neg_embarque` en CI4, con conteos de consolidados y órdenes. Guías siguen en CI3 y leen la misma tabla. PHPUnit 40 tests. |
 | E7 Órdenes / guías | **Hecho** | 2026-10-13 | Wizard de 3 pasos (encabezado, detalle, resumen) en CI4. Alta en transacción. Gastos quedan fuera: `gasto`/`tipo_gasto` son un feature futuro. PDF sigue en CI3. PHPUnit 46 tests. |
 | E8 Seguimiento | **Hecho** | 2026-10-13 | Pendientes, en ruta y recibidas en CI4. Transiciones 1→2→3→4 y regreso. Código `origen-anio-orden`. Rol 4 no envía pendientes. Consolidados siguen en CI3. PHPUnit 52 tests. |
-| E9–E12 | No iniciado | — | Siguiente: E9 consolidados. |
+| E9 Consolidados | **Hecho** | 2026-10-13 | Iniciar, enviar, recibir, asignar guías, guía madre, desconsolidar y cerrar. `estado=11` lo sigue poniendo el trigger, no PHP. PDF sigue en CI3. PHPUnit 54 tests. |
+| E10–E12 | No iniciado | — | Siguiente: E10 PDF. |
 
 ## Cómo entrar (E2)
 
@@ -88,3 +89,10 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - El código de barra `origen-anio-orden` usa el tercer tramo como id. Si esa guía no está en la lista, no cambia.
 - El rol 4 ve en ruta y recibidas. No entra a pendientes ni las envía.
 - La bitácora `neg_orden_estados` la sigue escribiendo el trigger de MySQL al actualizar `estado`. CI4 no la duplica.
+
+## Decisiones E9
+
+- El menú de consolidados apunta a CI4. El PDF sigue en CI3.
+- Asignar una guía inserta `neg_consolidado_orden` y recuenta `cantidad_guias`. El `estado = 11` de la orden lo pone el trigger `AFTER INSERT`, igual que al quitar vuelve a 1. CI4 no repite ese update.
+- La guía madre deja la referencia `{origen}-{anio}-{orden}-CO-{consolidado}`.
+- Cerrar (estado 9) solo cuando ya no quedan guías sin desconsolidar.
