@@ -55,7 +55,8 @@ final class ClaFeatureTest extends CIUnitTestCase
         $this->assertStringContainsString('/cla/paises', $body);
         $this->assertStringContainsString('/cla/tarifas', $body);
         $this->assertStringNotContainsString('index.php/cla/tipo_producto', $body);
-        $this->assertStringContainsString('index.php/core/cliente', $body);
+        $this->assertStringContainsString('/core/cliente', $body);
+        $this->assertStringNotContainsString('index.php/core/cliente', $body);
         $this->assertStringContainsString('index.php/neg/embarque', $body);
     }
 

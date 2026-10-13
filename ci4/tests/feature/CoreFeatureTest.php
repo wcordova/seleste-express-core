@@ -66,7 +66,8 @@ final class CoreFeatureTest extends CIUnitTestCase
         $body = html_entity_decode($dash->response()->getBody(), ENT_QUOTES | ENT_HTML5);
         $this->assertStringContainsString('/core/personas', $body);
         $this->assertStringNotContainsString('index.php/core/personas', $body);
-        $this->assertStringContainsString('index.php/core/cliente', $body);
+        $this->assertStringContainsString('/core/cliente', $body);
+        $this->assertStringNotContainsString('index.php/core/cliente', $body);
     }
 
     public function testCrearPersonaRechazaDatosVacios(): void

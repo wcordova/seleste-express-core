@@ -32,6 +32,12 @@ $routes->group('core', ['filter' => ['auth', 'role:admin']], static function (Ro
     $routes->get('usuarios/form/(:num)', 'Core\Usuarios::form/$1');
     $routes->post('usuarios', 'Core\Usuarios::create');
     $routes->post('usuarios/(:num)', 'Core\Usuarios::update/$1');
+
+    $routes->get('cliente', 'Core\Cliente::index');
+    $routes->get('cliente/form', 'Core\Cliente::form');
+    $routes->get('cliente/form/(:num)', 'Core\Cliente::form/$1');
+    $routes->post('cliente', 'Core\Cliente::create');
+    $routes->post('cliente/(:num)', 'Core\Cliente::update/$1');
 });
 
 $routes->group('cla', ['filter' => ['auth', 'role:admin']], static function (RouteCollection $routes): void {

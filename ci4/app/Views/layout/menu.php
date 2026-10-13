@@ -18,7 +18,7 @@ $sub_menu = $sub_menu ?? '';
                                     <li class="<?= $sub_menu === 'per' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/personas'), 'attr') ?>">Personas</a></li>
                                     <li class="<?= $sub_menu === 'user' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/usuarios'), 'attr') ?>">Usuarios</a></li>
                                     <li class="<?= $sub_menu === 'rol' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/roles'), 'attr') ?>">Roles</a></li>
-                                    <li class="<?= $sub_menu === 'cliente' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('core/cliente'), 'attr') ?>">Clientes</a></li>
+                                    <li class="<?= $sub_menu === 'cliente' ? 'active' : '' ?>"><a href="<?= esc(site_url('core/cliente'), 'attr') ?>">Clientes</a></li>
                                 </ul>
                             </li>
                             <li class="parent <?= $menu === 'cla' ? 'active' : '' ?>"><a href="#"><i class="icon mdi mdi-assignment-o"></i><span>Clasificadores</span></a>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E4</span><span class="name">Clasificadores CI4</span></div>
+            <div class="progress-data"><span class="progress-value">E5</span><span class="name">Clientes CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>
