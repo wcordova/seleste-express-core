@@ -11,7 +11,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E4 Clasificadores | **Hecho** | 2026-10-13 | Tipos, productos, destinos y tarifas en CI4. Ciudades por país en AJAX. Filtro admin (403). Clientes, embarque, guías y PDF siguen en CI3. PHPUnit 32 tests. |
 | E5 Clientes | **Hecho** | 2026-10-13 | CRUD de `neg_cliente` en CI4. NIT duplicado rechazado. Ciudades por país. El modal de la guía sigue en CI3. PHPUnit 36 tests. |
 | E6 Embarque | **Hecho** | 2026-10-13 | CRUD de `neg_embarque` en CI4, con conteos de consolidados y órdenes. Guías siguen en CI3 y leen la misma tabla. PHPUnit 40 tests. |
-| E7–E12 | No iniciado | — | Siguiente: E7 órdenes / guías. |
+| E7 Órdenes / guías | **Bloqueado** | 2026-10-13 | `gasto` y `tipo_gasto` no existen en `selesteexdb` ni en `public/docs/script.sql`. No se escribe el wizard hasta tener el DDL. |
+| E8–E12 | No iniciado | — | Siguiente cuando E7 tenga esquema de gastos. |
 
 ## Cómo entrar (E2)
 
@@ -70,3 +71,7 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - El menú Embarque apunta a CI4. Guías, seguimiento, consolidados y PDF siguen en CI3.
 - El alta deja `estado` 0. Los conteos salen de las mismas tablas (`neg_consolidado`, órdenes y detalle), así que un embarque creado aquí aparece al armar una guía en CI3.
 - CI3, si el insert falla, redirige a `form/` con un id vacío. CI4 vuelve al formulario en blanco y solo entra al registro cuando el alta sí se guardó.
+
+## E7 detenido
+
+El código de CI3 inserta en `gasto` (`tipo_gasto`, `descripcion`, `monto`, `user_add`, `orden`, `moneda`) y lee `tipo_gasto` (`tipo_gasto`, `nombre`). Esas tablas no están en el dump ni en la base de esta máquina (`SHOW TABLES` no devuelve ningún nombre con `gasto`). El plan largo dice no codear el wizard si el DDL no está confirmado. Hace falta el `CREATE TABLE` de producción (o la decisión de crearlo) antes de portar guías, seguimiento y consolidados.
