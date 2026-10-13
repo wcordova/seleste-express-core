@@ -69,7 +69,8 @@ final class AuthFeatureTest extends CIUnitTestCase
         $this->assertStringContainsString('Guías', $body);
         $decoded = html_entity_decode($body, ENT_QUOTES | ENT_HTML5);
         $this->assertStringContainsString('/neg/orden', $decoded);
-        $this->assertStringContainsString('index.php/neg/seguimiento/pendientes', $decoded);
+        $this->assertStringContainsString('/neg/seguimiento/pendientes', $decoded);
+        $this->assertStringContainsString('index.php/neg/seguimiento/consolidadoInicializado', $decoded);
         $this->assertStringContainsString('Ana Prueba', $body);
 
         $out = $this->withSession()->get('logout');
@@ -113,7 +114,8 @@ final class AuthFeatureTest extends CIUnitTestCase
         $result->assertOK();
         $body = html_entity_decode($result->response()->getBody(), ENT_QUOTES | ENT_HTML5);
         $this->assertStringNotContainsString('core/personas', $body);
-        $this->assertStringContainsString('index.php/neg/seguimiento/enviadas', $body);
+        $this->assertStringContainsString('/neg/seguimiento/enviadas', $body);
+        $this->assertStringNotContainsString('index.php/neg/seguimiento/enviadas', $body);
         $this->assertStringNotContainsString('mdc-', $body);
     }
 

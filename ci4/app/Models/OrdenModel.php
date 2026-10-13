@@ -34,9 +34,42 @@ class OrdenModel extends Model
      */
     public function iniciadas(): array
     {
+        return $this->listado([0, 1]);
+    }
+
+    /**
+     * @param list<int> $estados
+     * @return list<object>
+     */
+    public function porEstados(array $estados): array
+    {
+        return $this->listado($estados);
+    }
+
+    /**
+     * Código de barra `origen-anio-orden`. El tercer tramo es el id.
+     */
+    public static function idDesdeCodigo(string $codigo): int
+    {
+        $codigo = trim($codigo);
+        if (str_contains($codigo, '-')) {
+            $partes = explode('-', $codigo);
+
+            return isset($partes[2]) ? (int) $partes[2] : 0;
+        }
+
+        return (int) $codigo;
+    }
+
+    /**
+     * @param list<int> $estados
+     * @return list<object>
+     */
+    private function listado(array $estados): array
+    {
         return $this->db->table($this->table . ' o')
             ->select(
-                'o.orden, o.origen, o.destino, o.estado, o.ciudad_origen, o.ciudad_destino, '
+                'o.orden, o.anio, o.origen, o.destino, o.estado, o.ciudad_origen, o.ciudad_destino, '
                 . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
                 . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos, '
                 . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
@@ -45,7 +78,7 @@ class OrdenModel extends Model
             ->join('neg_cliente cd', 'cd.cliente = o.cliente_destino', 'left')
             ->join('cla_ciudades cio', 'cio.ciudad = o.ciudad_origen', 'left')
             ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left')
-            ->whereIn('o.estado', [0, 1])
+            ->whereIn('o.estado', $estados)
             ->orderBy('o.orden', 'DESC')
             ->get()
             ->getResult();

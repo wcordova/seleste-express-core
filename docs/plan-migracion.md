@@ -12,7 +12,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E5 Clientes | **Hecho** | 2026-10-13 | CRUD de `neg_cliente` en CI4. NIT duplicado rechazado. Ciudades por país. El modal de la guía sigue en CI3. PHPUnit 36 tests. |
 | E6 Embarque | **Hecho** | 2026-10-13 | CRUD de `neg_embarque` en CI4, con conteos de consolidados y órdenes. Guías siguen en CI3 y leen la misma tabla. PHPUnit 40 tests. |
 | E7 Órdenes / guías | **Hecho** | 2026-10-13 | Wizard de 3 pasos (encabezado, detalle, resumen) en CI4. Alta en transacción. Gastos quedan fuera: `gasto`/`tipo_gasto` son un feature futuro. PDF sigue en CI3. PHPUnit 46 tests. |
-| E8–E12 | No iniciado | — | Siguiente: E8 seguimiento. |
+| E8 Seguimiento | **Hecho** | 2026-10-13 | Pendientes, en ruta y recibidas en CI4. Transiciones 1→2→3→4 y regreso. Código `origen-anio-orden`. Rol 4 no envía pendientes. Consolidados siguen en CI3. PHPUnit 52 tests. |
+| E9–E12 | No iniciado | — | Siguiente: E9 consolidados. |
 
 ## Cómo entrar (E2)
 
@@ -79,3 +80,11 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Origen, destino y orden se guardan en una transacción. El embarque queda en `neg_orden` (CI3, al crear, lo escribía en el cliente y no en la orden).
 - Quetzales se convierten a dólares con el tipo de cambio de la sesión. Sin cambio, el detalle en quetzales no se guarda.
 - El peso volumétrico en pulgadas es `(largo × ancho × alto / 139)` redondeado hacia arriba, igual que el JS de CI3.
+
+## Decisiones E8
+
+- Pendientes (estado 1), en ruta (2) y recibidas (3) apuntan a CI4. Consolidados y PDF siguen en CI3.
+- El avance es 1→2→3→4. Desde en ruta se regresa a 1 y desde recibidas a 2. Un salto que la pantalla no ofrece se rechaza.
+- El código de barra `origen-anio-orden` usa el tercer tramo como id. Si esa guía no está en la lista, no cambia.
+- El rol 4 ve en ruta y recibidas. No entra a pendientes ni las envía.
+- La bitácora `neg_orden_estados` la sigue escribiendo el trigger de MySQL al actualizar `estado`. CI4 no la duplica.

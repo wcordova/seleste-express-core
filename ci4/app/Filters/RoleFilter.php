@@ -9,7 +9,8 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * Autorización de servidor. E3 solo usa el argumento "admin" (rol 1).
+ * Autorización de servidor.
+ * admin = rol 1. guias = rol 1 (administrador) o 4 (envíos).
  */
 class RoleFilter implements FilterInterface
 {
@@ -20,7 +21,14 @@ class RoleFilter implements FilterInterface
         }
 
         $need = is_array($arguments) && isset($arguments[0]) ? (string) $arguments[0] : 'admin';
-        if ($need === 'admin' && (int) session()->get('rol') !== 1) {
+        $rol  = (int) session()->get('rol');
+        $ok   = match ($need) {
+            'admin' => $rol === 1,
+            'guias' => $rol === 1 || $rol === 4,
+            default => false,
+        };
+
+        if (! $ok) {
             return service('response')
                 ->setStatusCode(403)
                 ->setBody(view('errors/html/error_403'));

@@ -45,7 +45,7 @@ final class EmbarqueFeatureTest extends CIUnitTestCase
         );
         $this->assertStringContainsString('/neg/embarque', $body);
         $this->assertStringNotContainsString('index.php/neg/embarque', $body);
-        $this->assertStringContainsString('index.php/neg/seguimiento/pendientes', $body);
+        $this->assertStringContainsString('index.php/neg/seguimiento/consolidadoInicializado', $body);
     }
 
     public function testCrearYEditarEmbarque(): void

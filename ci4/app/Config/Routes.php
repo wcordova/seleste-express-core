@@ -89,4 +89,12 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->post('orden/(:num)/detalle/(:num)/eliminar', 'Neg\Orden::eliminarDetalle/$1/$2');
     $routes->post('orden/(:num)/completar', 'Neg\Orden::completar/$1');
     $routes->post('orden/(:num)/cancelar', 'Neg\Orden::cancelar/$1');
+
+    $routes->get('seguimiento/pendientes', 'Neg\Seguimiento::pendientes');
+});
+
+$routes->group('neg', ['filter' => ['auth', 'role:guias']], static function (RouteCollection $routes): void {
+    $routes->get('seguimiento/enviadas', 'Neg\Seguimiento::enviadas');
+    $routes->get('seguimiento/recibidas', 'Neg\Seguimiento::recibidas');
+    $routes->post('seguimiento/estado', 'Neg\Seguimiento::estado');
 });

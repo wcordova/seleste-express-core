@@ -39,11 +39,11 @@ $sub_menu = $sub_menu ?? '';
                             <ul class="sub-menu">
                                 <?php if ($rol === 1): ?>
                                     <li class="<?= $sub_menu === 'orden' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/orden'), 'attr') ?>">Iniciadas</a></li>
-                                    <li class="<?= $sub_menu === 'seg' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/seguimiento/pendientes'), 'attr') ?>">Pendientes</a></li>
+                                    <li class="<?= $sub_menu === 'seg' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/seguimiento/pendientes'), 'attr') ?>">Pendientes</a></li>
                                 <?php endif; ?>
                                 <?php if ($rol === 4 || $rol === 1): ?>
-                                    <li class="<?= $sub_menu === 'env' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/seguimiento/enviadas'), 'attr') ?>">En ruta</a></li>
-                                    <li class="<?= $sub_menu === 'rec' ? 'active' : '' ?>"><a href="<?= esc(ci3_url('neg/seguimiento/recibidas'), 'attr') ?>">Recibidas</a></li>
+                                    <li class="<?= $sub_menu === 'env' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/seguimiento/enviadas'), 'attr') ?>">En ruta</a></li>
+                                    <li class="<?= $sub_menu === 'rec' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/seguimiento/recibidas'), 'attr') ?>">Recibidas</a></li>
                                 <?php endif; ?>
                             </ul>
                         </li>
@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E7</span><span class="name">Guías CI4</span></div>
+            <div class="progress-data"><span class="progress-value">E8</span><span class="name">Seguimiento CI4</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

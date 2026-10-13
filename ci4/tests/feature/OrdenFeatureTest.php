@@ -50,7 +50,7 @@ final class OrdenFeatureTest extends CIUnitTestCase
         );
         $this->assertStringContainsString('/neg/orden', $body);
         $this->assertStringNotContainsString('index.php/neg/orden"', $body);
-        $this->assertStringContainsString('index.php/neg/seguimiento/pendientes', $body);
+        $this->assertStringContainsString('index.php/neg/seguimiento/consolidadoInicializado', $body);
     }
 
     public function testAltaRechazaEncabezadoVacioYNoDejaClientes(): void
