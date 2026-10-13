@@ -32,7 +32,7 @@
 
 - Build: `composer install`
 - Tests: `./vendor/bin/phpunit`
-- Run local: `php -S localhost:8000 -t public`
+- Run local (CI3, PHP 8.2): `CI_ENV=testing DB_HOST=127.0.0.1 DB_USER=root DB_PASS=<clave> DB_NAME=selesteexdb APP_BASE_URL=http://localhost:8000/ php -d session.save_path=/tmp/seleste-sessions -S localhost:8000 router.php` (`testing` oculta los deprecations de CI3 en PHP 8.2 que rompen la sesión; crear antes `/tmp/seleste-sessions`)
 - <<< PENDIENTE >>> otros comandos críticos (migraciones, scripts, etc.)
 
 ## Decisiones de arquitectura / didácticas

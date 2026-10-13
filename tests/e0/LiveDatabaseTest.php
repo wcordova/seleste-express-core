@@ -56,26 +56,18 @@ final class LiveDatabaseTest extends TestCase
 
 	private function tryConnect(): ?mysqli
 	{
-		$cfgPath = SELESTE_CI3_ROOT . '/application/config/database.php';
-		if (!is_file($cfgPath)) {
-			return null;
-		}
-		$cfg = file_get_contents($cfgPath);
-		if ($cfg === false) {
-			return null;
-		}
-		preg_match("/'hostname'\\s*=>\\s*'([^']*)'/", $cfg, $h);
-		preg_match("/'username'\\s*=>\\s*'([^']*)'/", $cfg, $u);
-		preg_match("/'password'\\s*=>\\s*'([^']*)'/", $cfg, $p);
-		preg_match("/'database'\\s*=>\\s*'([^']*)'/", $cfg, $d);
-		if (!isset($h[1], $u[1], $p[1], $d[1])) {
+		$host = getenv('DB_HOST') ?: '127.0.0.1';
+		$user = getenv('DB_USER') ?: 'root';
+		$pass = getenv('DB_PASS');
+		$name = getenv('DB_NAME') ?: 'selesteexdb';
+		if ($pass === false || $pass === '') {
 			return null;
 		}
 
 		mysqli_report(MYSQLI_REPORT_OFF);
-		$hosts = array($h[1], '127.0.0.1');
-		foreach ($hosts as $host) {
-			$mysqli = @new mysqli($host, $u[1], $p[1], $d[1]);
+		$hosts = array($host, '127.0.0.1');
+		foreach ($hosts as $tryHost) {
+			$mysqli = @new mysqli($tryHost, $user, $pass, $name);
 			if ($mysqli instanceof mysqli && !$mysqli->connect_error) {
 				return $mysqli;
 			}

@@ -3,8 +3,7 @@
 namespace App\Controllers;
 
 /**
- * E1: página de salud. No hay pantallas de negocio ni Beagle todavía (eso es E2).
- * La app CI3 sigue siendo el front de operación.
+ * Página de salud. Pública (sin Auth). CI3 sigue vivo.
  */
 class Health extends BaseController
 {
@@ -19,16 +18,15 @@ class Health extends BaseController
                 $database = 'ok';
             }
         } catch (\Throwable $e) {
-            // Cuidado: no devolver el mensaje SQL (puede llevar host/usuario).
             $database = 'unavailable';
         }
 
         return $this->response->setJSON([
-            'app'       => 'seleste-express-ci4',
-            'stage'     => 'E1',
-            'ci3'       => 'still-live',
-            'ui'        => 'beagle-later-e2',
-            'database'  => $database,
+            'app'           => 'seleste-express-ci4',
+            'stage'         => 'E2',
+            'ci3'           => 'still-live',
+            'ui'            => 'beagle',
+            'database'      => $database,
             'database_name' => 'selesteexdb',
         ]);
     }

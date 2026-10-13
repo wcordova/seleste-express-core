@@ -61,6 +61,7 @@ class Init extends CI_Controller {
 			
 			$this->usuarios->crearSession($nombre, $email, $usuario, $rol, $cambio);
 
+			$fechaHoy = date('Y-m-d');
 			$cambioDelDia = $this->Model_tipo_cambio->existeCambioDelDia($fechaHoy);
 			
 			if ($cambioDelDia == null) {

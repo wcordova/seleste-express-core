@@ -19,6 +19,12 @@ class App extends BaseConfig
     public string $baseURL = 'http://localhost:8080/';
 
     /**
+     * URL of the still-live CodeIgniter 3 app (trailing slash).
+     * Mixed Beagle menu links in E2–E11 point here.
+     */
+    public string $ci3BaseURL = 'http://localhost:8000/';
+
+    /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.
      *

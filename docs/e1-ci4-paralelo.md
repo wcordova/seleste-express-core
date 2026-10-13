@@ -1,6 +1,6 @@
 # E1 — App CI4 paralela
 
-CodeIgniter **4.7** vive en `ci4/`. CodeIgniter **3** sigue en `index.php` de la raíz. Misma BD `selesteexdb`. UI Beagle se copia en **E2**, no aquí.
+CodeIgniter **4.7** vive en `ci4/`. CodeIgniter **3** sigue en `index.php` de la raíz. Misma BD `selesteexdb`. UI Beagle está en **E2** (`docs/e2-auth-layout.md`). Este documento describe solo el esqueleto E1.
 
 ## Cómo levantar CI4 (desarrollo)
 

@@ -23,6 +23,8 @@
 # spark serve: http://localhost:8080/
 # Apache strangler: http://TU-HOST/v2/
 # app.baseURL = 'http://localhost:8080/'
+# CI3 still live (menu mixto E2+). Trailing slash.
+# app.ci3BaseURL = 'http://localhost:8000/'
 # If you have trouble with `.`, you could also use `_`.
 # app_baseURL = ''
 # app.forceGlobalSecureRequests = false
