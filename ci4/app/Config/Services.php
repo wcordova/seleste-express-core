@@ -3,6 +3,7 @@
 namespace Config;
 
 use CodeIgniter\Config\BaseService;
+use App\Libraries\BanguatTipoCambio;
 
 /**
  * Services Configuration file.
@@ -29,4 +30,18 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+    public static function banguat(bool $getShared = true): BanguatTipoCambio
+    {
+        if ($getShared) {
+            return static::getSharedInstance('banguat');
+        }
+
+        if (ENVIRONMENT === 'testing') {
+            return new BanguatTipoCambio(static function () {
+                return null;
+            });
+        }
+
+        return new BanguatTipoCambio();
+    }
 }

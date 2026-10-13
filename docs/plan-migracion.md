@@ -15,7 +15,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E8 Seguimiento | **Hecho** | 2026-10-13 | Pendientes, en ruta y recibidas en CI4. Transiciones 1→2→3→4 y regreso. Código `origen-anio-orden`. Rol 4 no envía pendientes. Consolidados siguen en CI3. PHPUnit 52 tests. |
 | E9 Consolidados | **Hecho** | 2026-10-13 | Iniciar, enviar, recibir, asignar guías, guía madre, desconsolidar y cerrar. `estado=11` lo sigue poniendo el trigger, no PHP. PDF sigue en CI3. PHPUnit 54 tests. |
 | E10 PDF | **Hecho** | 2026-10-13 | `printOrden` en CI4 con Dompdf 3.1.6 y Picqer Code128 del código `origen-anio-orden`. El enlace del wizard ya no va a CI3. PHPUnit 57 tests. |
-| E11–E12 | No iniciado | — | Siguiente: E11 tipo de cambio sin NuSOAP. |
+| E11 Tipo de cambio | **Hecho** | 2026-10-13 | Login consulta Banguat por HTTP XML (sin NuSOAP). Si falla, usa el último `cla_tipo_cambio`. No inserta otra fila si la fecha y la cifra ya están. PHPUnit 59 tests. |
+| E12 | No iniciado | — | Siguiente: higiene Beagle y corte de CI3. |
 
 ## Cómo entrar (E2)
 
@@ -103,3 +104,9 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - El PDF de la guía se genera en CI4 (`neg/reportes/printOrden/{id}`). Dompdf queda fijado en 3.1.6 y el código de barras en Picqer 2.4.2. No se usa `dev-master`.
 - El código impreso y el Code128 son `origen-anio-orden`. Con `tipo > 0` el ticket incluye el detalle y el total.
 - Si la guía no existe, vuelve al listado. NuSOAP no entra en este paso.
+
+## Decisiones E11
+
+- El login pide `TipoCambioDia` con un sobre SOAP por HTTP. La librería NuSOAP no se copia a CI4.
+- La referencia y la fecha se leen del XML. Un cambio mayor que cero se guarda en `cla_tipo_cambio` con query builder. Si la fecha y la cifra ya son las últimas, no se inserta otra fila.
+- Si Banguat no responde o el XML no trae referencia, la sesión usa el último registro. Los tests no llaman a la red: el servicio de testing devuelve vacío y el login cae en ese respaldo.

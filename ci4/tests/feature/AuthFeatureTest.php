@@ -60,6 +60,7 @@ final class AuthFeatureTest extends CIUnitTestCase
         $result->assertRedirectTo(site_url('dashboard'));
         $this->assertTrue(session()->get('session'));
         $this->assertSame(1, (int) session('rol'));
+        $this->assertSame('7.80', (string) session('cambio'));
 
         $dash = $this->withSession()->get('dashboard');
         $dash->assertOK();

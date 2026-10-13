@@ -7,7 +7,7 @@ namespace App\Models;
 use CodeIgniter\Model;
 
 /**
- * Solo lectura del último tipo de cambio. Sin SOAP (E11) y sin SQL concatenado.
+ * Último tipo de cambio y alta cuando Banguat trae uno nuevo. Sin SQL concatenado.
  */
 class TipoCambioModel extends Model
 {
@@ -29,5 +29,26 @@ class TipoCambioModel extends Model
         $row = $this->orderBy('tipo_cambio', 'DESC')->first();
 
         return $row ?: null;
+    }
+
+    /**
+     * @param array{cambio: string, fecha: string, comentario: string} $dato
+     */
+    public function registrar(array $dato, int $usuario): bool
+    {
+        $ultimo = $this->latest();
+        if ($ultimo !== null
+            && (string) $ultimo->fecha_cambio === $dato['fecha']
+            && abs((float) $ultimo->cambio - (float) $dato['cambio']) < 0.00005
+        ) {
+            return false;
+        }
+
+        return $this->insert([
+            'cambio'       => $dato['cambio'],
+            'fecha_cambio' => $dato['fecha'],
+            'user_add'     => $usuario,
+            'comentario'   => substr($dato['comentario'], 0, 100),
+        ], false) !== false;
     }
 }

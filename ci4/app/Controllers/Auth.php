@@ -56,13 +56,21 @@ class Auth extends BaseController
         $alerta = 'color primary';
 
         try {
-            $row = model(TipoCambioModel::class)->latest();
-            if ($row !== null && isset($row->cambio)) {
-                $cambio = (string) $row->cambio;
+            $cambios = model(TipoCambioModel::class);
+            $fresco  = service('banguat')->consultar();
+            if ($fresco !== null) {
+                $cambios->registrar($fresco, (int) $user->usuario);
+                $cambio = $fresco['cambio'];
                 $titulo = 'Vigente!';
             } else {
-                $titulo = 'Sin tipo de cambio';
-                $alerta = 'color danger';
+                $row = $cambios->latest();
+                if ($row !== null && isset($row->cambio)) {
+                    $cambio = (string) $row->cambio;
+                    $titulo = 'Vigente!';
+                } else {
+                    $titulo = 'Sin tipo de cambio';
+                    $alerta = 'color danger';
+                }
             }
         } catch (\Throwable $e) {
             log_message('error', 'No se pudo leer cla_tipo_cambio: {msg}', ['msg' => $e->getMessage()]);
@@ -72,7 +80,7 @@ class Auth extends BaseController
 
         $auth->establishSession($user, $cambio);
         session()->setFlashdata('noti_titulo', $titulo);
-        session()->setFlashdata('noti_descrip', 'Cambio al día: Q ' . $cambio . ' (sin SOAP; ver sistema actual para actualizar)');
+        session()->setFlashdata('noti_descrip', 'Cambio al día: Q ' . $cambio);
         session()->setFlashdata('noti_alert', $alerta);
 
         return redirect()->to(site_url('dashboard'));
