@@ -1,7 +1,8 @@
 <?php
 /**
- * Router para el servidor embebido de PHP (equivale al .htaccess de CI3).
- * Uso: php -S localhost:8000 router.php
+ * Router para el servidor embebido de PHP.
+ * index.php arranca CI4. El front CI3 está en ci3-front.php y no se publica.
+ * Uso: php -S localhost:8080 router.php
  */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 

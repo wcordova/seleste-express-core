@@ -64,7 +64,7 @@ $sub_menu = $sub_menu ?? '';
             </div>
         </div>
         <div class="progress-widget">
-            <div class="progress-data"><span class="progress-value">E11</span><span class="name">Tipo de cambio</span></div>
+            <div class="progress-data"><span class="progress-value">E12</span><span class="name">CI4 único</span></div>
             <div class="progress">
                 <div class="progress-bar progress-bar-primary" style="width: 20%;"></div>
             </div>

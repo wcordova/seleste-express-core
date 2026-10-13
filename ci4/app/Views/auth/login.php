@@ -40,7 +40,6 @@
                 </div>
                 <div class="form-group login-submit"><button class="btn btn-primary btn-xl" type="submit" onclick="encriptar();">Ingresar</button></div>
               </form>
-              <p class="text-center mt-3"><a href="<?= esc(ci3_url('login'), 'attr') ?>">Volver al sistema actual (CI3)</a></p>
             </div>
           </div>
         </div>

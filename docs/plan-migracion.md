@@ -1,6 +1,6 @@
 # Plan de migración CI3 → CI4 (ejecución)
 
-Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRATION_PLAN.md`). CI3 permanece publicado. Misma BD `selesteexdb`. UI: **Beagle**, no Material Design. No se salta a E7–E12.
+Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRATION_PLAN.md`). El front publicado es CI4. El código CI3 sigue en el árbol, en `ci3-front.php`, y el servidor no lo publica. Misma BD `selesteexdb`. UI: **Beagle**, no Material Design.
 
 | Etapa | Estado | Fecha | Rama / notas |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E9 Consolidados | **Hecho** | 2026-10-13 | Iniciar, enviar, recibir, asignar guías, guía madre, desconsolidar y cerrar. `estado=11` lo sigue poniendo el trigger, no PHP. PDF sigue en CI3. PHPUnit 54 tests. |
 | E10 PDF | **Hecho** | 2026-10-13 | `printOrden` en CI4 con Dompdf 3.1.6 y Picqer Code128 del código `origen-anio-orden`. El enlace del wizard ya no va a CI3. PHPUnit 57 tests. |
 | E11 Tipo de cambio | **Hecho** | 2026-10-13 | Login consulta Banguat por HTTP XML (sin NuSOAP). Si falla, usa el último `cla_tipo_cambio`. No inserta otra fila si la fecha y la cifra ya están. PHPUnit 59 tests. |
-| E12 | No iniciado | — | Siguiente: higiene Beagle y corte de CI3. |
+| E12 Corte | **Hecho** | 2026-10-13 | La raíz arranca CI4. `ci3-front.php` responde 403. El volcado quedó en `docs/script.sql`. Cabeceras `secureheaders`. Menú y login ya no enlazan CI3. utf8mb4 queda como paso de DBA, sin ALTER sobre la BD viva. PHPUnit 59 tests. |
 
 ## Cómo entrar (E2)
 
@@ -31,11 +31,11 @@ php spark serve --port 8080
 - Login: http://localhost:8080/login  (también `/` redirige aquí). Entrar por el mismo host que `app.baseURL`; si el host no coincide (p. ej. `127.0.0.1` vs `localhost`), la cookie de sesión no viaja y el CSRF del POST responde 403. En Docker Desktop, `database.default.hostname = 127.0.0.1` (no `localhost`/socket).
 - Tras login: http://localhost:8080/dashboard
 - Salud: http://localhost:8080/health  (`database` = `ok` si MySQL responde)
-- Mismo vhost: http://HOST/v2/login  (`.htaccess` raíz → `v2/index.php`)
+- Mismo vhost: la raíz y `/v2/` arrancan CI4. `ci3-front.php` responde prohibido.
 
-CI3 sigue en `php -S localhost:8000 router.php` (ver `AGENTS.md`).
+El front de CI3 ya no se publica. `router.php` también carga CI4.
 
-Credenciales: las mismas de `seg_usuarios`. SHA-1 legado y `password_hash` para cuentas nuevas. El formulario envía Base64 como CI3; también acepta texto plano.
+Credenciales: las mismas de `seg_usuarios`. SHA-1 legado y `password_hash` para cuentas nuevas. El formulario envía Base64 como el login anterior; también acepta texto plano.
 
 Tests CI4: `cd ci4 && ./vendor/bin/phpunit --no-coverage`  
 Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME`)
@@ -110,3 +110,11 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - El login pide `TipoCambioDia` con un sobre SOAP por HTTP. La librería NuSOAP no se copia a CI4.
 - La referencia y la fecha se leen del XML. Un cambio mayor que cero se guarda en `cla_tipo_cambio` con query builder. Si la fecha y la cifra ya son las últimas, no se inserta otra fila.
 - Si Banguat no responde o el XML no trae referencia, la sesión usa el último registro. Los tests no llaman a la red: el servicio de testing devuelve vacío y el login cae en ese respaldo.
+
+## Decisiones E12
+
+- `index.php` de la raíz carga CI4. El front anterior quedó en `ci3-front.php` y `.htaccess` lo responde con 403. El árbol `application/` y `system/` sigue en el repo.
+- El volcado `script.sql` salió de `public/docs/` a `docs/script.sql`, y `.htaccess` niega `docs/*.sql`.
+- El login ya no ofrece volver a CI3. El pie de Beagle no carga mapas, charts ni Summernote. Las vistas CI4 no usan `col-xs`.
+- `secureheaders` queda activo en cada respuesta CI4.
+- La base viva sigue en el charset del volcado. Pasarla a utf8mb4 es un ALTER de DBA, aparte de este corte.

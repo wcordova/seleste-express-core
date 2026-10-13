@@ -26,7 +26,7 @@ final class AuthFeatureTest extends CIUnitTestCase
         $body = $result->response()->getBody();
         $this->assertStringContainsString('be-splash-screen', $body);
         $this->assertStringContainsString('csrf_test_name', $body);
-        $this->assertStringContainsString('Volver al sistema actual', $body);
+        $this->assertStringNotContainsString('Volver al sistema actual', $body);
         $this->assertStringNotContainsString('mdc-', $body);
         $this->assertStringNotContainsString('Material Design', $body);
     }

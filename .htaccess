@@ -1,7 +1,10 @@
     Options +FollowSymlinks
     RewriteEngine on
 
-    # E1: CI4 en paralelo bajo /v2/. CI3 sigue siendo el front de la raíz.
+    # E12: la raíz publica CI4. El front CI3 y el volcado SQL no se sirven.
+    RewriteRule ^ci3-front\.php$ - [F,L]
+    RewriteRule ^docs/.*\.sql$ - [F,L]
+
     RewriteRule ^v2$ v2/ [R=302,L]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
