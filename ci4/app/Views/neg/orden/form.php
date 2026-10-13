@@ -241,7 +241,7 @@ $campo = static function (string $nombre, $actual) {
                                 <p>De <?= esc(trim((string) ($origen->nombres ?? '') . ' ' . (string) ($origen->apellidos ?? ''))) ?>
                                     a <?= esc(trim((string) ($destino->nombres ?? '') . ' ' . (string) ($destino->apellidos ?? ''))) ?>.</p>
                                 <p>Ítems: <?= count($items) ?>. Cobro en destino: <?= (int) $orden->cobro_origen_destino === 1 ? 'sí' : 'no' ?>.</p>
-                                <p><a href="<?= esc(ci3_url('neg/reportes/printOrden/' . $id), 'attr') ?>">Imprimir PDF (CI3)</a></p>
+                                <p><a href="<?= esc(site_url('neg/reportes/printOrden/' . $id), 'attr') ?>">Imprimir PDF</a></p>
                                 <a class="btn btn-secondary" href="<?= esc(site_url('neg/orden/form/' . $id . '?paso=2'), 'attr') ?>">Anterior</a>
                                 <form class="d-inline" method="post" action="<?= esc(site_url('neg/orden/' . $id . '/completar'), 'attr') ?>">
                                     <?= csrf_field() ?>

@@ -38,6 +38,19 @@ class ClienteModel extends Model
         return $this->orderBy('cliente', 'ASC')->findAll();
     }
 
+    public function ficha(int $cliente): ?object
+    {
+        $row = $this->db->table($this->table . ' a')
+            ->select('a.*, b.nombre AS pais_nombre, c.nombre AS ciudad_nombre')
+            ->join('cla_paises b', 'b.pais = a.pais', 'left')
+            ->join('cla_ciudades c', 'c.ciudad = a.ciudad', 'left')
+            ->where('a.cliente', $cliente)
+            ->get()
+            ->getRow();
+
+        return $row ?: null;
+    }
+
     public function nitTomado(string $nit, ?int $excepto = null): ?object
     {
         if ($nit === '') {

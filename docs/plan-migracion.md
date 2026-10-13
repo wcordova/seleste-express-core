@@ -14,7 +14,8 @@ Registro vivo en el repo de la app. El plan largo vive en el store (`docs/MIGRAT
 | E7 Órdenes / guías | **Hecho** | 2026-10-13 | Wizard de 3 pasos (encabezado, detalle, resumen) en CI4. Alta en transacción. Gastos quedan fuera: `gasto`/`tipo_gasto` son un feature futuro. PDF sigue en CI3. PHPUnit 46 tests. |
 | E8 Seguimiento | **Hecho** | 2026-10-13 | Pendientes, en ruta y recibidas en CI4. Transiciones 1→2→3→4 y regreso. Código `origen-anio-orden`. Rol 4 no envía pendientes. Consolidados siguen en CI3. PHPUnit 52 tests. |
 | E9 Consolidados | **Hecho** | 2026-10-13 | Iniciar, enviar, recibir, asignar guías, guía madre, desconsolidar y cerrar. `estado=11` lo sigue poniendo el trigger, no PHP. PDF sigue en CI3. PHPUnit 54 tests. |
-| E10–E12 | No iniciado | — | Siguiente: E10 PDF. |
+| E10 PDF | **Hecho** | 2026-10-13 | `printOrden` en CI4 con Dompdf 3.1.6 y Picqer Code128 del código `origen-anio-orden`. El enlace del wizard ya no va a CI3. PHPUnit 57 tests. |
+| E11–E12 | No iniciado | — | Siguiente: E11 tipo de cambio sin NuSOAP. |
 
 ## Cómo entrar (E2)
 
@@ -96,3 +97,9 @@ Tests E0: `cd tests/e0 && ./vendor/bin/phpunit` (live BD: exportar `DB_HOST`/`DB
 - Asignar una guía inserta `neg_consolidado_orden` y recuenta `cantidad_guias`. El `estado = 11` de la orden lo pone el trigger `AFTER INSERT`, igual que al quitar vuelve a 1. CI4 no repite ese update.
 - La guía madre deja la referencia `{origen}-{anio}-{orden}-CO-{consolidado}`.
 - Cerrar (estado 9) solo cuando ya no quedan guías sin desconsolidar.
+
+## Decisiones E10
+
+- El PDF de la guía se genera en CI4 (`neg/reportes/printOrden/{id}`). Dompdf queda fijado en 3.1.6 y el código de barras en Picqer 2.4.2. No se usa `dev-master`.
+- El código impreso y el Code128 son `origen-anio-orden`. Con `tipo > 0` el ticket incluye el detalle y el total.
+- Si la guía no existe, vuelve al listado. NuSOAP no entra en este paso.

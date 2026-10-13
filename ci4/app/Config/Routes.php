@@ -99,6 +99,9 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->post('seguimiento/consolidado/(:num)/asignar', 'Neg\Consolidado::asignar/$1');
     $routes->post('seguimiento/consolidado/(:num)/quitar', 'Neg\Consolidado::quitar/$1');
     $routes->post('seguimiento/consolidado/(:num)/madre', 'Neg\Consolidado::madre/$1');
+
+    $routes->get('reportes/printOrden/(:num)', 'Neg\Reporte::orden/$1');
+    $routes->get('reportes/printOrden/(:num)/(:num)', 'Neg\Reporte::orden/$1/$2');
 });
 
 $routes->group('neg', ['filter' => ['auth', 'role:guias']], static function (RouteCollection $routes): void {
