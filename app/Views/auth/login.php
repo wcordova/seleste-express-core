@@ -8,7 +8,9 @@
   <title>Seleste Express | Inicio de Sesión</title>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/perfect-scrollbar/css/perfect-scrollbar.css'), 'attr') ?>"/>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/material-design-icons/css/material-design-iconic-font.min.css'), 'attr') ?>"/>
+  <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/bootstrap5/css/bootstrap.min.css'), 'attr') ?>"/>
   <link rel="stylesheet" href="<?= esc(assets_url('css/app.css'), 'attr') ?>" type="text/css"/>
+  <link rel="stylesheet" href="<?= esc(assets_url('css/seleste.css'), 'attr') ?>" type="text/css"/>
 </head>
 <body class="be-splash-screen">
   <div class="be-wrapper be-login">
@@ -24,17 +26,17 @@
               <form action="<?= site_url('login') ?>" method="post">
                 <?= csrf_field() ?>
                 <div class="form-group">
-                  <label class="sr-only" for="username">Usuario</label>
+                  <label class="visually-hidden" for="username">Usuario</label>
                   <input class="form-control" id="username" name="username" type="text" placeholder="Usuario" autocomplete="username">
                 </div>
                 <div class="form-group">
-                  <label class="sr-only" for="password">Contraseña</label>
+                  <label class="visually-hidden" for="password">Contraseña</label>
                   <input class="form-control" id="password" name="password" type="password" placeholder="Contraseña" autocomplete="current-password">
                 </div>
                 <div class="form-group row login-tools">
                   <div class="col-6 login-remember">
-                    <label class="custom-control custom-checkbox">
-                      <input class="custom-control-input" type="checkbox"><span class="custom-control-label">Recordarme</span>
+                    <label class="form-check">
+                      <input class="form-check-input" type="checkbox"><span class="form-check-label">Recordarme</span>
                     </label>
                   </div>
                 </div>
@@ -48,7 +50,8 @@
   </div>
   <script src="<?= esc(assets_url('lib/jquery/jquery.min.js'), 'attr') ?>" type="text/javascript"></script>
   <script src="<?= esc(assets_url('lib/perfect-scrollbar/js/perfect-scrollbar.min.js'), 'attr') ?>" type="text/javascript"></script>
-  <script src="<?= esc(assets_url('lib/bootstrap/dist/js/bootstrap.bundle.min.js'), 'attr') ?>" type="text/javascript"></script>
+  <script src="<?= esc(assets_url('lib/bootstrap5/js/bootstrap.bundle.min.js'), 'attr') ?>" type="text/javascript"></script>
+  <script src="<?= esc(base_url('js/bs5-compat.js'), 'attr') ?>" type="text/javascript"></script>
   <script src="<?= esc(assets_url('js/app.js'), 'attr') ?>" type="text/javascript"></script>
   <script src="<?= esc(base_url('js/encriptB64.js'), 'attr') ?>"></script>
   <script type="text/javascript">

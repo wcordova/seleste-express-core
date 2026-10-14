@@ -6,7 +6,7 @@ $err = session()->getFlashdata('eerror');
     <div class="alert alert-success alert-dismissible" role="alert">
         <div class="icon"><span class="mdi mdi-check"></span></div>
         <div class="message">
-            <button class="close" type="button" data-dismiss="alert" aria-label="Close"><span class="mdi mdi-close" aria-hidden="true"></span></button>
+            <button class="close" type="button" data-bs-dismiss="alert" aria-label="Close"><span class="mdi mdi-close" aria-hidden="true"></span></button>
             <strong>Ok!</strong> <?= esc($ok) ?>
         </div>
     </div>
@@ -15,7 +15,7 @@ $err = session()->getFlashdata('eerror');
     <div class="alert alert-danger alert-dismissible" role="alert">
         <div class="icon"><span class="mdi mdi-close-circle-o"></span></div>
         <div class="message">
-            <button class="close" type="button" data-dismiss="alert" aria-label="Close"><span class="mdi mdi-close" aria-hidden="true"></span></button>
+            <button class="close" type="button" data-bs-dismiss="alert" aria-label="Close"><span class="mdi mdi-close" aria-hidden="true"></span></button>
             <strong>Error!</strong> <?= esc($err) ?>
         </div>
     </div>

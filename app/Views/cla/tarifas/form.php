@@ -60,7 +60,7 @@ $inactivo     = (string) old('inactivo', (string) ($resultado->inactivo ?? '0'))
                 <div class="row">
                     <div class="col-lg-6">
                         <label for="monto">Tarifa</label>
-                        <input type="number" class="form-control text-right" placeholder="$0" id="monto" name="monto" value="<?= esc($monto) ?>" min="0.01" max="99.99" step="0.01" required>
+                        <input type="number" class="form-control text-end" placeholder="$0" id="monto" name="monto" value="<?= esc($monto) ?>" min="0.01" max="99.99" step="0.01" required>
                     </div>
                 </div>
                 <div class="form-group pt-2">

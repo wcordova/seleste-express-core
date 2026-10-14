@@ -120,9 +120,11 @@ var App = (function () {
         var title = $("> span", _self).text();
                
         $(_self).attr({
+          'data-bs-toggle': 'tooltip',
           'data-toggle': 'tooltip',
+          'data-bs-placement': 'right',
           'data-placement': 'right',
-          'title': title          
+          'title': title
         });
 
         $(_self).tooltip({
@@ -495,7 +497,7 @@ var App = (function () {
     });
 
     /*Update scrollbar when click on a tab*/
-    $('a[data-toggle="tab"]', rightSidebar).on('shown.bs.tab', function (e) {
+    $('a[data-bs-toggle="tab"], a[data-toggle="tab"]', rightSidebar).on('shown.bs.tab', function (e) {
       updateScroller(ps_chat_scroll);
       updateScroller(ps_todo_scroll);
       updateScroller(ps_settings_scroll);
@@ -759,10 +761,10 @@ var App = (function () {
       });
 
       /*Tooltips*/
-        $('[data-toggle="tooltip"]').tooltip();
+        $('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').tooltip();
       
       /*Popover*/
-        $('[data-toggle="popover"]').popover();
+        $('[data-bs-toggle="popover"], [data-toggle="popover"]').popover();
 
       /*Bootstrap modal scroll top fix*/
         $('.modal').on('show.bs.modal', function(){

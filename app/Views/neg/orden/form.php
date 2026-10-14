@@ -188,7 +188,7 @@ $campo = static function (string $nombre, $actual) {
                                     </div>
                                     <div class="row">
                                         <div class="col-lg-6">
-                                            <label for="peso_volumetrico">Peso volumétrico <span class="badge badge-primary" id="unidad_peso_vol">lb</span></label>
+                                            <label for="peso_volumetrico">Peso volumétrico <span class="badge text-bg-primary" id="unidad_peso_vol">lb</span></label>
                                             <input class="form-control" type="number" step="0.01" id="peso_volumetrico" value="<?= esc((string) ($item->peso_volumetrico ?? '0')) ?>" readonly>
                                         </div>
                                         <div class="col-lg-6">

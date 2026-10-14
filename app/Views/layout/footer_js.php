@@ -1,6 +1,7 @@
 <script src="<?= esc(assets_url('lib/jquery/jquery.min.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('lib/perfect-scrollbar/js/perfect-scrollbar.min.js'), 'attr') ?>" type="text/javascript"></script>
-<script src="<?= esc(assets_url('lib/bootstrap/dist/js/bootstrap.bundle.min.js'), 'attr') ?>" type="text/javascript"></script>
+<script src="<?= esc(assets_url('lib/bootstrap5/js/bootstrap.bundle.min.js'), 'attr') ?>" type="text/javascript"></script>
+<script src="<?= esc(base_url('js/bs5-compat.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('js/app.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('lib/mprogress/js/mprogress.min.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('lib/prettify/prettify.js'), 'attr') ?>" type="text/javascript"></script>

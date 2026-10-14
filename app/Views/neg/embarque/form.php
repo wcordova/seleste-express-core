@@ -27,11 +27,11 @@ $dinero      = static function ($valor): string {
                 <div class="row">
                     <div class="col-lg-6">
                         <ul class="list-group">
-                            <li class="list-group-item">Consolidados: <span class="float-right badge badge-pill badge-primary"><?= esc((string) ($resultado->cant_consolidados ?? '0')) ?></span></li>
-                            <li class="list-group-item">Ordenes: <span class="float-right badge badge-pill badge-primary"><?= esc((string) ($resultado->cant_ordenes ?? '0')) ?></span></li>
-                            <li class="list-group-item">Envio domesticos: <span class="float-right badge badge-pill badge-primary"><?= esc($dinero($resultado->envio_domesticos ?? 0)) ?></span></li>
-                            <li class="list-group-item">Cobro en origen: <span class="float-right badge badge-pill badge-primary"><?= esc($dinero($resultado->cobro_origen ?? 0)) ?></span></li>
-                            <li class="list-group-item">Cobro en destino: <span class="float-right badge badge-pill badge-primary"><?= esc($dinero($resultado->cobro_destino ?? 0)) ?></span></li>
+                            <li class="list-group-item">Consolidados: <span class="float-end badge rounded-pill text-bg-primary"><?= esc((string) ($resultado->cant_consolidados ?? '0')) ?></span></li>
+                            <li class="list-group-item">Ordenes: <span class="float-end badge rounded-pill text-bg-primary"><?= esc((string) ($resultado->cant_ordenes ?? '0')) ?></span></li>
+                            <li class="list-group-item">Envio domesticos: <span class="float-end badge rounded-pill text-bg-primary"><?= esc($dinero($resultado->envio_domesticos ?? 0)) ?></span></li>
+                            <li class="list-group-item">Cobro en origen: <span class="float-end badge rounded-pill text-bg-primary"><?= esc($dinero($resultado->cobro_origen ?? 0)) ?></span></li>
+                            <li class="list-group-item">Cobro en destino: <span class="float-end badge rounded-pill text-bg-primary"><?= esc($dinero($resultado->cobro_destino ?? 0)) ?></span></li>
                         </ul>
                     </div>
                 </div>

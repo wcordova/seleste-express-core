@@ -41,7 +41,7 @@ $inactivo     = (string) old('inactivo', (string) ($resultado->inactivo ?? '0'))
                 </div>
                 <div class="form-group">
                     <label for="fecha_expira">Fecha expiración</label>
-                    <div class="col-12 col-sm-7 col-md-5 col-lg-4 col-xl-3 pl-0">
+                    <div class="col-12 col-sm-7 col-md-5 col-lg-4 col-xl-3 ps-0">
                         <div class="input-group date datetimepicker" data-min-view="2" data-date-format="dd/mm/yyyy">
                             <input class="form-control" id="fecha_expira" name="fecha_expira" type="text" value="<?= esc($fechaExpira) ?>">
                             <div class="input-group-append">
@@ -54,17 +54,17 @@ $inactivo     = (string) old('inactivo', (string) ($resultado->inactivo ?? '0'))
                     <div class="form-group">
                         <label>Estado</label>
                         <div class="form-check mt-1">
-                            <label class="custom-control custom-radio">
-                                <input class="custom-control-input" type="radio" name="inactivo" value="0" <?= $inactivo === '0' ? 'checked' : '' ?>><span class="custom-control-label">Activo</span>
+                            <label class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="inactivo" value="0" <?= $inactivo === '0' ? 'checked' : '' ?>><span class="form-check-label">Activo</span>
                             </label>
-                            <label class="custom-control custom-radio">
-                                <input class="custom-control-input" type="radio" name="inactivo" value="1" <?= $inactivo === '1' ? 'checked' : '' ?>><span class="custom-control-label">Inactivo</span>
+                            <label class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="inactivo" value="1" <?= $inactivo === '1' ? 'checked' : '' ?>><span class="form-check-label">Inactivo</span>
                             </label>
                         </div>
                     </div>
                 <?php endif ?>
                 <div class="row pt-3">
-                    <div class="col-12 text-right">
+                    <div class="col-12 text-end">
                         <button class="btn btn-space btn-primary" type="submit">Guardar</button>
                         <a class="btn btn-space btn-secondary" href="<?= esc(site_url('core/usuarios'), 'attr') ?>">Cancelar</a>
                     </div>

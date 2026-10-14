@@ -7,7 +7,7 @@
         <ul class="nav nav-tabs nav-tabs-classic" role="tablist">
             <?php foreach ($tabs as $tab): ?>
                 <li class="nav-item">
-                    <a class="nav-link <?= $tab['pais']->pais === $activa ? 'active' : '' ?>" href="#pais-<?= esc($tab['pais']->pais, 'attr') ?>" data-toggle="tab" role="tab"><?= esc($tab['pais']->pais) ?></a>
+                    <a class="nav-link <?= $tab['pais']->pais === $activa ? 'active' : '' ?>" href="#pais-<?= esc($tab['pais']->pais, 'attr') ?>" data-bs-toggle="tab" role="tab"><?= esc($tab['pais']->pais) ?></a>
                 </li>
             <?php endforeach ?>
         </ul>

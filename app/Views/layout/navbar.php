@@ -4,8 +4,8 @@
         <div class="be-navbar-header"><a class="navbar-brand" href="<?= site_url('dashboard') ?>"></a>
         </div>
         <div class="be-right-navbar">
-            <ul class="nav navbar-nav float-right be-user-nav">
-                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" role="button" aria-expanded="false"><img src="<?= esc(assets_url('img/avatar.png'), 'attr') ?>" alt="Avatar"><span class="user-name"><?= esc($nombre !== '' ? $nombre : 'Usuario') ?></span></a>
+            <ul class="nav navbar-nav float-end be-user-nav">
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false"><img src="<?= esc(assets_url('img/avatar.png'), 'attr') ?>" alt="Avatar"><span class="user-name"><?= esc($nombre !== '' ? $nombre : 'Usuario') ?></span></a>
                     <div class="dropdown-menu" role="menu">
                         <div class="user-info">
                             <div class="user-name"><?= esc($nombre) ?></div>
@@ -15,7 +15,7 @@
                 </li>
             </ul>
             <div class="page-title"><span>Dashboard</span></div>
-            <ul class="nav navbar-nav float-right be-icons-nav">
+            <ul class="nav navbar-nav float-end be-icons-nav">
                 <li class="nav-item dropdown"><a class="nav-link be-toggle-right-sidebar" href="#" role="button" aria-expanded="false"><span class="icon mdi mdi-settings"></span></a></li>
             </ul>
         </div>

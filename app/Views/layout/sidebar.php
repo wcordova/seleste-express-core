@@ -2,7 +2,7 @@
     <div class="sb-content">
         <div class="tab-navigation">
             <ul class="nav nav-tabs nav-justified" role="tablist">
-                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab3" aria-controls="tab3" role="tab" data-toggle="tab">Configuraciones</a></li>
+                <li class="nav-item" role="presentation"><a class="nav-link active" href="#tab3" aria-controls="tab3" role="tab" data-bs-toggle="tab">Configuraciones</a></li>
             </ul>
         </div>
         <div class="tab-panel">

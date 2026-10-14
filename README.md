@@ -2,6 +2,8 @@
 
 Sistema de encomiendas. Registra guías, las sigue de pendientes a recibidas, las agrupa en consolidados y embarques, e imprime el ticket con código de barras.
 
+La interfaz usa el shell Beagle y **Bootstrap 5.3** en el contenido (formularios, botones, tablas y alertas). DataTables, Select2 y el wizard siguen con sus scripts actuales, conectados a Bootstrap 5 por `public/js/bs5-compat.js`.
+
 ## Requisitos
 
 - PHP 8.2 o superior, con extensión `mysqli`

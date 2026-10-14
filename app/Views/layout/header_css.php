@@ -7,4 +7,6 @@
 <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/datetimepicker/css/bootstrap-datetimepicker.min.css'), 'attr') ?>"/>
 <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/bootstrap-slider/css/bootstrap-slider.min.css'), 'attr') ?>"/>
 <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/jquery.gritter/css/jquery.gritter.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/bootstrap5/css/bootstrap.min.css'), 'attr') ?>"/>
 <link rel="stylesheet" href="<?= esc(assets_url('css/app.css'), 'attr') ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= esc(assets_url('css/seleste.css'), 'attr') ?>" type="text/css"/>
