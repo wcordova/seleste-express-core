@@ -12,6 +12,8 @@ use CodeIgniter\Filters\InvalidChars;
 use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
+use App\Filters\ApiAuthFilter;
+use App\Filters\ApiRoleFilter;
 use App\Filters\AuthFilter;
 use App\Filters\GuestFilter;
 use App\Filters\RoleFilter;
@@ -40,6 +42,8 @@ class Filters extends BaseFilters
         'auth'          => AuthFilter::class,
         'guest'         => GuestFilter::class,
         'role'          => RoleFilter::class,
+        'apiauth'       => ApiAuthFilter::class,
+        'apirole'       => ApiRoleFilter::class,
     ];
 
     /**
@@ -78,7 +82,7 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            'csrf' => ['except' => ['health']],
+            'csrf' => ['except' => ['health', 'api', 'api/*']],
         ],
         'after' => [
             // 'honeypot',

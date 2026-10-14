@@ -82,8 +82,9 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $clientes = model(ClienteModel::class)->whereIn('cliente', [(int) $orden->cliente_origen, (int) $orden->cliente_destino])->findAll();
         $this->assertCount(2, $clientes);
 
+        $this->db->table('cla_tipo_cambio')->where('tipo_cambio', 1)->update(['cambio' => '8.00']);
         $token = $this->tokenFrom('neg/orden/form/' . $orden->orden . '?paso=2');
-        $this->withSession(array_merge($this->admin(), ['cambio' => '8']))->post('neg/orden/' . $orden->orden . '/detalle', [
+        $this->withSession(array_merge($this->admin(), ['cambio' => '4']))->post('neg/orden/' . $orden->orden . '/detalle', [
             'csrf_test_name'    => $token,
             'tipo_producto'     => $geo['tipo'],
             'producto'          => $geo['producto'],
@@ -138,8 +139,9 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $this->withSession($this->admin())->post('neg/orden', $this->encabezado($token, $geo));
         $orden = model(OrdenModel::class)->orderBy('orden', 'DESC')->first();
 
+        $this->db->table('cla_tipo_cambio')->where('tipo_cambio', 1)->update(['cambio' => '0']);
         $token = $this->tokenFrom('neg/orden/form/' . $orden->orden . '?paso=2');
-        $this->withSession(array_merge($this->admin(), ['cambio' => '0']))->post('neg/orden/' . $orden->orden . '/detalle', [
+        $this->withSession(array_merge($this->admin(), ['cambio' => '9']))->post('neg/orden/' . $orden->orden . '/detalle', [
             'csrf_test_name'    => $token,
             'tipo_producto'     => $geo['tipo'],
             'producto'          => $geo['producto'],

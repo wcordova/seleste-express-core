@@ -37,6 +37,7 @@
         <server name="app.baseURL" value="http://example.com/"/>
         <server name="app.ci3BaseURL" value="http://example.com/ci3/"/>
         <server name="CODEIGNITER_SCREAM_DEPRECATIONS" value="0"/>
+        <env name="api.loginCapacity" value="1000"/>
         <!-- Directory containing phpunit.xml -->
         <const name="HOMEPATH" value="./"/>
         <!-- Directory containing the Paths config file -->

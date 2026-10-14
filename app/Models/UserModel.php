@@ -43,6 +43,21 @@ class UserModel extends Model
         return $row ?: null;
     }
 
+    public function findActiveById(int $id): ?object
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $row = $this->select('seg_usuarios.usuario, seg_usuarios.name, seg_usuarios.rol, per.nombres, per.apellidos, per.email')
+            ->join('seg_personas per', 'seg_usuarios.persona = per.persona', 'inner')
+            ->where('seg_usuarios.usuario', $id)
+            ->where('seg_usuarios.inactivo', 0)
+            ->first();
+
+        return $row ?: null;
+    }
+
     /**
      * @return list<object>
      */

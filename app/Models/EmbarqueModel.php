@@ -24,9 +24,14 @@ class EmbarqueModel extends Model
     /**
      * @return list<object>
      */
-    public function listado(): array
+    public function listado(?int $estado = null): array
     {
-        return $this->resumen()->orderBy('a.embarque', 'ASC')->get()->getResult();
+        $consulta = $this->resumen();
+        if ($estado !== null) {
+            $consulta->where('a.estado', $estado);
+        }
+
+        return $consulta->orderBy('a.embarque', 'ASC')->get()->getResult();
     }
 
     public function detalle(int $embarque): ?object

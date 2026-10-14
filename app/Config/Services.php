@@ -2,8 +2,25 @@
 
 namespace Config;
 
-use CodeIgniter\Config\BaseService;
 use App\Libraries\BanguatTipoCambio;
+use App\Libraries\PasswordHasher;
+use App\Models\ApiTokenModel;
+use App\Models\CiudadModel;
+use App\Models\ClienteModel;
+use App\Models\EmbarqueModel;
+use App\Models\OrdenModel;
+use App\Models\PaisModel;
+use App\Models\TipoCambioModel;
+use App\Models\UserModel;
+use App\Services\ApiContext;
+use App\Services\ApiTokenService;
+use App\Services\AuthService;
+use App\Services\ClienteService;
+use App\Services\EmbarqueService;
+use App\Services\OrdenPdfService;
+use App\Services\OrdenService;
+use App\Services\TipoCambioService;
+use CodeIgniter\Config\BaseService;
 
 /**
  * Services Configuration file.
@@ -43,5 +60,83 @@ class Services extends BaseService
         }
 
         return new BanguatTipoCambio();
+    }
+
+    public static function tipoCambio(bool $getShared = true): TipoCambioService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('tipoCambio');
+        }
+
+        return new TipoCambioService(model(TipoCambioModel::class), static::banguat());
+    }
+
+    public static function auth(bool $getShared = true): AuthService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('auth');
+        }
+
+        return new AuthService(model(UserModel::class), new PasswordHasher());
+    }
+
+    public static function apiContext(bool $getShared = true): ApiContext
+    {
+        if ($getShared) {
+            return static::getSharedInstance('apiContext');
+        }
+
+        return new ApiContext();
+    }
+
+    public static function apiTokens(bool $getShared = true): ApiTokenService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('apiTokens');
+        }
+
+        return new ApiTokenService(model(ApiTokenModel::class), model(UserModel::class), static::apiContext());
+    }
+
+    public static function clientes(bool $getShared = true): ClienteService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('clientes');
+        }
+
+        return new ClienteService(model(ClienteModel::class), model(PaisModel::class), model(CiudadModel::class));
+    }
+
+    public static function embarques(bool $getShared = true): EmbarqueService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('embarques');
+        }
+
+        return new EmbarqueService(model(EmbarqueModel::class));
+    }
+
+    public static function ordenes(bool $getShared = true): OrdenService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ordenes');
+        }
+
+        return new OrdenService(
+            model(OrdenModel::class),
+            model(ClienteModel::class),
+            model(CiudadModel::class),
+            model(EmbarqueModel::class),
+            static::tipoCambio(false),
+        );
+    }
+
+    public static function ordenPdf(bool $getShared = true): OrdenPdfService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ordenPdf');
+        }
+
+        return new OrdenPdfService(model(OrdenModel::class), model(ClienteModel::class));
     }
 }

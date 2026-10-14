@@ -178,16 +178,24 @@ class OrdenModel extends Model
 
     /**
      * @param array<string, mixed> $datos
+     *
+     * @return int id del ítem, o 0 si no se pudo guardar
      */
-    public function guardarItem(int $orden, array $datos, int $detalle = 0): bool
+    public function guardarItem(int $orden, array $datos, int $detalle = 0): int
     {
         $datos['orden'] = $orden;
         $builder        = $this->db->table('neg_detalle_orden');
         if ($detalle > 0) {
-            return $builder->where('detalle', $detalle)->where('orden', $orden)->update($datos);
+            $ok = $builder->where('detalle', $detalle)->where('orden', $orden)->update($datos);
+
+            return $ok ? $detalle : 0;
         }
 
-        return $builder->insert($datos);
+        if (! $builder->insert($datos)) {
+            return 0;
+        }
+
+        return (int) $this->db->insertID();
     }
 
     public function eliminarItem(int $orden, int $detalle): bool
@@ -247,32 +255,17 @@ class OrdenModel extends Model
      */
     public static function pesoVolumetrico(float $largo, float $ancho, float $alto, string $unidad): float
     {
-        if ($largo <= 0 || $ancho <= 0 || $alto <= 0) {
-            return 0.0;
-        }
-
-        $divisor = $unidad === 'in' ? 139.0 : 5000.0;
-        $factor  = $unidad === 'in' ? 1.0 : 0.5;
-
-        return $factor * ceil((($largo * $ancho * $alto) / $divisor) / $factor);
+        return \App\Services\OrdenService::pesoVolumetrico($largo, $ancho, $alto, $unidad);
     }
 
     /**
-     * Quetzales se guardan en dólares con el tipo de cambio de la sesión.
+     * Quetzales (moneda 1) se guardan en dólares con el tipo de cambio del día.
      *
      * @return array{0: float, 1: int}|null
      */
     public static function aDolares(float $monto, int $moneda, float $cambio): ?array
     {
-        if ($moneda === 1) {
-            if ($cambio <= 0) {
-                return null;
-            }
-
-            return [round($monto / $cambio, 2), 0];
-        }
-
-        return [round($monto, 2), 0];
+        return \App\Services\OrdenService::aDolares($monto, $moneda, $cambio);
     }
 
     /**

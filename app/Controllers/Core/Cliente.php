@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controllers\Core;
 
-use App\Models\CiudadModel;
 use App\Models\ClienteModel;
 use App\Models\PaisModel;
 
@@ -40,27 +39,9 @@ class Cliente extends CoreController
 
     public function create()
     {
-        if (! $this->validate($this->rules())) {
-            return $this->failBack($this->errorText());
-        }
-
-        $error = $this->referenciasValidas();
-        if ($error !== null) {
-            return $this->failBack($error);
-        }
-
-        $nit = trim((string) $this->request->getPost('nit'));
-        $ya  = model(ClienteModel::class)->nitTomado($nit);
-        if ($ya !== null) {
-            return redirect()->to(site_url('core/cliente/form'))->withInput()->with(
-                'eerror',
-                'Ya existe el cliente ' . $ya->nombres . ' ' . $ya->apellidos . ' con el mismo nit.'
-            );
-        }
-
-        $id = model(ClienteModel::class)->insert($this->payload());
-        if ($id === false) {
-            return redirect()->to(site_url('core/cliente/form'))->with('eerror', 'Ocurrio un error al intentar crear el registro');
+        $result = service('clientes')->guardar(null, $this->desdeFormulario(), (int) session()->get('usuario'));
+        if (! $result->ok) {
+            return $this->failBack($result->error);
         }
 
         return redirect()->to(site_url('core/cliente/form'))->with('eok', 'Registro creado satisfactoriamente');
@@ -68,110 +49,39 @@ class Cliente extends CoreController
 
     public function update($cliente)
     {
-        $id = (int) $cliente;
-        if (model(ClienteModel::class)->find($id) === null) {
-            return redirect()->to(site_url('core/cliente'))->with('eerror', 'El cliente no existe.');
+        $id     = (int) $cliente;
+        $result = service('clientes')->guardar($id, $this->desdeFormulario(), (int) session()->get('usuario'));
+        if (! $result->ok) {
+            if ($result->status === 404) {
+                return redirect()->to(site_url('core/cliente'))->with('eerror', $result->error);
+            }
+
+            return $this->failBack($result->error);
         }
 
-        if (! $this->validate($this->rules())) {
-            return $this->failBack($this->errorText());
-        }
-
-        $error = $this->referenciasValidas();
-        if ($error !== null) {
-            return $this->failBack($error);
-        }
-
-        $nit = trim((string) $this->request->getPost('nit'));
-        $ya  = model(ClienteModel::class)->nitTomado($nit, $id);
-        if ($ya !== null) {
-            return redirect()->to(site_url('core/cliente/form/' . $id))->withInput()->with(
-                'eerror',
-                'Ya existe el cliente ' . $ya->nombres . ' ' . $ya->apellidos . ' con el mismo nit.'
-            );
-        }
-
-        $ok = model(ClienteModel::class)->update($id, $this->payload(true));
-        $to = site_url('core/cliente/form/' . $id);
-        if ($ok === false) {
-            return redirect()->to($to)->with('eerror', 'Ocurrio un error al intentar editar el registro');
-        }
-
-        return redirect()->to($to)->with('eok', 'Registro editado satisfactoriamente');
+        return redirect()->to(site_url('core/cliente/form/' . $id))->with('eok', 'Registro editado satisfactoriamente');
     }
 
     /**
-     * @return array<string, string>
-     */
-    private function rules(): array
-    {
-        return [
-            'nombre'    => 'required|max_length[45]',
-            'apellido'  => 'required|max_length[45]',
-            'correo'    => 'permit_empty|valid_email|max_length[45]',
-            'direccion' => 'required|max_length[150]',
-            'cui'       => 'permit_empty|max_length[15]',
-            'nit'       => 'permit_empty|max_length[15]',
-            'cpostal'   => 'permit_empty|max_length[8]',
-            'telefono'  => 'permit_empty|max_length[18]',
-            'pais'      => 'required|regex_match[/^[A-Za-z]{2}$/]',
-            'ciudad'    => 'required|is_natural_no_zero',
-        ];
-    }
-
-    private function referenciasValidas(): ?string
-    {
-        $pais   = strtoupper(trim((string) $this->request->getPost('pais')));
-        $ciudad = (int) $this->request->getPost('ciudad');
-        if (model(PaisModel::class)->find($pais) === null) {
-            return 'El país no existe.';
-        }
-
-        $row = model(CiudadModel::class)->find($ciudad);
-        if ($row === null || strtoupper((string) $row->pais) !== $pais) {
-            return 'La ciudad no corresponde al país seleccionado.';
-        }
-
-        return null;
-    }
-
-    /**
+     * El formulario web usa nombre/apellido/direccion/cpostal.
+     * El servicio habla el mismo idioma que la API.
+     *
      * @return array<string, mixed>
      */
-    private function payload(bool $editing = false): array
+    private function desdeFormulario(): array
     {
-        $vacio = static function (string $campo): ?string {
-            $valor = trim($campo);
-
-            return $valor === '' ? null : $valor;
-        };
-
-        $data = [
-            'nombres'       => trim((string) $this->request->getPost('nombre')),
-            'apellidos'     => trim((string) $this->request->getPost('apellido')),
-            'correo'        => $vacio((string) $this->request->getPost('correo')),
-            'direccion1'    => trim((string) $this->request->getPost('direccion')),
-            'cui'           => $vacio((string) $this->request->getPost('cui')),
-            'nit'           => $vacio((string) $this->request->getPost('nit')),
-            'codigo_postal' => $vacio((string) $this->request->getPost('cpostal')),
-            'telefono'      => $vacio((string) $this->request->getPost('telefono')),
-            'pais'          => strtoupper(trim((string) $this->request->getPost('pais'))),
-            'ciudad'        => (int) $this->request->getPost('ciudad'),
+        return [
+            'nombres'       => $this->request->getPost('nombre'),
+            'apellidos'     => $this->request->getPost('apellido'),
+            'correo'        => $this->request->getPost('correo'),
+            'direccion'     => $this->request->getPost('direccion'),
+            'cui'           => $this->request->getPost('cui'),
+            'nit'           => $this->request->getPost('nit'),
+            'codigo_postal' => $this->request->getPost('cpostal'),
+            'telefono'      => $this->request->getPost('telefono'),
+            'pais'          => $this->request->getPost('pais'),
+            'ciudad'        => $this->request->getPost('ciudad'),
             'inactivo'      => $this->request->getPost('inactivo') !== null ? 1 : 0,
         ];
-
-        if ($editing) {
-            $data['user_update'] = (int) session()->get('usuario');
-            $data['date_update'] = date('Y-m-d H:i:s');
-        } else {
-            $data['user_add'] = (int) session()->get('usuario');
-        }
-
-        return $data;
-    }
-
-    private function errorText(): string
-    {
-        return 'Revise el formulario. ' . implode(' ', $this->validator->getErrors());
     }
 }
