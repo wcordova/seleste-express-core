@@ -73,3 +73,14 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# API MÓVIL
+#--------------------------------------------------------------------
+
+# Días de vida del bearer. Por defecto 30.
+# api.tokenDays = 30
+# Intentos de login por IP y ventana en segundos.
+# api.loginCapacity = 10
+# api.loginWindow = 60
+# api.perPage = 20

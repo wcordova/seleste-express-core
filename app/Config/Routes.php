@@ -5,6 +5,47 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('health', 'Health::index');
 
+$routes->get('api/docs', 'Api\Docs::ui');
+$routes->get('api/openapi.yaml', 'Api\Docs::spec');
+
+$routes->group('api/v1', static function (RouteCollection $routes): void {
+    $routes->post('auth/login', 'Api\V1\Auth::login');
+
+    $routes->group('', ['filter' => 'apiauth'], static function (RouteCollection $routes): void {
+        $routes->post('auth/logout', 'Api\V1\Auth::logout');
+        $routes->get('auth/me', 'Api\V1\Auth::me');
+
+        $routes->group('', ['filter' => 'apirole:guias'], static function (RouteCollection $routes): void {
+            $routes->get('ciudades', 'Api\V1\Catalogos::ciudades');
+            $routes->get('tipos-producto', 'Api\V1\Catalogos::tiposProducto');
+            $routes->get('productos', 'Api\V1\Catalogos::productos');
+            $routes->get('tarifa/(:num)/(:num)', 'Api\V1\Catalogos::tarifa/$1/$2');
+            $routes->get('tipo-cambio', 'Api\V1\Catalogos::tipoCambio');
+
+            $routes->get('clientes', 'Api\V1\Clientes::index');
+            $routes->get('clientes/(:num)', 'Api\V1\Clientes::show/$1');
+            $routes->post('clientes', 'Api\V1\Clientes::create');
+            $routes->put('clientes/(:num)', 'Api\V1\Clientes::update/$1');
+
+            $routes->get('embarques', 'Api\V1\Embarques::index');
+            $routes->post('embarques', 'Api\V1\Embarques::create', ['filter' => 'apirole:admin']);
+            $routes->put('embarques/(:num)', 'Api\V1\Embarques::update/$1', ['filter' => 'apirole:admin']);
+            $routes->post('embarques/(:num)/cerrar', 'Api\V1\Embarques::cerrar/$1', ['filter' => 'apirole:admin']);
+
+            $routes->get('ordenes', 'Api\V1\Ordenes::index');
+            $routes->get('ordenes/(:num)', 'Api\V1\Ordenes::show/$1');
+            $routes->post('ordenes', 'Api\V1\Ordenes::create');
+            $routes->put('ordenes/(:num)', 'Api\V1\Ordenes::update/$1');
+            $routes->post('ordenes/(:num)/items', 'Api\V1\Ordenes::crearItem/$1');
+            $routes->put('ordenes/(:num)/items/(:num)', 'Api\V1\Ordenes::actualizarItem/$1/$2');
+            $routes->delete('ordenes/(:num)/items/(:num)', 'Api\V1\Ordenes::eliminarItem/$1/$2');
+            $routes->post('ordenes/(:num)/completar', 'Api\V1\Ordenes::completar/$1');
+            $routes->post('ordenes/(:num)/cancelar', 'Api\V1\Ordenes::cancelar/$1');
+            $routes->get('ordenes/(:num)/pdf', 'Api\V1\Ordenes::pdf/$1');
+        });
+    });
+});
+
 $routes->group('', ['filter' => 'guest'], static function (RouteCollection $routes): void {
     $routes->get('login', 'Auth::login');
     $routes->post('login', 'Auth::attempt');

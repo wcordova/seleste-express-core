@@ -37,43 +37,26 @@ class Embarque extends NegController
 
     public function create()
     {
-        if (! $this->validate(['descripcion' => 'required|max_length[2000]'])) {
-            return $this->failBack($this->errorText());
+        $result = service('embarques')->crear((string) $this->request->getPost('descripcion'), $this->actor());
+        if (! $result->ok) {
+            return $this->failBack($result->error);
         }
 
-        $id = model(EmbarqueModel::class)->insert([
-            'descripcion' => trim((string) $this->request->getPost('descripcion')),
-            'estado'      => 0,
-            'user_add'    => $this->actor(),
-        ]);
-        if ($id === false) {
-            return redirect()->to(site_url('neg/embarque/form'))->with('eerror', 'Ocurrio un error al intentar crear el registro');
-        }
-
-        return redirect()->to(site_url('neg/embarque/form/' . $id))->with('eok', 'Registro creado satisfactoriamente');
+        return redirect()->to(site_url('neg/embarque/form/' . $result->data))->with('eok', 'Registro creado satisfactoriamente');
     }
 
     public function update($embarque)
     {
-        $id = (int) $embarque;
-        if (model(EmbarqueModel::class)->find($id) === null) {
-            return redirect()->to(site_url('neg/embarque'))->with('eerror', 'El embarque no existe.');
+        $id     = (int) $embarque;
+        $result = service('embarques')->actualizar($id, (string) $this->request->getPost('descripcion'), $this->actor());
+        if (! $result->ok) {
+            if ($result->status === 404) {
+                return redirect()->to(site_url('neg/embarque'))->with('eerror', $result->error);
+            }
+
+            return $this->failBack($result->error);
         }
 
-        if (! $this->validate(['descripcion' => 'required|max_length[2000]'])) {
-            return $this->failBack($this->errorText());
-        }
-
-        $ok = model(EmbarqueModel::class)->update($id, [
-            'descripcion' => trim((string) $this->request->getPost('descripcion')),
-            'user_update' => $this->actor(),
-            'date_update' => date('Y-m-d H:i:s'),
-        ]);
-        $to = site_url('neg/embarque/form/' . $id);
-        if ($ok === false) {
-            return redirect()->to($to)->with('eerror', 'Ocurrio un error al intentar editar el registro');
-        }
-
-        return redirect()->to($to)->with('eok', 'Registro editado satisfactoriamente');
+        return redirect()->to(site_url('neg/embarque/form/' . $id))->with('eok', 'Registro editado satisfactoriamente');
     }
 }

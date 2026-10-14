@@ -1,0 +1,1140 @@
+openapi: 3.0.3
+info:
+  title: Seleste Express API móvil
+  version: 1.0.0
+  description: |
+    API `/api/v1` para la app móvil (roles 1 administrador y 4 envíos).
+
+    Autenticación: `POST /api/v1/auth/login` devuelve un bearer. En base de datos
+    solo se guarda el SHA-256 (`seg_api_tokens.token_hash`); el texto plano no se vuelve a mostrar.
+
+    Respuesta correcta: `{ "data": ..., "meta": { "page", "per_page", "total" } }` en listados.
+    Un recurso solo trae `data`. Error: `{ "error", "mensajes" }`.
+
+    Swagger UI: `GET /api/docs`. Esta especificación: `GET /api/openapi.yaml`.
+servers:
+  - url: /
+    description: Mismo host que publica esta documentación
+tags:
+  - name: Auth
+  - name: Catalogos
+  - name: Clientes
+  - name: Embarques
+  - name: Ordenes
+paths:
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Inicia sesión y emite un bearer
+      description: Solo roles 1 y 4. Cualquier otro rol autenticado recibe 403. Hay throttle por IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Token, usuario y tipo de cambio del día
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoca el bearer actual
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Token revocado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      revocado:
+                        type: boolean
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Usuario autenticado y tipo de cambio vigente
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Sesión de API
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/v1/ciudades:
+    get:
+      tags: [Catalogos]
+      summary: Ciudades activas de GT o US
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Pais'
+      responses:
+        '200':
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CiudadListResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/v1/tipos-producto:
+    get:
+      tags: [Catalogos]
+      summary: Tipos de producto activos
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipoProductoListResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/v1/productos:
+    get:
+      tags: [Catalogos]
+      summary: Productos activos de un tipo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: tipo
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductoListResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/tarifa/{producto}/{ciudad}:
+    get:
+      tags: [Catalogos]
+      summary: Monto de tarifa activa
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Producto'
+        - $ref: '#/components/parameters/Ciudad'
+      responses:
+        '200':
+          description: Tarifa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Tarifa'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /api/v1/tipo-cambio:
+    get:
+      tags: [Catalogos]
+      summary: Último tipo de cambio de cla_tipo_cambio
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Tipo de cambio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TipoCambio'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/v1/clientes:
+    get:
+      tags: [Clientes]
+      summary: Busca clientes activos
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Q'
+        - name: pais
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Página de clientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteListResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [Clientes]
+      summary: Crea un cliente
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteWrite'
+      responses:
+        '201':
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/clientes/{id}:
+    get:
+      tags: [Clientes]
+      summary: Ficha del cliente
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+    put:
+      tags: [Clientes]
+      summary: Edita un cliente
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteWrite'
+      responses:
+        '200':
+          description: Cliente actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/embarques:
+    get:
+      tags: [Embarques]
+      summary: Lista embarques
+      description: Roles 1 y 4. `estado` 0 abierto, 1 cerrado.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: integer
+            enum: [0, 1]
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Página de embarques
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbarqueListResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [Embarques]
+      summary: Crea un embarque abierto
+      description: Solo rol 1. El rol 4 recibe 403.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbarqueWrite'
+      responses:
+        '201':
+          description: Embarque creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbarqueResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/embarques/{id}:
+    put:
+      tags: [Embarques]
+      summary: Edita la descripción
+      description: Solo rol 1.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbarqueWrite'
+      responses:
+        '200':
+          description: Embarque actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbarqueResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/embarques/{id}/cerrar:
+    post:
+      tags: [Embarques]
+      summary: Cierra el embarque
+      description: Solo rol 1. Pasa `estado` de 0 (abierto) a 1 (cerrado).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Embarque cerrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbarqueResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes:
+    get:
+      tags: [Ordenes]
+      summary: Lista órdenes
+      description: '`estado` 0 iniciada, 1 completada, 9 cancelada.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: integer
+            enum: [0, 1, 9]
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Página de órdenes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenListResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [Ordenes]
+      summary: Crea el encabezado de una orden iniciada
+      description: Origen GT y destino US. El embarque, si se envía, tiene que estar abierto (`estado` 0).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdenWrite'
+      responses:
+        '201':
+          description: Orden creada, con detalle vacío
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}:
+    get:
+      tags: [Ordenes]
+      summary: Orden con clientes e ítems
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Orden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+    put:
+      tags: [Ordenes]
+      summary: Edita el encabezado
+      description: Solo mientras `estado` es 0.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdenWrite'
+      responses:
+        '200':
+          description: Orden actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}/items:
+    post:
+      tags: [Ordenes]
+      summary: Agrega un ítem
+      description: |
+        Moneda 1 = quetzales: se divide entre el tipo de cambio de `cla_tipo_cambio` y se guarda en dólares.
+        Cualquier otra moneda se guarda tal cual, también en dólares.
+        El peso volumétrico usa pulgadas y el divisor 139.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemWrite'
+      responses:
+        '201':
+          description: Ítem creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}/items/{item}:
+    put:
+      tags: [Ordenes]
+      summary: Edita un ítem
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Item'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemWrite'
+      responses:
+        '200':
+          description: Ítem actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [Ordenes]
+      summary: Elimina un ítem
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Item'
+      responses:
+        '200':
+          description: Ítem eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      eliminado:
+                        type: boolean
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}/completar:
+    post:
+      tags: [Ordenes]
+      summary: Pasa la orden de iniciada (0) a completada (1)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Orden completada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}/cancelar:
+    post:
+      tags: [Ordenes]
+      summary: Cancela la orden (estado 9)
+      description: Se puede cancelar si está iniciada (0) o completada (1).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Orden cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/ordenes/{id}/pdf:
+    get:
+      tags: [Ordenes]
+      summary: PDF de la guía
+      description: Mismo documento que la web (`Neg\Reporte`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: application/pdf
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    Item:
+      name: item
+      in: path
+      required: true
+      schema:
+        type: integer
+    Producto:
+      name: producto
+      in: path
+      required: true
+      schema:
+        type: integer
+    Ciudad:
+      name: ciudad
+      in: path
+      required: true
+      schema:
+        type: integer
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Q:
+      name: q
+      in: query
+      description: Texto de búsqueda
+      schema:
+        type: string
+    Pais:
+      name: pais
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [GT, US]
+  responses:
+    Error:
+      description: Error de la API
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [error, mensajes]
+      properties:
+        error:
+          type: string
+        mensajes:
+          type: object
+          additionalProperties:
+            type: string
+    Meta:
+      type: object
+      required: [page, per_page, total]
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          maxLength: 30
+        password:
+          type: string
+          maxLength: 255
+        dispositivo:
+          type: string
+          maxLength: 120
+    Usuario:
+      type: object
+      properties:
+        usuario:
+          type: integer
+        nombre:
+          type: string
+        email:
+          type: string
+        rol:
+          type: integer
+          description: 1 administrador, 4 envíos
+    TipoCambio:
+      type: object
+      properties:
+        cambio:
+          type: string
+          example: '7.80'
+        fecha:
+          type: string
+          nullable: true
+          example: '2026-10-13'
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Se muestra una sola vez
+            expira:
+              type: string
+            usuario:
+              $ref: '#/components/schemas/Usuario'
+            tipo_cambio:
+              $ref: '#/components/schemas/TipoCambio'
+    MeResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            usuario:
+              $ref: '#/components/schemas/Usuario'
+            tipo_cambio:
+              $ref: '#/components/schemas/TipoCambio'
+    Ciudad:
+      type: object
+      properties:
+        ciudad:
+          type: integer
+        nombre:
+          type: string
+        pais:
+          type: string
+    CiudadListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ciudad'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    TipoProducto:
+      type: object
+      properties:
+        tipo_producto:
+          type: integer
+        nombre:
+          type: string
+    TipoProductoListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoProducto'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Producto:
+      type: object
+      properties:
+        producto:
+          type: integer
+        nombre:
+          type: string
+        tipo_producto:
+          type: integer
+    ProductoListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Producto'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Tarifa:
+      type: object
+      properties:
+        producto:
+          type: integer
+        ciudad:
+          type: integer
+        monto:
+          type: number
+    ClienteWrite:
+      type: object
+      required: [nombres, apellidos, direccion, pais, ciudad]
+      properties:
+        nombres:
+          type: string
+          maxLength: 45
+        apellidos:
+          type: string
+          maxLength: 45
+        correo:
+          type: string
+          nullable: true
+        direccion:
+          type: string
+          maxLength: 150
+        cui:
+          type: string
+          nullable: true
+        nit:
+          type: string
+          nullable: true
+        codigo_postal:
+          type: string
+          nullable: true
+        telefono:
+          type: string
+          nullable: true
+        pais:
+          type: string
+          minLength: 2
+          maxLength: 2
+        ciudad:
+          type: integer
+        inactivo:
+          type: boolean
+    Cliente:
+      allOf:
+        - $ref: '#/components/schemas/ClienteWrite'
+        - type: object
+          properties:
+            cliente:
+              type: integer
+            pais_nombre:
+              type: string
+              nullable: true
+            ciudad_nombre:
+              type: string
+              nullable: true
+    ClienteResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Cliente'
+    ClienteListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cliente'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    EmbarqueWrite:
+      type: object
+      required: [descripcion]
+      properties:
+        descripcion:
+          type: string
+          maxLength: 2000
+    Embarque:
+      type: object
+      properties:
+        embarque:
+          type: integer
+        descripcion:
+          type: string
+        estado:
+          type: integer
+          description: 0 abierto, 1 cerrado
+        usuario:
+          type: string
+          nullable: true
+        cant_consolidados:
+          type: integer
+        cant_ordenes:
+          type: integer
+    EmbarqueResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Embarque'
+    EmbarqueListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Embarque'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ParteOrden:
+      type: object
+      required: [nombres, apellidos, ciudad, direccion]
+      properties:
+        id:
+          type: integer
+          nullable: true
+          description: Si viene, actualiza ese cliente; si no, lo crea
+        nombres:
+          type: string
+        apellidos:
+          type: string
+        ciudad:
+          type: integer
+        direccion:
+          type: string
+        correo:
+          type: string
+          nullable: true
+        telefono:
+          type: string
+          nullable: true
+    OrdenWrite:
+      type: object
+      required: [origen, destino]
+      properties:
+        origen:
+          $ref: '#/components/schemas/ParteOrden'
+        destino:
+          $ref: '#/components/schemas/ParteOrden'
+        embarque:
+          type: integer
+          nullable: true
+          description: Solo un embarque con estado 0
+        cobro_destino:
+          type: boolean
+    Orden:
+      type: object
+      properties:
+        orden:
+          type: integer
+        anio:
+          type: integer
+        origen:
+          type: string
+        destino:
+          type: string
+        estado:
+          type: integer
+          description: 0 iniciada, 1 completada, 9 cancelada
+        ciudad_origen:
+          type: integer
+        ciudad_destino:
+          type: integer
+        cliente_origen:
+          type: integer
+        cliente_destino:
+          type: integer
+        embarque:
+          type: integer
+          nullable: true
+        cobro_origen_destino:
+          type: integer
+        origen_nombres:
+          type: string
+        origen_apellidos:
+          type: string
+        destino_nombres:
+          type: string
+        destino_apellidos:
+          type: string
+        origen_cliente:
+          $ref: '#/components/schemas/Cliente'
+        destino_cliente:
+          $ref: '#/components/schemas/Cliente'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+    OrdenResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Orden'
+    OrdenListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Orden'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ItemWrite:
+      type: object
+      required: [tipo_producto, producto, tarifa, valor_declarado, peso, largo, ancho, alto, descripcion]
+      properties:
+        tipo_producto:
+          type: integer
+        producto:
+          type: integer
+        moneda_tarifa:
+          type: integer
+          description: 1 quetzales; otro valor se trata como dólares
+        tarifa:
+          type: number
+        moneda:
+          type: integer
+          description: 1 quetzales; otro valor se trata como dólares
+        valor_declarado:
+          type: number
+        peso:
+          type: number
+        largo:
+          type: number
+        ancho:
+          type: number
+        alto:
+          type: number
+        unidad_medida:
+          type: string
+          description: Se almacena en pulgadas (`in`)
+        descripcion:
+          type: string
+        envios_domesticos:
+          type: number
+    Item:
+      type: object
+      properties:
+        detalle:
+          type: integer
+        orden:
+          type: integer
+        tipo_producto:
+          type: integer
+        producto:
+          type: integer
+        nombre_tipo:
+          type: string
+          nullable: true
+        nombre_producto:
+          type: string
+          nullable: true
+        tarifa:
+          type: number
+        moneda_tarifa:
+          type: integer
+        valor_declarado:
+          type: number
+        moneda:
+          type: integer
+        peso:
+          type: number
+        peso_volumetrico:
+          type: number
+        largo:
+          type: number
+        ancho:
+          type: number
+        alto:
+          type: number
+        unidad_medida:
+          type: string
+        descripcion:
+          type: string
+        envios_domesticos:
+          type: number
+        cambio:
+          type: number
+    ItemResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Item'
+security:
+  - bearerAuth: []

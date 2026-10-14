@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\PasswordHasher;
-use App\Models\TipoCambioModel;
 use App\Models\UserModel;
 use App\Services\AuthService;
 
@@ -51,32 +50,10 @@ class Auth extends BaseController
             return redirect()->to(site_url('login'));
         }
 
-        $cambio = '0.00';
-        $titulo = 'Tipo de cambio';
-        $alerta = 'color primary';
-
-        try {
-            $cambios = model(TipoCambioModel::class);
-            $fresco  = service('banguat')->consultar();
-            if ($fresco !== null) {
-                $cambios->registrar($fresco, (int) $user->usuario);
-                $cambio = $fresco['cambio'];
-                $titulo = 'Vigente!';
-            } else {
-                $row = $cambios->latest();
-                if ($row !== null && isset($row->cambio)) {
-                    $cambio = (string) $row->cambio;
-                    $titulo = 'Vigente!';
-                } else {
-                    $titulo = 'Sin tipo de cambio';
-                    $alerta = 'color danger';
-                }
-            }
-        } catch (\Throwable $e) {
-            log_message('error', 'No se pudo leer cla_tipo_cambio: {msg}', ['msg' => $e->getMessage()]);
-            $titulo = 'Sin tipo de cambio';
-            $alerta = 'color danger';
-        }
+        $delDia = service('tipoCambio')->delDia((int) $user->usuario);
+        $cambio = $delDia['cambio'];
+        $titulo = $delDia['titulo'];
+        $alerta = $delDia['alerta'];
 
         $auth->establishSession($user, $cambio);
         session()->setFlashdata('noti_titulo', $titulo);
