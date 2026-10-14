@@ -1,6 +1,6 @@
 # seleste-express
 
-<<< PENDIENTE >>> Descripción del proyecto en una línea.
+Sistema de encomiendas: guías, seguimiento, embarques y consolidados. La guía de uso está en `README.md`.
 
 > Las reglas personales viven en `~/.claude/CLAUDE.md` (Claude Code) y en las
 > User Rules de Cursor. Este archivo solo contiene lo **específico de este repo**
@@ -9,30 +9,25 @@
 ## Stack
 
 - Stack detectado: php
-- Codeigniter 3 y 4
-- PHP 5 y 8
+- CodeIgniter 4
+- PHP 8.2+
 - MySQL / MariaDB
 
 ## Estructura
 
-- `index.php` (raíz): front controller de CI3.
-- `system/`: core de CodeIgniter 3, no se modifica.
-- `application/`: código de la aplicación (CI3). `controllers/`, `models/` y `views/` se organizan en los mismos módulos:
-  - `core/`: seguridad y administración (usuarios, roles, personas, cliente). Tablas `seg_*`.
-  - `cla/`: catálogos (países, ciudades, productos, tipo de producto, tarifas, tipo de cambio). Tablas `cla_*`.
-  - `neg/`: negocio (órdenes, embarques, seguimiento/consolidados, clientes, reportes). Tablas `neg_*`.
-  - `home/Init.php` y `Login.php`: login, sesión y actualización del tipo de cambio (WS Banguat).
-- `application/views/layout/`: plantilla base (`content.php` + head, header, menu, sidebar, footer).
-- `application/helpers/`: `validacion_usuario` (`hay_usuario()`), `fechas`, `notificacion`.
-- `application/libraries/`: `Usuarios`, `Nusoap_library` y NuSOAP.
-- `public/assets/`: CSS, JS y librerías del tema admin (Bootstrap 4).
-- `public/docs/script.sql`: esquema de la base de datos.
+- `spark` y `app/`: aplicación CodeIgniter 4. Módulos en `app/Controllers`, `app/Models` y `app/Views`:
+  - `Core`: personas, roles y usuarios. Tablas `seg_*`.
+  - `Cla`: países, ciudades, productos, tipos y tarifas. Tablas `cla_*`.
+  - `Neg`: clientes, embarques, guías, seguimiento, consolidados y PDF. Tablas `neg_*`.
+- `public/`: document root (`index.php`, assets Beagle en `public/assets`, scripts en `public/js`).
+- `index.php` y `router.php` en la raíz solo reenvían a `public/` si el servidor no usa esa carpeta como document root.
+- `docs/script.sql`: esquema de la base de datos. No se publica.
 
 ## Comandos
 
 - Build: `composer install`
-- Tests: `./vendor/bin/phpunit`
-- Run local: `php -S localhost:8000 -t public`
+- Tests: `./vendor/bin/phpunit --no-coverage`
+- Run local: `php spark serve --port 8080` (host = `app.baseURL`, hoy `http://localhost:8080/`).
 - <<< PENDIENTE >>> otros comandos críticos (migraciones, scripts, etc.)
 
 ## Decisiones de arquitectura / didácticas

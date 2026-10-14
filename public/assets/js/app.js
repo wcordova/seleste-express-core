@@ -60,16 +60,24 @@ var App = (function () {
 
   // Refresh scroller
   function updateScroller(ps_object){
-    ps_object.update();
+    if (ps_object) {
+      ps_object.update();
+    }
   }
 
   // Destroy scroller
   function destroyScroller(ps_object){
-    ps_object.destroy();
+    if (ps_object) {
+      ps_object.destroy();
+    }
   }
 
   // Initialize scroller
+  // El layout no trae todos los paneles de Beagle (chat, todo): sin elemento, PerfectScrollbar lanza y corta App.init().
   function initScroller(domObject) {
+    if (!domObject || !domObject[0]) {
+      return null;
+    }
     return new PerfectScrollbar(domObject[0], {
       wheelPropagation: false
     });
@@ -120,9 +128,11 @@ var App = (function () {
         var title = $("> span", _self).text();
                
         $(_self).attr({
+          'data-bs-toggle': 'tooltip',
           'data-toggle': 'tooltip',
+          'data-bs-placement': 'right',
           'data-placement': 'right',
-          'title': title          
+          'title': title
         });
 
         $(_self).tooltip({
@@ -495,7 +505,7 @@ var App = (function () {
     });
 
     /*Update scrollbar when click on a tab*/
-    $('a[data-toggle="tab"]', rightSidebar).on('shown.bs.tab', function (e) {
+    $('a[data-bs-toggle="tab"], a[data-toggle="tab"]', rightSidebar).on('shown.bs.tab', function (e) {
       updateScroller(ps_chat_scroll);
       updateScroller(ps_todo_scroll);
       updateScroller(ps_settings_scroll);
@@ -759,10 +769,10 @@ var App = (function () {
       });
 
       /*Tooltips*/
-        $('[data-toggle="tooltip"]').tooltip();
+        $('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').tooltip();
       
       /*Popover*/
-        $('[data-toggle="popover"]').popover();
+        $('[data-bs-toggle="popover"], [data-toggle="popover"]').popover();
 
       /*Bootstrap modal scroll top fix*/
         $('.modal').on('show.bs.modal', function(){

@@ -1,0 +1,109 @@
+/* Ajustes de Bootstrap 5 sobre el tema Beagle.
+   El shell (menú y barra) sigue en app.css. Aquí se actualiza el contenido. */
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.float-right,
+.float-end {
+    float: right !important;
+}
+
+.float-left,
+.float-start {
+    float: left !important;
+}
+
+.text-right,
+.text-end {
+    text-align: right !important;
+}
+
+.text-left,
+.text-start {
+    text-align: left !important;
+}
+
+.sr-only,
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.pl-0,
+.ps-0 {
+    padding-left: 0 !important;
+}
+
+body:not(.be-splash-screen) .be-content {
+    background-color: #f4f6f9;
+}
+
+.be-content .card,
+.splash-container .card {
+    border: 1px solid rgba(18, 38, 63, 0.08);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 1rem rgba(18, 38, 63, 0.06);
+}
+
+.be-content .card-header {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(18, 38, 63, 0.08);
+    font-weight: 600;
+}
+
+.be-content .btn,
+.splash-container .btn {
+    border-radius: 0.375rem;
+}
+
+.be-content .form-control,
+.be-content .custom-select,
+.be-content .form-select,
+.splash-container .form-control {
+    border-radius: 0.375rem;
+}
+
+.be-content .form-control:focus,
+.splash-container .form-control:focus {
+    border-color: #4285f4;
+    box-shadow: 0 0 0 0.2rem rgba(66, 133, 244, 0.25);
+}
+
+.be-content .table {
+    background-color: #fff;
+}
+
+.be-content .table thead th {
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #6c757d;
+    border-bottom-width: 1px;
+}
+
+.be-content .badge {
+    font-weight: 500;
+}
+
+.be-content .form-check,
+.splash-container .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-right: 1rem;
+    min-height: 1.5rem;
+}
+
+.be-content .form-check-input,
+.splash-container .form-check-input {
+    margin-top: 0;
+}

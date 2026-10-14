@@ -1,0 +1,12 @@
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/perfect-scrollbar/css/perfect-scrollbar.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/material-design-icons/css/material-design-iconic-font.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/datatables/datatables.net-bs4/css/dataTables.bootstrap4.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/datatables/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/mprogress/css/mprogress.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/select2/css/select2.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/datetimepicker/css/bootstrap-datetimepicker.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/bootstrap-slider/css/bootstrap-slider.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/jquery.gritter/css/jquery.gritter.css'), 'attr') ?>"/>
+<link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/bootstrap5/css/bootstrap.min.css'), 'attr') ?>"/>
+<link rel="stylesheet" href="<?= esc(assets_url('css/app.css'), 'attr') ?>" type="text/css"/>
+<link rel="stylesheet" href="<?= esc(assets_url('css/seleste.css'), 'attr') ?>" type="text/css"/>
