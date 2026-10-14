@@ -60,16 +60,24 @@ var App = (function () {
 
   // Refresh scroller
   function updateScroller(ps_object){
-    ps_object.update();
+    if (ps_object) {
+      ps_object.update();
+    }
   }
 
   // Destroy scroller
   function destroyScroller(ps_object){
-    ps_object.destroy();
+    if (ps_object) {
+      ps_object.destroy();
+    }
   }
 
   // Initialize scroller
+  // El layout no trae todos los paneles de Beagle (chat, todo): sin elemento, PerfectScrollbar lanza y corta App.init().
   function initScroller(domObject) {
+    if (!domObject || !domObject[0]) {
+      return null;
+    }
     return new PerfectScrollbar(domObject[0], {
       wheelPropagation: false
     });
