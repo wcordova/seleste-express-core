@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\ApiController;
 use App\Models\OrdenModel;
+use App\Services\OrdenPdfService;
 
 class Ordenes extends ApiController
 {
@@ -124,7 +125,8 @@ class Ordenes extends ApiController
 
     public function pdf($id = 0)
     {
-        $pdf = service('ordenPdf')->render((int) $id, 1);
+        $tipo = $this->request->getGet('formato') === 'etiqueta' ? OrdenPdfService::ETIQUETA : OrdenPdfService::GUIA;
+        $pdf  = service('ordenPdf')->render((int) $id, $tipo);
         if ($pdf === null) {
             return $this->fail('La orden no existe.', 404);
         }

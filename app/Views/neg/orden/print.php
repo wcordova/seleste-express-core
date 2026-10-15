@@ -1,14 +1,11 @@
 <?php
-$conPrecios = (int) $tipo > 0;
-$dinero     = static fn (int $moneda, float $monto): string => ($moneda === 0 ? '$' : 'Q') . number_format($monto, 2);
-$libras     = static fn (float $peso): string => number_format($peso, 2) . ' lb';
-$lineas     = static fn (object $c): array => array_values(array_filter([
+$libras = static fn (float $peso): string => number_format($peso, 2) . ' lb';
+$lineas = static fn (object $c): array => array_values(array_filter([
     trim($c->nombres . ' ' . $c->apellidos),
     (string) $c->telefono,
     (string) $c->direccion1,
     trim($c->ciudad_nombre . ', ' . $c->pais_nombre, ', '),
 ], static fn (string $l): bool => $l !== ''));
-$total   = 0.0;
 $cobrado = 0.0;
 ?>
 <!DOCTYPE html>
@@ -70,45 +67,31 @@ $cobrado = 0.0;
 				$peso    = (float) $row->peso;
 				$vol     = (float) $row->peso_volumetrico;
 				$base    = max($peso, $vol);
-				$importe = (float) $row->tarifa * $base;
-				$total   += $importe;
 				$cobrado += $base;
 				?>
 				<tr class="item">
-					<td<?= $conPrecios ? '' : ' colspan="2"' ?>>
+					<td colspan="2">
 						<b><?= esc($row->nombre_tipo . ' - ' . $row->nombre_producto) ?></b>
 						<?php if ((string) $row->descripcion !== '') : ?>
 							<div class="chico"><?= esc((string) $row->descripcion) ?></div>
 						<?php endif; ?>
 						<div class="chico">
 							<?= esc($libras($peso)) ?> · vol. <?= esc($libras($vol)) ?>
-							<?php if ($conPrecios) : ?>
-								<br>Valor decl. <?= esc($dinero((int) $row->moneda, (float) $row->valor_declarado)) ?>
-							<?php endif; ?>
 						</div>
 					</td>
-					<?php if ($conPrecios) : ?>
-						<td class="derecha"><?= esc($dinero((int) $row->moneda_tarifa, $importe)) ?></td>
-					<?php endif; ?>
 				</tr>
 			<?php endforeach; ?>
 			<tr class="total peso">
 				<td>Peso cobrado</td>
 				<td class="derecha"><?= esc($libras($cobrado)) ?></td>
 			</tr>
-			<?php if ($conPrecios) : ?>
-				<tr class="total">
-					<td>TOTAL</td>
-					<td class="derecha">$<?= esc(number_format($total, 2)) ?></td>
-				</tr>
-			<?php endif; ?>
 		</table>
 
 		<div class="separador"></div>
 		<div class="bloque">
 			<div class="etiqueta">PAGO</div>
 			<?php if ((int) $datosOrden->cobro_origen_destino === 1) : ?>
-				<b>Se paga en destino<?= $conPrecios ? ': $' . esc(number_format($total, 2)) : '' ?></b>
+				<b>Se paga en destino</b>
 			<?php else : ?>
 				<b>Pagada en origen</b>
 			<?php endif; ?>

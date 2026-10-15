@@ -5,15 +5,23 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\ClienteModel;
+use App\Models\EmbarqueModel;
 use App\Models\OrdenModel;
 use Dompdf\Dompdf;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 
 /**
  * PDF de la guía. Lo usan la pantalla web (Neg\Reporte) y GET /api/v1/ordenes/{id}/pdf.
+ * Tipo 0: etiqueta térmica sin precios. Tipo 1: guía tamaño carta con detalle y precios.
  */
 class OrdenPdfService
 {
+    public const ETIQUETA = 0;
+    public const GUIA     = 1;
+
+    /** Ancho y alto de la etiqueta de la impresora térmica portátil, en puntos. */
+    private const PAPEL_ETIQUETA = [0, 0, 141, 200 * 2.8346];
+
     public function __construct(
         private readonly OrdenModel $ordenes,
         private readonly ClienteModel $clientes,
@@ -34,25 +42,27 @@ class OrdenPdfService
         $generator = new BarcodeGeneratorPNG();
         $de        = $this->clientes->ficha((int) $row->cliente_origen) ?? $this->clienteVacio();
         $para      = $this->clientes->ficha((int) $row->cliente_destino) ?? $this->clienteVacio();
-        $html      = view('neg/orden/print', [
+        $guia      = $tipo === self::GUIA;
+        $embarque  = (int) $row->embarque > 0 ? model(EmbarqueModel::class)->find((int) $row->embarque) : null;
+        $html      = view($guia ? 'neg/orden/guia' : 'neg/orden/print', [
             'orden'      => $orden,
             'datosOrden' => $row,
             'de'         => $de,
             'para'       => $para,
             'detalle'    => $this->ordenes->detalle($orden),
+            'embarque'   => $embarque,
             'barCode'    => base64_encode($generator->getBarcode($codigo, $generator::TYPE_CODE_128)),
             'codigo'     => $codigo,
-            'tipo'       => $tipo,
         ]);
 
         $dompdf = new Dompdf();
-        $dompdf->setPaper([0, 0, 141, 200 * 2.8346]);
+        $dompdf->setPaper($guia ? 'letter' : self::PAPEL_ETIQUETA);
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->render();
 
         return [
             'body'     => $dompdf->output(),
-            'filename' => 'Orden #' . $orden . '.pdf',
+            'filename' => ($guia ? 'Guía #' : 'Etiqueta #') . $orden . '.pdf',
         ];
     }
 
@@ -62,6 +72,8 @@ class OrdenPdfService
             'nombres'       => '',
             'apellidos'     => '',
             'telefono'      => '',
+            'correo'        => '',
+            'nit'           => '',
             'direccion1'    => '',
             'ciudad_nombre' => '',
             'pais_nombre'   => '',

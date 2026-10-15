@@ -660,11 +660,20 @@ paths:
     get:
       tags: [Ordenes]
       summary: PDF de la guía
-      description: Mismo documento que la web (`Neg\Reporte`).
+      description: |
+        Mismo documento que la web (`Neg\Reporte`). Por defecto la guía tamaño carta con detalle y precios;
+        con `formato=etiqueta`, la etiqueta térmica de 50 mm sin precios para la impresora portátil.
       security:
         - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/Id'
+        - name: formato
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [guia, etiqueta]
+            default: guia
       responses:
         '200':
           description: application/pdf

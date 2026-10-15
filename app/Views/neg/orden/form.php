@@ -397,10 +397,20 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
                                     <a class="btn btn-secondary" href="<?= esc(site_url('neg/orden/form/' . $id . '?paso=2'), 'attr') ?>"><i class="mdi mdi-arrow-left"></i> Anterior</a>
                                     <div class="d-flex gap-2">
-                                        <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id), 'attr') ?>" title="Sin precios, para pegar en el paquete"><i class="mdi mdi-label"></i> Etiqueta</a>
-                                        <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id . '/1'), 'attr') ?>" title="Con precios, para el cliente"><i class="mdi mdi-print"></i> Imprimir guía</a>
+                                        <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id), 'attr') ?>" title="Térmica de 50 mm sin precios, para la impresora portátil"><i class="mdi mdi-label"></i> Etiqueta</a>
+                                        <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id . '/1'), 'attr') ?>" title="Tamaño carta con detalle y precios, para compartir"><i class="mdi mdi-file-text"></i> Guía (carta)</a>
                                         <?php if ($iniciada): ?>
-                                            <form class="d-inline" method="post" action="<?= esc(site_url('neg/orden/' . $id . '/completar'), 'attr') ?>" onsubmit="return confirm('¿Completar la guía #<?= esc((string) $id, 'js') ?>? Después ya no se podrá editar.');">
+                                            <?php
+                                            $confirmarHtml = '<p class="mb-2">' . esc(trim(($origen->nombres ?? '') . ' ' . ($origen->apellidos ?? ''))) . ' → ' . esc(trim(($destino->nombres ?? '') . ' ' . ($destino->apellidos ?? ''))) . '</p>'
+                                                . '<p class="mb-2">' . count($lineas) . (count($lineas) === 1 ? ' ítem' : ' ítems') . ' · <b>' . esc($dinero($total)) . '</b> · ' . ((int) $orden->cobro_origen_destino === 1 ? 'se paga en destino' : 'pagada en origen') . '</p>'
+                                                . '<p class="text-muted mb-0">Después de completarla ya no se podrá editar.</p>';
+                                            ?>
+                                            <form class="d-inline" method="post" action="<?= esc(site_url('neg/orden/' . $id . '/completar'), 'attr') ?>"
+                                                  data-confirmar="Después de completarla ya no se podrá editar."
+                                                  data-confirmar-titulo="¿Completar la guía #<?= esc((string) $id, 'attr') ?>?"
+                                                  data-confirmar-html="<?= esc($confirmarHtml, 'attr') ?>"
+                                                  data-confirmar-boton="Sí, completar"
+                                                  data-confirmar-tipo="positivo">
                                                 <?= csrf_field() ?>
                                                 <button class="btn btn-success" type="submit" <?= $lineas === [] ? 'disabled' : '' ?>><i class="mdi mdi-check-all"></i> Completar guía</button>
                                             </form>

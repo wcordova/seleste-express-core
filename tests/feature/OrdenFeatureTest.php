@@ -110,18 +110,27 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $resumen->assertSee('Miami, Estados Unidos');
         $resumen->assertSee('<th class="text-end fs-5">$ 22.00</th>', null);
         $resumen->assertSee('Embarque E7');
+        $resumen->assertSee('data-confirmar-titulo="¿Completar la guía #' . $orden->orden . '?"', null);
+        $resumen->assertSee('1 ítem · &lt;b&gt;$ 22.00&lt;/b&gt;', null);
 
-        $guia = view('neg/orden/print', [
-            'orden' => $orden->orden, 'datosOrden' => $orden, 'codigo' => 'GT-X', 'barCode' => '', 'tipo' => 1,
+        $datos = [
+            'orden' => $orden->orden, 'datosOrden' => $orden, 'codigo' => 'GT-X', 'barCode' => '', 'embarque' => null,
             'de' => model(ClienteModel::class)->ficha((int) $orden->cliente_origen),
             'para' => model(ClienteModel::class)->ficha((int) $orden->cliente_destino),
             'detalle' => model(OrdenModel::class)->detalle((int) $orden->orden),
-        ]);
-        $this->assertStringContainsString('Se paga en destino: $22.00', $guia);
-        $this->assertStringContainsString('11.00 lb', $guia);
-        $pdf = $this->withSession($this->admin())->get('neg/reportes/printOrden/' . $orden->orden . '/1');
+        ];
+        $guia = view('neg/orden/guia', $datos);
+        $this->assertStringContainsString('El destinatario paga $22.00 al recibir.', $guia);
+        $this->assertStringContainsString('10 × 10 × 14 in', $guia);
+        $etiqueta = view('neg/orden/print', $datos);
+        $this->assertStringContainsString('11.00 lb', $etiqueta);
+        $this->assertStringNotContainsString('$', $etiqueta);
+
+        $pdf = $this->withSession($this->admin())->get('neg/reportes/printOrden/' . $orden->orden);
         $pdf->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringContainsString('/MediaBox [0.000 0.000 141.000 566.920]', $pdf->getBody());
+        $pdf = $this->withSession($this->admin())->get('neg/reportes/printOrden/' . $orden->orden . '/1');
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 792.000]', $pdf->getBody());
 
         $tarifa = $this->withSession($this->admin())->get('neg/orden/tarifa/' . $geo['producto'] . '/' . $geo['us']);
         $tarifa->assertOK();
