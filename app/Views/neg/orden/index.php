@@ -3,6 +3,7 @@
     <div class="card card-table">
         <div class="card-header">Guías iniciadas y completadas
             <a class="btn btn-space btn-primary" href="<?= esc(site_url('neg/orden/form'), 'attr') ?>"><i class="mdi mdi-collection-plus"></i> Nueva Órden</a>
+            <span class="card-subtitle">Las guías que ya salieron están en <a href="<?= esc(site_url('neg/orden/completadas'), 'attr') ?>">Completadas</a>.</span>
         </div>
         <div class="card-body">
             <table class="table table-striped table-hover table-fw-widget">

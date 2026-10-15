@@ -38,13 +38,45 @@ class OrdenModel extends Model
     protected $skipValidation = true;
 
     /**
-     * Guías iniciadas y completadas (estados 0 y 1), sin una consulta por fila.
+     * Guías en trabajo: iniciadas y completadas que aún no salen (tracking NULL).
      *
      * @return list<object>
      */
     public function iniciadas(): array
     {
-        return $this->listado([0, 1]);
+        return $this->base()
+            ->groupStart()
+                ->where('o.estado', self::INICIADA)
+                ->orGroupStart()
+                    ->where('o.estado', self::COMPLETADA)
+                    ->where('o.tracking', null)
+                ->groupEnd()
+            ->groupEnd()
+            ->orderBy('o.orden', 'DESC')->get()->getResult();
+    }
+
+    /**
+     * Guías completadas en cualquier punto del envío.
+     *
+     * @param bool|null $consolidadas true solo consolidadas, false solo sueltas, null todas
+     * @param int|null  $tracking     0 sin enviar, 1-3 tracking, null todos
+     * @return list<object>
+     */
+    public function completadas(?bool $consolidadas = null, ?int $tracking = null): array
+    {
+        $builder = $this->base()->where('o.estado', self::COMPLETADA);
+        if ($consolidadas === true) {
+            $builder->where('o.consolidado IS NOT NULL', null, false);
+        } elseif ($consolidadas === false) {
+            $builder->where('o.consolidado', null);
+        }
+        if ($tracking === 0) {
+            $builder->where('o.tracking', null);
+        } elseif ($tracking !== null) {
+            $builder->where('o.tracking', $tracking);
+        }
+
+        return $builder->orderBy('o.orden', 'DESC')->get()->getResult();
     }
 
     /**
@@ -95,17 +127,7 @@ class OrdenModel extends Model
      */
     private function listado(array $estados, ?int $tracking = null, bool $sinTracking = false, bool $sinConsolidado = false): array
     {
-        $builder = $this->db->table($this->table . ' o')
-            ->select(
-                'o.orden, o.anio, o.origen, o.destino, o.estado, o.tracking, o.consolidado, o.ciudad_origen, o.ciudad_destino, '
-                . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
-                . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos, '
-                . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
-            )
-            ->join('neg_cliente co', 'co.cliente = o.cliente_origen', 'left')
-            ->join('neg_cliente cd', 'cd.cliente = o.cliente_destino', 'left')
-            ->join('cla_ciudades cio', 'cio.ciudad = o.ciudad_origen', 'left')
-            ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left');
+        $builder = $this->base();
 
         if ($estados !== []) {
             $builder->whereIn('o.estado', $estados);
@@ -120,6 +142,21 @@ class OrdenModel extends Model
         }
 
         return $builder->orderBy('o.orden', 'DESC')->get()->getResult();
+    }
+
+    private function base(): \CodeIgniter\Database\BaseBuilder
+    {
+        return $this->db->table($this->table . ' o')
+            ->select(
+                'o.orden, o.anio, o.origen, o.destino, o.estado, o.tracking, o.consolidado, o.ciudad_origen, o.ciudad_destino, '
+                . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
+                . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos, '
+                . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
+            )
+            ->join('neg_cliente co', 'co.cliente = o.cliente_origen', 'left')
+            ->join('neg_cliente cd', 'cd.cliente = o.cliente_destino', 'left')
+            ->join('cla_ciudades cio', 'cio.ciudad = o.ciudad_origen', 'left')
+            ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left');
     }
 
     public function ficha(int $orden): ?object

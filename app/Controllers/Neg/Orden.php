@@ -20,6 +20,22 @@ class Orden extends NegController
         ], 'ord');
     }
 
+    public function completadas()
+    {
+        $tipo   = (string) $this->request->getGet('tipo');
+        $envio  = (string) $this->request->getGet('envio');
+        $grupos = ['consolidadas' => true, 'solas' => false];
+        $envios = ['sin' => 0, 'enviada' => OrdenModel::TRACKING_ENVIADA, 'recibida' => OrdenModel::TRACKING_RECIBIDA, 'finalizada' => OrdenModel::TRACKING_FINALIZADA];
+        $tipo   = array_key_exists($tipo, $grupos) ? $tipo : '';
+        $envio  = array_key_exists($envio, $envios) ? $envio : '';
+
+        return $this->shell('Ordenes de Envío', 'ordcom', 'neg/orden/completadas', [
+            'resultados' => model(OrdenModel::class)->completadas($grupos[$tipo] ?? null, $envios[$envio] ?? null),
+            'tipo'       => $tipo,
+            'envio'      => $envio,
+        ], 'ord');
+    }
+
     public function form($orden = 0)
     {
         $id   = (int) $orden;

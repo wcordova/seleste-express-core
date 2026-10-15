@@ -214,6 +214,25 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
         $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
     }
 
+    public function testListadosDeIniciadasYCompletadas(): void
+    {
+        $iniciada   = $this->orden(OrdenModel::INICIADA);
+        $sinEnviar  = $this->orden(OrdenModel::COMPLETADA);
+        $finalizada = $this->orden(OrdenModel::COMPLETADA);
+        $this->db->table('neg_orden')->where('orden', $finalizada)->update(['tracking' => OrdenModel::TRACKING_FINALIZADA]);
+        $consolidada = $this->orden(OrdenModel::COMPLETADA);
+        $this->consolidadoCon($consolidada);
+
+        $ids = fn (string $url): array => array_map('intval', preg_match_all('/<td class="fw-bold">#(\d+)<\/td>/', $this->withSession($this->admin())->get($url)->getBody(), $m) ? $m[1] : []);
+
+        $this->assertEqualsCanonicalizing([$iniciada, $sinEnviar, $consolidada], $ids('neg/orden'));
+        $this->assertEqualsCanonicalizing([$sinEnviar, $finalizada, $consolidada], $ids('neg/orden/completadas'));
+        $this->assertSame([$consolidada], $ids('neg/orden/completadas?tipo=consolidadas'));
+        $this->assertEqualsCanonicalizing([$sinEnviar, $finalizada], $ids('neg/orden/completadas?tipo=solas'));
+        $this->assertSame([$finalizada], $ids('neg/orden/completadas?tipo=solas&envio=finalizada'));
+        $this->assertSame([], $ids('neg/orden/completadas?tipo=consolidadas&envio=finalizada'));
+    }
+
     public function testConsolidadoVacioNoSeEnvia(): void
     {
         $token = $this->tokenFrom('neg/seguimiento/consolidadoInicializado');
