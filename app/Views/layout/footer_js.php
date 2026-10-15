@@ -43,6 +43,14 @@
         prettyPrint();
         App.dataTables();
         App.masks();
+
+        $('.be-toggle-left-sidebar').on('click', function(e) {
+            e.preventDefault();
+            var collapsed = $('.be-wrapper').hasClass('be-collapsible-sidebar-collapsed');
+            if (window.localStorage) {
+                localStorage.setItem('seleste.sidebar', collapsed ? 'collapsed' : 'expanded');
+            }
+        });
     });
 </script>
 <?php

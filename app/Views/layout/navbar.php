@@ -1,7 +1,15 @@
-<?php $nombre = (string) session('nombre'); ?>
+<?php
+$nombre = (string) session('nombre');
+$titulo = (string) ($title ?? '');
+?>
 <nav class="navbar navbar-expand fixed-top be-top-header">
     <div class="container-fluid">
-        <div class="be-navbar-header"><a class="navbar-brand" href="<?= site_url('dashboard') ?>"></a>
+        <div class="be-navbar-header">
+            <a class="navbar-brand seleste-brand" href="<?= site_url('dashboard') ?>" title="SelesteExpress">
+                <img class="seleste-brand-mark" src="<?= esc(assets_url('img/logo-seleste.svg'), 'attr') ?>" alt="" width="34" height="34">
+                <span class="seleste-brand-name">Seleste<strong>Express</strong></span>
+            </a>
+            <a class="be-toggle-left-sidebar" href="#" role="button" title="Mostrar/ocultar menú" aria-label="Mostrar u ocultar el menú lateral"><span class="icon mdi mdi-menu"></span></a>
         </div>
         <div class="be-right-navbar">
             <ul class="nav navbar-nav float-end be-user-nav">
@@ -14,7 +22,7 @@
                     </div>
                 </li>
             </ul>
-            <div class="page-title"><span>Dashboard</span></div>
+            <div class="page-title"><span><?= esc($titulo !== '' ? $titulo : 'Inicio') ?></span></div>
             <ul class="nav navbar-nav float-end be-icons-nav">
                 <li class="nav-item dropdown"><a class="nav-link be-toggle-right-sidebar" href="#" role="button" aria-expanded="false"><span class="icon mdi mdi-settings"></span></a></li>
             </ul>

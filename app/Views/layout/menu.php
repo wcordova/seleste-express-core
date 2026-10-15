@@ -4,7 +4,7 @@ $menu     = $menu ?? '';
 $sub_menu = $sub_menu ?? '';
 ?>
 <div class="be-left-sidebar">
-    <div class="left-sidebar-wrapper"><a class="left-sidebar-toggle" href="#">Dashboard</a>
+    <div class="left-sidebar-wrapper"><a class="left-sidebar-toggle" href="#">Menú</a>
         <div class="left-sidebar-spacer">
             <div class="left-sidebar-scroll">
                 <div class="left-sidebar-content">

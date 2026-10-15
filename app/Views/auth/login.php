@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <link rel="shortcut icon" href="<?= esc(assets_url('img/logo-s.png'), 'attr') ?>">
+  <link rel="icon" type="image/svg+xml" href="<?= esc(assets_url('img/logo-seleste.svg'), 'attr') ?>">
   <title>Seleste Express | Inicio de Sesión</title>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/perfect-scrollbar/css/perfect-scrollbar.css'), 'attr') ?>"/>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/material-design-icons/css/material-design-iconic-font.min.css'), 'attr') ?>"/>
