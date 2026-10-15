@@ -62,7 +62,7 @@ class Consolidado extends NegController
         return $this->shell('Consolidado #' . $row->consolidado, 'init', 'neg/seguimiento/consolidado_form', [
             'row'        => $row,
             'embarques'  => model(EmbarqueModel::class)->where('estado', 0)->orderBy('embarque', 'ASC')->findAll(),
-            'disponibles'=> model(OrdenModel::class)->porEstados([1]),
+            'disponibles'=> model(OrdenModel::class)->porEstados([OrdenModel::COMPLETADA], null, false, true),
             'asignadas'  => model(ConsolidadoModel::class)->asignadas((int) $row->consolidado),
         ], 'con');
     }
@@ -93,11 +93,13 @@ class Consolidado extends NegController
         $id    = (int) $consolidado;
         $orden = (int) $this->request->getPost('orden');
         $guia  = $orden > 0 ? model(OrdenModel::class)->ficha($orden) : null;
-        if ($this->fila($id) === null || $guia === null || (int) $guia->estado !== 1) {
+        if ($this->fila($id) === null || $guia === null || (int) $guia->estado !== OrdenModel::COMPLETADA || OrdenModel::consolidadoDe($guia) !== null) {
             return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id))->with('eerror', 'Error en asignación de guia');
         }
 
-        model(ConsolidadoModel::class)->asignar($id, $orden, $this->actor());
+        if (! model(ConsolidadoModel::class)->asignar($id, $orden, $this->actor())) {
+            return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id))->with('eerror', 'Error en asignación de guia');
+        }
 
         return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id))->with('eok', 'Guia asignada correcctamente');
     }
@@ -105,7 +107,7 @@ class Consolidado extends NegController
     public function quitar($consolidado = 0)
     {
         $id = (int) $consolidado;
-        model(ConsolidadoModel::class)->quitar($id, (int) $this->request->getPost('orden'));
+        model(ConsolidadoModel::class)->quitar($id, (int) $this->request->getPost('orden'), $this->actor());
 
         return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id))->with('eok', 'Guia eliminada');
     }
@@ -145,7 +147,7 @@ class Consolidado extends NegController
     {
         $id = (int) $consolidado;
         $orden = OrdenModel::idDesdeCodigo((string) $this->request->getPost('orden'));
-        $ok = model(ConsolidadoModel::class)->desconsolidar($id, $orden);
+        $ok = model(ConsolidadoModel::class)->desconsolidar($id, $orden, $this->actor());
         if (! $ok) {
             return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id . '/validar'))->with('eerror', 'No se desconsolido la orden.');
         }

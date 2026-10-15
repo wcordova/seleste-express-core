@@ -400,56 +400,9 @@ LOCK TABLES `neg_consolidado_orden` WRITE;
 INSERT INTO `neg_consolidado_orden` VALUES (16,40,'2021-08-17 01:18:12',0,1,1),(16,42,'2021-08-17 01:18:15',0,0,1),(17,41,'2021-08-17 01:19:47',0,1,1);
 /*!40000 ALTER TABLE `neg_consolidado_orden` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8 */ ;
-/*!50003 SET character_set_results = utf8 */ ;
-/*!50003 SET collation_connection  = utf8_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `selesteexdb`.`neg_consolidado_orden_AFTER_INSERT` AFTER INSERT ON `neg_consolidado_orden` FOR EACH ROW
-BEGIN
 
-UPDATE neg_consolidado
-	SET cantidad_guias = (SELECT count(orden) FROM neg_consolidado_orden WHERE consolidado = NEW.consolidado)
-		WHERE consolidado = new.consolidado;
-        
-UPDATE neg_orden
-	SET estado = 11
-		WHERE orden = new.orden;
-
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8 */ ;
-/*!50003 SET character_set_results = utf8 */ ;
-/*!50003 SET collation_connection  = utf8_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `selesteexdb`.`neg_consolidado_orden_AFTER_DELETE` AFTER DELETE ON `neg_consolidado_orden` FOR EACH ROW
-BEGIN
-UPDATE neg_consolidado
-	SET cantidad_guias = (SELECT count(orden) FROM neg_consolidado_orden WHERE consolidado = OLD.consolidado)
-		WHERE consolidado = OLD.consolidado;
-        
-UPDATE neg_orden
-	SET estado = 1
-		WHERE orden = OLD.orden;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+-- cantidad_guias la recalcula ConsolidadoModel::recontar().
+-- neg_orden.consolidado lo actualiza la aplicación, no un trigger.
 
 --
 -- Table structure for table `neg_detalle_orden`
@@ -571,10 +524,15 @@ CREATE TABLE `neg_orden` (
   `cliente_destino` int(11) DEFAULT NULL,
   `cobro_origen_destino` int(11) NOT NULL DEFAULT '0',
   `fecha_creado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `estado` int(11) unsigned zerofill NOT NULL DEFAULT '00000000000' COMMENT 'Podrá nacer con estado 0 como una oportunidad de orden/oportunidad de negocio\\n0- iniciado\\n1- completado\\n..\\n9- cancelado\\n',
+  `estado` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '0 iniciado, 1 completado, 3 cancelado',
+  `tracking` tinyint unsigned DEFAULT NULL COMMENT 'NULL sin enviar, 1 enviado, 2 recibido, 3 finalizado',
+  `consolidado` int(11) DEFAULT NULL COMMENT 'Consolidado de la guia; se conserva al desconsolidar',
   `user` int(11) DEFAULT NULL,
   `embarque` int(11) DEFAULT NULL,
   PRIMARY KEY (`orden`),
+  KEY `idx_neg_orden_estado` (`estado`),
+  KEY `idx_neg_orden_tracking` (`tracking`),
+  KEY `idx_neg_orden_consolidado` (`consolidado`),
   KEY `fk_origen_pais_origen1_idx` (`origen`),
   KEY `fk_origen_ciudad_origen1_idx` (`ciudad_origen`),
   KEY `fk_origen_pais_destino1_idx` (`destino`),
@@ -586,7 +544,10 @@ CREATE TABLE `neg_orden` (
   CONSTRAINT `fk_origen_ciudad_destino1` FOREIGN KEY (`ciudad_destino`) REFERENCES `cla_ciudades` (`ciudad`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_origen_ciudad_origen1` FOREIGN KEY (`ciudad_origen`) REFERENCES `cla_ciudades` (`ciudad`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_origen_pais_destino1` FOREIGN KEY (`destino`) REFERENCES `cla_paises` (`pais`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `fk_origen_pais_origen1` FOREIGN KEY (`origen`) REFERENCES `cla_paises` (`pais`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  CONSTRAINT `fk_origen_pais_origen1` FOREIGN KEY (`origen`) REFERENCES `cla_paises` (`pais`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_neg_orden_consolidado` FOREIGN KEY (`consolidado`) REFERENCES `neg_consolidado` (`consolidado`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `chk_neg_orden_estado` CHECK (`estado` IN (0, 1, 3)),
+  CONSTRAINT `chk_neg_orden_tracking` CHECK (`tracking` IS NULL OR `tracking` BETWEEN 1 AND 3)
 ) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -596,102 +557,12 @@ CREATE TABLE `neg_orden` (
 
 LOCK TABLES `neg_orden` WRITE;
 /*!40000 ALTER TABLE `neg_orden` DISABLE KEYS */;
-INSERT INTO `neg_orden` VALUES (40,2021,'GT',127732,'US',440,1,6,0,'2021-08-16 19:42:27',00000000011,1,NULL),(41,2021,'GT',7302,'US',440,24,14,0,'2021-08-17 00:45:36',00000000011,1,NULL),(42,2021,'GT',7302,'US',269413,25,26,1,'2021-08-17 00:48:14',00000000011,1,NULL),(43,2021,'GT',7302,'US',269413,27,28,0,'2021-08-17 01:37:18',00000000009,1,6);
+INSERT INTO `neg_orden` VALUES (40,2021,'GT',127732,'US',440,1,6,0,'2021-08-16 19:42:27',1,NULL,NULL,1,NULL),(41,2021,'GT',7302,'US',440,24,14,0,'2021-08-17 00:45:36',1,NULL,NULL,1,NULL),(42,2021,'GT',7302,'US',269413,25,26,1,'2021-08-17 00:48:14',1,NULL,NULL,1,NULL),(43,2021,'GT',7302,'US',269413,27,28,0,'2021-08-17 01:37:18',3,NULL,NULL,1,6);
 /*!40000 ALTER TABLE `neg_orden` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8 */ ;
-/*!50003 SET character_set_results = utf8 */ ;
-/*!50003 SET collation_connection  = utf8_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `selesteexdb`.`neg_orden_AFTER_INSERT` AFTER INSERT ON `neg_orden` FOR EACH ROW
-BEGIN
-INSERT INTO neg_orden_estados
-    SET
-    orden = new.orden,
-    user = NEW.user,
-    estado = "INICIADO";
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8 */ ;
-/*!50003 SET character_set_results = utf8 */ ;
-/*!50003 SET collation_connection  = utf8_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `selesteexdb`.`neg_orden_AFTER_UPDATE` AFTER UPDATE ON `neg_orden` FOR EACH ROW
-BEGIN
-	IF new.estado = 1 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "COMPLETADO";
-		END;
-	END IF;
-    IF new.estado = 2 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "ENVIADO";
-		END;
-	END IF;
-    IF new.estado = 3 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "RECIBIDO";
-		END;
-	END IF;
-    IF new.estado = 4 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "FINALIZADO";
-		END;
-	END IF;
-    IF new.estado = 11 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "CONSOLIDADO";
-		END;
-	END IF;
-    IF new.estado = 9 THEN
-		BEGIN
-		INSERT INTO neg_orden_estados
-			SET
-			orden = new.orden,
-            user = NEW.user,
-			estado = "CANCELADO";
-		END;
-	END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+
+-- El historial de neg_orden y la referencia al consolidado los escribe la aplicación.
+-- No hay triggers sobre neg_orden ni neg_consolidado_orden.
 
 --
 -- Table structure for table `neg_orden_estados`

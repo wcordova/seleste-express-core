@@ -8,6 +8,14 @@ use CodeIgniter\Model;
 
 class OrdenModel extends Model
 {
+    public const INICIADA   = 0;
+    public const COMPLETADA = 1;
+    public const CANCELADA  = 3;
+
+    public const TRACKING_ENVIADA    = 1;
+    public const TRACKING_RECIBIDA   = 2;
+    public const TRACKING_FINALIZADA = 3;
+
     protected $table          = 'neg_orden';
     protected $primaryKey     = 'orden';
     protected $returnType     = 'object';
@@ -22,6 +30,8 @@ class OrdenModel extends Model
         'cliente_destino',
         'cobro_origen_destino',
         'estado',
+        'tracking',
+        'consolidado',
         'user',
         'embarque',
     ];
@@ -41,9 +51,27 @@ class OrdenModel extends Model
      * @param list<int> $estados
      * @return list<object>
      */
-    public function porEstados(array $estados): array
+    public function porEstados(array $estados, ?int $tracking = null, bool $sinTracking = false, bool $sinConsolidado = false): array
     {
-        return $this->listado($estados);
+        return $this->listado($estados, $tracking, $sinTracking, $sinConsolidado);
+    }
+
+    public static function trackingDe(object $row): ?int
+    {
+        if (! isset($row->tracking) || $row->tracking === null || $row->tracking === '') {
+            return null;
+        }
+
+        return (int) $row->tracking;
+    }
+
+    public static function consolidadoDe(object $row): ?int
+    {
+        if (! isset($row->consolidado) || $row->consolidado === null || $row->consolidado === '') {
+            return null;
+        }
+
+        return (int) $row->consolidado;
     }
 
     /**
@@ -65,11 +93,11 @@ class OrdenModel extends Model
      * @param list<int> $estados
      * @return list<object>
      */
-    private function listado(array $estados): array
+    private function listado(array $estados, ?int $tracking = null, bool $sinTracking = false, bool $sinConsolidado = false): array
     {
-        return $this->db->table($this->table . ' o')
+        $builder = $this->db->table($this->table . ' o')
             ->select(
-                'o.orden, o.anio, o.origen, o.destino, o.estado, o.ciudad_origen, o.ciudad_destino, '
+                'o.orden, o.anio, o.origen, o.destino, o.estado, o.tracking, o.consolidado, o.ciudad_origen, o.ciudad_destino, '
                 . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
                 . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos, '
                 . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
@@ -77,11 +105,21 @@ class OrdenModel extends Model
             ->join('neg_cliente co', 'co.cliente = o.cliente_origen', 'left')
             ->join('neg_cliente cd', 'cd.cliente = o.cliente_destino', 'left')
             ->join('cla_ciudades cio', 'cio.ciudad = o.ciudad_origen', 'left')
-            ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left')
-            ->whereIn('o.estado', $estados)
-            ->orderBy('o.orden', 'DESC')
-            ->get()
-            ->getResult();
+            ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left');
+
+        if ($estados !== []) {
+            $builder->whereIn('o.estado', $estados);
+        }
+        if ($sinTracking) {
+            $builder->where('o.tracking', null);
+        } elseif ($tracking !== null) {
+            $builder->where('o.tracking', $tracking);
+        }
+        if ($sinConsolidado) {
+            $builder->where('o.consolidado', null);
+        }
+
+        return $builder->orderBy('o.orden', 'DESC')->get()->getResult();
     }
 
     public function ficha(int $orden): ?object
@@ -140,7 +178,7 @@ class OrdenModel extends Model
         $orden['cliente_origen']  = $idOrigen;
         $orden['cliente_destino'] = $idDestino;
         $orden['anio']            = (int) date('Y');
-        $orden['estado']          = 0;
+        $orden['estado']          = self::INICIADA;
 
         $id = (int) $this->insert($orden, true);
         if ($id <= 0) {
@@ -148,6 +186,8 @@ class OrdenModel extends Model
 
             return 0;
         }
+
+        $this->registrarHistorial($id, 'INICIADO', (int) ($orden['user'] ?? 0));
 
         $this->db->transComplete();
 
@@ -208,7 +248,35 @@ class OrdenModel extends Model
 
     public function cambiarEstado(int $orden, int $estado): bool
     {
+        if (! in_array($estado, [self::INICIADA, self::COMPLETADA, self::CANCELADA], true)) {
+            return false;
+        }
+
         return $this->update($orden, ['estado' => $estado]);
+    }
+
+    public function cambiarTracking(int $orden, ?int $tracking): bool
+    {
+        if ($tracking !== null && ! in_array($tracking, [self::TRACKING_ENVIADA, self::TRACKING_RECIBIDA, self::TRACKING_FINALIZADA], true)) {
+            return false;
+        }
+
+        return $this->update($orden, ['tracking' => $tracking]);
+    }
+
+    public function asignarConsolidado(int $orden, ?int $consolidado): bool
+    {
+        return $this->update($orden, ['consolidado' => $consolidado]);
+    }
+
+    public function registrarHistorial(int $orden, string $estado, int $usuario): bool
+    {
+        return $this->db->table('neg_orden_estados')->insert([
+            'orden'  => $orden,
+            'estado' => $estado,
+            'user'   => $usuario,
+            'fecha'  => date('Y-m-d H:i:s'),
+        ]);
     }
 
     public function montoTarifa(int $producto, int $ciudad): ?float

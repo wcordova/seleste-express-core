@@ -59,29 +59,33 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/pendientes',
             'orden'          => 'GT-2026-' . $id,
-            'estado'         => 2,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
         ]);
-        $this->assertSame(2, (int) model(OrdenModel::class)->find($id)->estado);
+        $enviada = model(OrdenModel::class)->find($id);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) $enviada->estado);
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, (int) $enviada->tracking);
         $this->assertSame('La orden ha sido Enviada', session()->getFlashdata('eok'));
+        $this->assertSame('ENVIADO', $this->ultimoHistorial($id));
 
         $token = $this->tokenFrom('neg/seguimiento/enviadas');
         $this->withSession($this->envios())->post('neg/seguimiento/estado', [
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/enviadas',
             'orden'          => (string) $id,
-            'estado'         => 3,
+            'tracking'       => OrdenModel::TRACKING_RECIBIDA,
         ]);
-        $this->assertSame(3, (int) model(OrdenModel::class)->find($id)->estado);
+        $this->assertSame(OrdenModel::TRACKING_RECIBIDA, (int) model(OrdenModel::class)->find($id)->tracking);
+        $this->assertSame('RECIBIDO', $this->ultimoHistorial($id));
 
         $token = $this->tokenFrom('neg/seguimiento/recibidas');
         $this->withSession($this->admin())->post('neg/seguimiento/estado', [
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/recibidas',
             'orden'          => (string) $id,
-            'estado'         => 2,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
             'regresa'        => '1',
         ]);
-        $this->assertSame(2, (int) model(OrdenModel::class)->find($id)->estado);
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, (int) model(OrdenModel::class)->find($id)->tracking);
         $this->assertSame('La orden ha regresado a estado: Enviada', session()->getFlashdata('eok'));
 
         $token = $this->tokenFrom('neg/seguimiento/enviadas');
@@ -89,23 +93,26 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/enviadas',
             'orden'          => (string) $id,
-            'estado'         => 1,
+            'tracking'       => 0,
             'regresa'        => '1',
         ]);
-        $this->assertSame(1, (int) model(OrdenModel::class)->find($id)->estado);
+        $devuelta = model(OrdenModel::class)->find($id);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) $devuelta->estado);
+        $this->assertNull(OrdenModel::trackingDe($devuelta));
+        $this->assertSame('COMPLETADO', $this->ultimoHistorial($id));
     }
 
     public function testCodigoAjenoNoCambiaEstado(): void
     {
-        $id = $this->orden(2);
+        $id = $this->orden(OrdenModel::COMPLETADA, OrdenModel::TRACKING_ENVIADA);
         $token = $this->tokenFrom('neg/seguimiento/pendientes');
         $this->withSession($this->admin())->post('neg/seguimiento/estado', [
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/pendientes',
             'orden'          => 'GT-2026-' . $id,
-            'estado'         => 2,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
         ]);
-        $this->assertSame(2, (int) model(OrdenModel::class)->find($id)->estado);
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, (int) model(OrdenModel::class)->find($id)->tracking);
         $this->assertSame('Orden no encontrada', session()->getFlashdata('eerror'));
     }
 
@@ -117,21 +124,66 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
             'csrf_test_name' => $token,
             'lista'          => 'neg/seguimiento/pendientes',
             'orden'          => (string) $id,
-            'estado'         => 2,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
         ]);
-        $this->assertSame(1, (int) model(OrdenModel::class)->find($id)->estado);
+        $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($id)));
     }
 
-    private function orden(int $estado): int
+    public function testNoCancelaSiTieneTrackingOConsolidado(): void
+    {
+        $enviada = $this->orden(OrdenModel::COMPLETADA, OrdenModel::TRACKING_ENVIADA);
+        $token = $this->tokenFrom('neg/orden');
+        $this->withSession($this->admin())->post('neg/orden/' . $enviada . '/cancelar', [
+            'csrf_test_name' => $token,
+        ]);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) model(OrdenModel::class)->find($enviada)->estado);
+        $this->assertNotSame('', (string) session()->getFlashdata('eerror'));
+
+        $consolidada = $this->orden(OrdenModel::COMPLETADA);
+        $this->db->table('neg_orden')->where('orden', $consolidada)->update(['consolidado' => 4]);
+        $token = $this->tokenFrom('neg/orden');
+        $this->withSession($this->admin())->post('neg/orden/' . $consolidada . '/cancelar', [
+            'csrf_test_name' => $token,
+        ]);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) model(OrdenModel::class)->find($consolidada)->estado);
+    }
+
+    public function testNoSaltaPasosDeTracking(): void
+    {
+        $id = $this->orden(OrdenModel::COMPLETADA);
+        $token = $this->tokenFrom('neg/seguimiento/pendientes');
+        $this->withSession($this->admin())->post('neg/seguimiento/estado', [
+            'csrf_test_name' => $token,
+            'lista'          => 'neg/seguimiento/pendientes',
+            'orden'          => (string) $id,
+            'tracking'       => OrdenModel::TRACKING_FINALIZADA,
+        ]);
+        $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($id)));
+        $this->assertSame('No se actualizo la orden.', session()->getFlashdata('eerror'));
+    }
+
+    private function orden(int $estado, ?int $tracking = null): int
     {
         $this->db->table('neg_orden')->insert([
-            'anio'   => 2026,
-            'origen' => 'GT',
-            'estado' => $estado,
-            'user'   => 1,
+            'anio'     => 2026,
+            'origen'   => 'GT',
+            'estado'   => $estado,
+            'tracking' => $tracking,
+            'user'     => 1,
         ]);
 
         return (int) $this->db->insertID();
+    }
+
+    private function ultimoHistorial(int $orden): string
+    {
+        $row = $this->db->table('neg_orden_estados')
+            ->where('orden', $orden)
+            ->orderBy('orden_estado', 'DESC')
+            ->get()
+            ->getRow();
+
+        return (string) $row->estado;
     }
 
     private function admin(): array

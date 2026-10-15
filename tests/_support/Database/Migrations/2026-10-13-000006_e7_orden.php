@@ -27,6 +27,8 @@ class E7Orden extends Migration
             'cobro_origen_destino' => ['type' => 'INTEGER', 'default' => 0],
             'fecha_creado'         => ['type' => 'DATETIME', 'null' => true],
             'estado'               => ['type' => 'INTEGER', 'default' => 0],
+            'tracking'             => ['type' => 'INTEGER', 'null' => true],
+            'consolidado'          => ['type' => 'INTEGER', 'null' => true],
             'user'                 => ['type' => 'INTEGER', 'null' => true],
             'embarque'             => ['type' => 'INTEGER', 'null' => true],
         ]);

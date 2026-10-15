@@ -25,7 +25,15 @@
                             <td><?= $row->origen_nombres ? esc(trim($row->origen_nombres . ' ' . $row->origen_apellidos)) : '' ?></td>
                             <td><?= $row->ciudad_destino_nombre ? esc($row->destino . ' - ' . $row->ciudad_destino_nombre) : '' ?></td>
                             <td><?= $row->destino_nombres ? esc(trim($row->destino_nombres . ' ' . $row->destino_apellidos)) : '' ?></td>
-                            <td><?= (int) $row->estado === 0 ? 'Iniciado' : 'Completado' ?></td>
+                            <td>
+                                <?= esc(estado_texto((int) $row->estado)) ?>
+                                <?php if ((int) $row->estado === 1): ?>
+                                    · <?= esc(tracking_texto($row->tracking)) ?>
+                                <?php endif ?>
+                                <?php if ($row->consolidado !== null && $row->consolidado !== ''): ?>
+                                    · Consolidado #<?= esc((string) $row->consolidado) ?>
+                                <?php endif ?>
+                            </td>
                             <td class="actions">
                                 <a class="btn btn-secondary" href="<?= esc(site_url('neg/orden/form/' . $row->orden), 'attr') ?>">Editar</a>
                                 <form class="d-inline" method="post" action="<?= esc(site_url('neg/orden/' . $row->orden . '/cancelar'), 'attr') ?>">

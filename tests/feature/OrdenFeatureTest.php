@@ -127,7 +127,12 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $this->withSession($this->admin())->post('neg/orden/' . $orden->orden . '/cancelar', [
             'csrf_test_name' => $token,
         ]);
-        $this->assertSame(9, (int) model(OrdenModel::class)->find($orden->orden)->estado);
+        $this->assertSame(3, (int) model(OrdenModel::class)->find($orden->orden)->estado);
+        $historial = array_column(
+            $this->db->table('neg_orden_estados')->where('orden', $orden->orden)->orderBy('orden_estado', 'ASC')->get()->getResult(),
+            'estado'
+        );
+        $this->assertSame(['INICIADO', 'COMPLETADO', 'CANCELADO'], $historial);
         $fuera = $this->withSession($this->admin())->get('neg/orden');
         $fuera->assertDontSee('Ana Origen');
     }

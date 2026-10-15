@@ -8,26 +8,19 @@ use App\Models\OrdenModel;
 
 class Seguimiento extends NegController
 {
-    /** @var array<int, list<int>> */
-    private const PASOS = [
-        1 => [2],
-        2 => [1, 3],
-        3 => [2, 4],
-    ];
-
     public function pendientes()
     {
-        return $this->lista('Pendientes de Envio', 'seg', 'Enviar', 2, null, [1], 'neg/seguimiento/pendientes');
+        return $this->lista('Pendientes de Envio', 'seg', 'Enviar', OrdenModel::TRACKING_ENVIADA, null, true, null, 'neg/seguimiento/pendientes');
     }
 
     public function enviadas()
     {
-        return $this->lista('Enviadas - Pendientes de Recibir', 'env', 'Recibir', 3, 1, [2], 'neg/seguimiento/enviadas');
+        return $this->lista('Enviadas - Pendientes de Recibir', 'env', 'Recibir', OrdenModel::TRACKING_RECIBIDA, 0, false, OrdenModel::TRACKING_ENVIADA, 'neg/seguimiento/enviadas');
     }
 
     public function recibidas()
     {
-        return $this->lista('Recibidos', 'rec', 'Finalizar', 4, 2, [3], 'neg/seguimiento/recibidas');
+        return $this->lista('Recibidos', 'rec', 'Finalizar', OrdenModel::TRACKING_FINALIZADA, OrdenModel::TRACKING_ENVIADA, false, OrdenModel::TRACKING_RECIBIDA, 'neg/seguimiento/recibidas');
     }
 
     public function estado()
@@ -39,28 +32,29 @@ class Seguimiento extends NegController
         }
 
         $id = OrdenModel::idDesdeCodigo((string) $this->request->getPost('orden'));
-        $nuevo = (int) $this->request->getPost('estado');
+        $posted = $this->request->getPost('tracking');
         $ordenes = model(OrdenModel::class);
         $fila = $id > 0 ? $ordenes->ficha($id) : null;
-        $enLista = $fila !== null && in_array((int) $fila->estado, $destino['estados'], true);
+        $enLista = $fila !== null && $this->enLista($fila, $destino);
 
-        if (! $enLista) {
+        if (! $enLista || $posted === null || $posted === '') {
             return redirect()->to(site_url($destino['volver']))->with('eerror', 'Orden no encontrada');
         }
 
-        $actual = (int) $fila->estado;
+        $nuevo = (int) $posted;
+        $tracking = $nuevo === 0 ? null : $nuevo;
+        $actual = OrdenModel::trackingDe($fila);
         $rol = (int) session()->get('rol');
-        $permitido = in_array($nuevo, self::PASOS[$actual] ?? [], true);
-        if ($rol !== 1 && $actual === 1) {
-            $permitido = false;
-        }
-
-        if (! $permitido) {
+        if ($rol !== 1 && $actual === null) {
             return redirect()->to(site_url($destino['volver']))->with('eerror', 'No se actualizo la orden.');
         }
 
-        $ordenes->cambiarEstado($id, $nuevo);
-        $texto = $this->etiqueta($nuevo);
+        $result = service('ordenEstado')->cambiarTracking($id, $tracking, $this->actor());
+        if (! $result->ok) {
+            return redirect()->to(site_url($destino['volver']))->with('eerror', 'No se actualizo la orden.');
+        }
+
+        $texto = tracking_texto($tracking);
         $mensaje = $this->request->getPost('regresa') === '1'
             ? 'La orden ha regresado a estado: ' . $texto
             : 'La orden ha sido ' . $texto;
@@ -68,15 +62,20 @@ class Seguimiento extends NegController
         return redirect()->to(site_url($destino['volver']))->with('eok', $mensaje);
     }
 
-    /**
-     * @param list<int> $estados
-     */
-    private function lista(string $titulo, string $subMenu, string $placeholder, int $avanzar, ?int $regresar, array $estados, string $volver)
-    {
+    private function lista(
+        string $titulo,
+        string $subMenu,
+        string $placeholder,
+        int $avanzar,
+        ?int $regresar,
+        bool $sinTracking,
+        ?int $tracking,
+        string $volver,
+    ) {
         return $this->shell('Listado de Ordenes', $subMenu, 'neg/seguimiento/lista', [
             'titulo'      => $titulo,
             'placeholder' => $placeholder,
-            'filas'       => model(OrdenModel::class)->porEstados($estados),
+            'filas'       => model(OrdenModel::class)->porEstados([OrdenModel::COMPLETADA], $tracking, $sinTracking),
             'avanzar'     => $avanzar,
             'regresar'    => $regresar,
             'lista'       => $volver,
@@ -85,25 +84,31 @@ class Seguimiento extends NegController
     }
 
     /**
-     * @return array<string, array{estados: list<int>, volver: string}>
+     * @return array<string, array{volver: string, sinTracking: bool, tracking: ?int}>
      */
     private function listas(): array
     {
         return [
-            'neg/seguimiento/pendientes' => ['estados' => [1], 'volver' => 'neg/seguimiento/pendientes'],
-            'neg/seguimiento/enviadas'   => ['estados' => [2], 'volver' => 'neg/seguimiento/enviadas'],
-            'neg/seguimiento/recibidas'  => ['estados' => [3], 'volver' => 'neg/seguimiento/recibidas'],
+            'neg/seguimiento/pendientes' => ['volver' => 'neg/seguimiento/pendientes', 'sinTracking' => true, 'tracking' => null],
+            'neg/seguimiento/enviadas'   => ['volver' => 'neg/seguimiento/enviadas', 'sinTracking' => false, 'tracking' => OrdenModel::TRACKING_ENVIADA],
+            'neg/seguimiento/recibidas'  => ['volver' => 'neg/seguimiento/recibidas', 'sinTracking' => false, 'tracking' => OrdenModel::TRACKING_RECIBIDA],
         ];
     }
 
-    private function etiqueta(int $estado): string
+    /**
+     * @param array{volver: string, sinTracking: bool, tracking: ?int} $destino
+     */
+    private function enLista(object $fila, array $destino): bool
     {
-        return match ($estado) {
-            1 => 'Completada',
-            2 => 'Enviada',
-            3 => 'Recibida',
-            4 => 'Finalizada',
-            default => 'actualizada',
-        };
+        if ((int) $fila->estado !== OrdenModel::COMPLETADA) {
+            return false;
+        }
+
+        $tracking = OrdenModel::trackingDe($fila);
+        if ($destino['sinTracking']) {
+            return $tracking === null;
+        }
+
+        return $tracking === $destino['tracking'];
     }
 }

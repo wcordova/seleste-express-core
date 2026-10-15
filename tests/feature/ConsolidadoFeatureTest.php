@@ -54,7 +54,10 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
 
         $row = model(ConsolidadoModel::class)->find($row->consolidado);
         $this->assertSame(2, (int) $row->cantidad_guias);
-        $this->assertSame(1, (int) model(OrdenModel::class)->find($a)->estado);
+        $guia = model(OrdenModel::class)->find($a);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) $guia->estado);
+        $this->assertSame((int) $row->consolidado, OrdenModel::consolidadoDe($guia));
+        $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $a)->where('estado', 'CONSOLIDADO')->countAllResults());
 
         $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $row->consolidado);
         $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $row->consolidado . '/madre', [
@@ -94,6 +97,32 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
         ]);
         $this->assertSame(9, (int) model(ConsolidadoModel::class)->find($row->consolidado)->estado);
         $this->assertSame('El consolidado ha sido cerrado.', session()->getFlashdata('eok'));
+        $this->assertSame((int) $row->consolidado, OrdenModel::consolidadoDe(model(OrdenModel::class)->find($a)));
+        $this->assertSame((int) $row->consolidado, OrdenModel::consolidadoDe(model(OrdenModel::class)->find($b)));
+        $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $a)->where('estado', 'DESCONSOLIDADO')->countAllResults());
+    }
+
+    public function testQuitarDevuelveConsolidadoANull(): void
+    {
+        $orden = $this->orden(OrdenModel::COMPLETADA);
+        $token = $this->tokenFrom('neg/seguimiento/consolidadoInicializado');
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado', [
+            'csrf_test_name' => $token,
+        ]);
+        $row = model(ConsolidadoModel::class)->orderBy('consolidado', 'DESC')->first();
+        $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $row->consolidado);
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $row->consolidado . '/asignar', [
+            'csrf_test_name' => $token,
+            'orden'          => $orden,
+        ]);
+        $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $row->consolidado);
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $row->consolidado . '/quitar', [
+            'csrf_test_name' => $token,
+            'orden'          => $orden,
+        ]);
+        $this->assertNull(OrdenModel::consolidadoDe(model(OrdenModel::class)->find($orden)));
+        $this->assertSame(0, $this->db->table('neg_consolidado_orden')->where('orden', $orden)->countAllResults());
+        $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $orden)->where('estado', 'DESCONSOLIDADO')->countAllResults());
     }
 
     private function orden(int $estado): int

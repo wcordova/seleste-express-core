@@ -17,6 +17,7 @@ use App\Services\ApiTokenService;
 use App\Services\AuthService;
 use App\Services\ClienteService;
 use App\Services\EmbarqueService;
+use App\Services\OrdenEstadoService;
 use App\Services\OrdenPdfService;
 use App\Services\OrdenService;
 use App\Services\TipoCambioService;
@@ -128,7 +129,17 @@ class Services extends BaseService
             model(CiudadModel::class),
             model(EmbarqueModel::class),
             static::tipoCambio(false),
+            static::ordenEstado(false),
         );
+    }
+
+    public static function ordenEstado(bool $getShared = true): OrdenEstadoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('ordenEstado');
+        }
+
+        return new OrdenEstadoService(model(OrdenModel::class));
     }
 
     public static function ordenPdf(bool $getShared = true): OrdenPdfService

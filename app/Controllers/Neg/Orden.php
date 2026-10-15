@@ -119,7 +119,7 @@ class Orden extends NegController
     public function completar($orden = 0)
     {
         $id     = (int) $orden;
-        $result = service('ordenes')->completar($id);
+        $result = service('ordenes')->completar($id, $this->actor());
         if (! $result->ok) {
             return redirect()->to(site_url('neg/orden'))->with('eerror', $result->error);
         }
@@ -130,7 +130,7 @@ class Orden extends NegController
     public function cancelar($orden = 0)
     {
         $id     = (int) $orden;
-        $result = service('ordenes')->cancelar($id);
+        $result = service('ordenes')->cancelar($id, $this->actor());
         if (! $result->ok) {
             return redirect()->to(site_url('neg/orden'))->with('eerror', $result->error);
         }

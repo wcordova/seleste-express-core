@@ -21,6 +21,7 @@ class OrdenService
         private readonly CiudadModel $ciudades,
         private readonly EmbarqueModel $embarques,
         private readonly TipoCambioService $tipoCambio,
+        private readonly OrdenEstadoService $estados,
     ) {
     }
 
@@ -65,10 +66,17 @@ class OrdenService
     /**
      * @return array{rows: list<object>, total: int}
      */
-    public function listar(?int $estado, string $q, int $page, int $perPage): array
-    {
-        $total = $this->consulta($estado, $q)->countAllResults();
-        $rows  = $this->consulta($estado, $q)
+    public function listar(
+        ?int $estado,
+        string $q,
+        int $page,
+        int $perPage,
+        ?int $tracking = null,
+        bool $sinTracking = false,
+        ?bool $conConsolidado = null,
+    ): array {
+        $total = $this->consulta($estado, $q, $tracking, $sinTracking, $conConsolidado)->countAllResults();
+        $rows  = $this->consulta($estado, $q, $tracking, $sinTracking, $conConsolidado)
             ->orderBy('o.orden', 'DESC')
             ->limit($perPage, ($page - 1) * $perPage)
             ->get()
@@ -153,7 +161,7 @@ class OrdenService
             return ServiceResult::fail('La guía no existe.', 404);
         }
 
-        if ((int) $row->estado !== 0) {
+        if ((int) $row->estado !== OrdenModel::INICIADA) {
             return ServiceResult::fail('La orden solo se edita mientras está iniciada.', 422, [
                 'estado' => 'La orden solo se edita mientras está iniciada.',
             ]);
@@ -220,7 +228,7 @@ class OrdenService
             return ServiceResult::fail('La guía no existe.', 404);
         }
 
-        if ((int) $row->estado !== 0) {
+        if ((int) $row->estado !== OrdenModel::INICIADA) {
             return ServiceResult::fail('La orden solo se edita mientras está iniciada.', 422);
         }
 
@@ -233,45 +241,14 @@ class OrdenService
         return ServiceResult::ok(true);
     }
 
-    public function completar(int $ordenId): ServiceResult
+    public function completar(int $ordenId, int $actor): ServiceResult
     {
-        $row = $this->ordenes->ficha($ordenId);
-        if ($row === null) {
-            return ServiceResult::fail('La guía no existe.', 404);
-        }
-
-        if ((int) $row->estado !== 0) {
-            return ServiceResult::fail('La orden solo se completa mientras está iniciada.', 422);
-        }
-
-        if (! $this->ordenes->cambiarEstado($ordenId, 1)) {
-            return ServiceResult::fail('No se pudo completar la orden.', 400);
-        }
-
-        return ServiceResult::ok(1);
+        return $this->estados->completar($ordenId, $actor);
     }
 
-    public function cancelar(int $ordenId): ServiceResult
+    public function cancelar(int $ordenId, int $actor): ServiceResult
     {
-        $row = $this->ordenes->ficha($ordenId);
-        if ($row === null) {
-            return ServiceResult::fail('La guía no existe.', 404);
-        }
-
-        $estado = (int) $row->estado;
-        if ($estado === 9) {
-            return ServiceResult::fail('La orden ya está cancelada.', 422);
-        }
-
-        if ($estado !== 0 && $estado !== 1) {
-            return ServiceResult::fail('La orden no se puede cancelar.', 422);
-        }
-
-        if (! $this->ordenes->cambiarEstado($ordenId, 9)) {
-            return ServiceResult::fail('No se pudo cancelar la orden.', 400);
-        }
-
-        return ServiceResult::ok(9);
+        return $this->estados->cancelar($ordenId, $actor);
     }
 
     /**
@@ -286,7 +263,7 @@ class OrdenService
             if ($row === null) {
                 return ServiceResult::fail('La guía no existe.', 404);
             }
-            if ((int) $row->estado !== 0) {
+            if ((int) $row->estado !== OrdenModel::INICIADA) {
                 return ServiceResult::fail('La orden solo se edita mientras está iniciada.', 422, [
                     'estado' => 'La orden solo se edita mientras está iniciada.',
                 ]);
@@ -505,11 +482,16 @@ class OrdenService
         ];
     }
 
-    private function consulta(?int $estado, string $q): \CodeIgniter\Database\BaseBuilder
-    {
+    private function consulta(
+        ?int $estado,
+        string $q,
+        ?int $tracking = null,
+        bool $sinTracking = false,
+        ?bool $conConsolidado = null,
+    ): \CodeIgniter\Database\BaseBuilder {
         $builder = db_connect()->table('neg_orden o')
             ->select(
-                'o.orden, o.anio, o.origen, o.destino, o.estado, o.ciudad_origen, o.ciudad_destino, '
+                'o.orden, o.anio, o.origen, o.destino, o.estado, o.tracking, o.consolidado, o.ciudad_origen, o.ciudad_destino, '
                 . 'o.cliente_origen, o.cliente_destino, o.embarque, o.cobro_origen_destino, '
                 . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
                 . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos'
@@ -519,6 +501,16 @@ class OrdenService
 
         if ($estado !== null) {
             $builder->where('o.estado', $estado);
+        }
+        if ($sinTracking) {
+            $builder->where('o.tracking', null);
+        } elseif ($tracking !== null) {
+            $builder->where('o.tracking', $tracking);
+        }
+        if ($conConsolidado === true) {
+            $builder->where('o.consolidado IS NOT NULL', null, false);
+        } elseif ($conConsolidado === false) {
+            $builder->where('o.consolidado', null);
         }
         if ($q !== '') {
             $builder->groupStart()
