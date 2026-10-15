@@ -51,7 +51,7 @@ class Seguimiento extends NegController
 
         $result = service('ordenEstado')->cambiarTracking($id, $tracking, $this->actor());
         if (! $result->ok) {
-            return redirect()->to(site_url($destino['volver']))->with('eerror', 'No se actualizo la orden.');
+            return redirect()->to(site_url($destino['volver']))->with('eerror', $result->status === 409 ? $result->error : 'No se actualizo la orden.');
         }
 
         $texto = tracking_texto($tracking);

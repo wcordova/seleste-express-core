@@ -38,7 +38,7 @@
                                 <form method="post" action="<?= esc(site_url('neg/seguimiento/consolidado/' . $row->consolidado . '/desconsolidar'), 'attr') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="orden" value="<?= esc((string) $guia->orden, 'attr') ?>">
-                                    <button class="btn btn-link" type="submit">Desconsolidar</button>
+                                    <button class="btn btn-link" type="submit" title="La guía queda recibida">Desconsolidar y recibir</button>
                                 </form>
                             </td>
                         </tr>

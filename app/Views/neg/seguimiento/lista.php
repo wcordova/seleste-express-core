@@ -33,8 +33,20 @@
                             <td><?= $row->origen_nombres ? esc(trim($row->origen_nombres . ' ' . $row->origen_apellidos)) : '' ?></td>
                             <td><?= $row->ciudad_destino_nombre ? esc($row->destino . ' - ' . $row->ciudad_destino_nombre) : '' ?></td>
                             <td><?= $row->destino_nombres ? esc(trim($row->destino_nombres . ' ' . $row->destino_apellidos)) : '' ?></td>
-                            <td><?= esc(tracking_texto($row->tracking)) ?></td>
+                            <?php $enConsolidado = \App\Models\OrdenModel::consolidadoDe($row); ?>
+                            <td>
+                                <?= esc(tracking_texto($row->tracking)) ?>
+                                <?php if ($enConsolidado !== null): ?>
+                                    <span class="badge text-bg-primary"><i class="mdi mdi-layers"></i> Consolidado #<?= esc((string) $enConsolidado) ?></span>
+                                <?php endif ?>
+                            </td>
                             <td class="actions">
+                                <?php $trackingFila = \App\Models\OrdenModel::trackingDe($row); ?>
+                                <?php if ($enConsolidado !== null && $trackingFila === null): ?>
+                                    <span class="text-muted small">Se envía con el consolidado</span>
+                                <?php elseif ($enConsolidado !== null && $trackingFila === \App\Models\OrdenModel::TRACKING_ENVIADA && (int) $row->por_desconsolidar > 0): ?>
+                                    <span class="text-muted small">Se recibe al desconsolidar</span>
+                                <?php else: ?>
                                 <form class="d-inline" method="post" action="<?= esc($accion, 'attr') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="lista" value="<?= esc($lista, 'attr') ?>">
@@ -42,6 +54,7 @@
                                     <input type="hidden" name="tracking" value="<?= esc((string) $avanzar, 'attr') ?>">
                                     <button class="btn btn-secondary" type="submit"><?= esc($placeholder) ?></button>
                                 </form>
+                                <?php endif ?>
                                 <?php if ($regresar !== null): ?>
                                     <form class="d-inline" method="post" action="<?= esc($accion, 'attr') ?>">
                                         <?= csrf_field() ?>

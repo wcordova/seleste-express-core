@@ -74,6 +74,10 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
             'consolidado'    => $row->consolidado,
             'estado'         => 1,
         ]);
+        foreach ([$a, $b] as $orden) {
+            $this->assertSame(OrdenModel::TRACKING_ENVIADA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+            $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $orden)->where('estado', 'ENVIADO')->countAllResults());
+        }
         $token = $this->tokenFrom('neg/seguimiento/consolidadoRecibido', $this->envios());
         $this->withSession($this->envios())->post('neg/seguimiento/consolidado/estado', [
             'csrf_test_name' => $token,
@@ -100,6 +104,38 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
         $this->assertSame((int) $row->consolidado, OrdenModel::consolidadoDe(model(OrdenModel::class)->find($a)));
         $this->assertSame((int) $row->consolidado, OrdenModel::consolidadoDe(model(OrdenModel::class)->find($b)));
         $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $a)->where('estado', 'DESCONSOLIDADO')->countAllResults());
+        foreach ([$a, $b] as $orden) {
+            $this->assertSame(OrdenModel::TRACKING_RECIBIDA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+            $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $orden)->where('estado', 'RECIBIDO')->countAllResults());
+        }
+    }
+
+    public function testGuiaConsolidadaSeRecibeAlDesconsolidar(): void
+    {
+        $orden = $this->orden(OrdenModel::COMPLETADA);
+        $id = $this->consolidadoCon($orden);
+        $this->estadoConsolidado($id, 'neg/seguimiento/consolidadoInicializado', 1);
+
+        $enviadas = $this->withSession($this->admin())->get('neg/seguimiento/enviadas');
+        $enviadas->assertSee('Se recibe al desconsolidar');
+
+        $token = $this->tokenFrom('neg/seguimiento/enviadas');
+        $this->withSession($this->admin())->post('neg/seguimiento/estado', [
+            'csrf_test_name' => $token,
+            'lista'          => 'neg/seguimiento/enviadas',
+            'orden'          => $orden,
+            'tracking'       => OrdenModel::TRACKING_RECIBIDA,
+        ]);
+        $this->assertSame('La guía #' . $orden . ' se recibe al desconsolidar el consolidado #' . $id . '.', session()->getFlashdata('eerror'));
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+
+        $token = $this->tokenFrom('neg/seguimiento/consolidadoEnviado');
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $id . '/desconsolidar', [
+            'csrf_test_name' => $token,
+            'orden'          => (string) $orden,
+        ]);
+        $this->assertSame('El consolidado debe estar recibido para desconsolidar sus guías.', session()->getFlashdata('eerror'));
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
     }
 
     public function testQuitarDevuelveConsolidadoANull(): void
@@ -123,6 +159,83 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
         $this->assertNull(OrdenModel::consolidadoDe(model(OrdenModel::class)->find($orden)));
         $this->assertSame(0, $this->db->table('neg_consolidado_orden')->where('orden', $orden)->countAllResults());
         $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $orden)->where('estado', 'DESCONSOLIDADO')->countAllResults());
+    }
+
+    public function testGuiaConsolidadaSoloViajaConSuConsolidado(): void
+    {
+        $orden = $this->orden(OrdenModel::COMPLETADA);
+        $suelta = $this->orden(OrdenModel::COMPLETADA);
+        $id = $this->consolidadoCon($orden);
+
+        $lista = $this->withSession($this->admin())->get('neg/orden');
+        $this->assertSame(1, preg_match('/#' . $orden . '<\/td>.*?<\/tr>/s', $lista->getBody(), $fila));
+        $this->assertStringContainsString('Consolidado #' . $id, $fila[0]);
+        $this->assertStringNotContainsString('Editar', $fila[0]);
+        $this->assertStringNotContainsString('/cancelar', $fila[0]);
+        $this->assertSame(1, preg_match('/#' . $suelta . '<\/td>.*?<\/tr>/s', $lista->getBody(), $fila));
+        $this->assertStringContainsString('/cancelar', $fila[0]);
+
+        $pendientes = $this->withSession($this->admin())->get('neg/seguimiento/pendientes');
+        $pendientes->assertSee('Se envía con el consolidado');
+
+        $token = $this->tokenFrom('neg/seguimiento/pendientes');
+        $this->withSession($this->admin())->post('neg/seguimiento/estado', [
+            'csrf_test_name' => $token,
+            'lista'          => 'neg/seguimiento/pendientes',
+            'orden'          => $orden,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
+        ]);
+        $this->assertSame('La guía #' . $orden . ' se envía con el consolidado #' . $id . '.', session()->getFlashdata('eerror'));
+        $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+
+        $token = $this->tokenFrom('neg/orden');
+        $this->withSession($this->admin())->post('neg/orden/' . $orden . '/cancelar', ['csrf_test_name' => $token]);
+        $this->assertSame(OrdenModel::COMPLETADA, (int) model(OrdenModel::class)->find($orden)->estado);
+
+        $this->estadoConsolidado($id, 'neg/seguimiento/consolidadoInicializado', 1);
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+        $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($suelta)));
+
+        $this->estadoConsolidado($id, 'neg/seguimiento/consolidadoEnviado', 0, true);
+        $this->assertSame(0, (int) model(ConsolidadoModel::class)->find($id)->estado);
+        $this->assertNull(OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
+    }
+
+    public function testConsolidadoVacioNoSeEnvia(): void
+    {
+        $token = $this->tokenFrom('neg/seguimiento/consolidadoInicializado');
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado', ['csrf_test_name' => $token]);
+        $id = (int) model(ConsolidadoModel::class)->orderBy('consolidado', 'DESC')->first()->consolidado;
+
+        $this->estadoConsolidado($id, 'neg/seguimiento/consolidadoInicializado', 1);
+        $this->assertSame('El consolidado no tiene guías para enviar.', session()->getFlashdata('eerror'));
+        $this->assertSame(0, (int) model(ConsolidadoModel::class)->find($id)->estado);
+    }
+
+    private function consolidadoCon(int $orden): int
+    {
+        $token = $this->tokenFrom('neg/seguimiento/consolidadoInicializado');
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado', ['csrf_test_name' => $token]);
+        $id = (int) model(ConsolidadoModel::class)->orderBy('consolidado', 'DESC')->first()->consolidado;
+        $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $id);
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $id . '/asignar', [
+            'csrf_test_name' => $token,
+            'orden'          => $orden,
+        ]);
+
+        return $id;
+    }
+
+    private function estadoConsolidado(int $id, string $lista, int $estado, bool $regresa = false): void
+    {
+        $token = $this->tokenFrom($lista);
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/estado', [
+            'csrf_test_name' => $token,
+            'lista'          => $lista,
+            'consolidado'    => $id,
+            'estado'         => $estado,
+            'regresa'        => $regresa ? '1' : '0',
+        ]);
     }
 
     private function orden(int $estado): int

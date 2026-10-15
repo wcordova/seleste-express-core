@@ -132,7 +132,7 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
     public function testNoCancelaSiTieneTrackingOConsolidado(): void
     {
         $enviada = $this->orden(OrdenModel::COMPLETADA, OrdenModel::TRACKING_ENVIADA);
-        $token = $this->tokenFrom('neg/orden');
+        $token = $this->tokenFrom('neg/orden/form');
         $this->withSession($this->admin())->post('neg/orden/' . $enviada . '/cancelar', [
             'csrf_test_name' => $token,
         ]);
@@ -141,7 +141,7 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
 
         $consolidada = $this->orden(OrdenModel::COMPLETADA);
         $this->db->table('neg_orden')->where('orden', $consolidada)->update(['consolidado' => 4]);
-        $token = $this->tokenFrom('neg/orden');
+        $token = $this->tokenFrom('neg/orden/form');
         $this->withSession($this->admin())->post('neg/orden/' . $consolidada . '/cancelar', [
             'csrf_test_name' => $token,
         ]);

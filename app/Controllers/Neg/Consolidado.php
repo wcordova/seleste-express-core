@@ -146,6 +146,10 @@ class Consolidado extends NegController
     public function desconsolidar($consolidado = 0)
     {
         $id = (int) $consolidado;
+        $fila = $this->fila($id);
+        if ($fila === null || (int) $fila->estado !== 2) {
+            return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id . '/validar'))->with('eerror', 'El consolidado debe estar recibido para desconsolidar sus guías.');
+        }
         $orden = OrdenModel::idDesdeCodigo((string) $this->request->getPost('orden'));
         $ok = model(ConsolidadoModel::class)->desconsolidar($id, $orden, $this->actor());
         if (! $ok) {
@@ -192,7 +196,18 @@ class Consolidado extends NegController
             return redirect()->to(site_url($destino['volver']))->with('eerror', 'No se actualizo la orden.');
         }
 
-        model(ConsolidadoModel::class)->update($id, ['estado' => $nuevo]);
+        if ($actual === 0 && $nuevo === 1) {
+            $result = service('ordenEstado')->enviarConsolidado($id, $this->actor());
+        } elseif ($actual === 1 && $nuevo === 0) {
+            $result = service('ordenEstado')->regresarEnvioConsolidado($id, $this->actor());
+        } else {
+            $result = null;
+            model(ConsolidadoModel::class)->update($id, ['estado' => $nuevo]);
+        }
+        if ($result !== null && ! $result->ok) {
+            return redirect()->to(site_url($destino['volver']))->with('eerror', $result->error);
+        }
+
         $texto = match ($nuevo) {
             0 => 'Iniciado',
             1 => 'Enviado',

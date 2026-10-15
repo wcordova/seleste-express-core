@@ -148,7 +148,7 @@ final class OrdenFeatureTest extends CIUnitTestCase
 
         $lista = $this->withSession($this->admin())->get('neg/orden');
         $lista->assertSee('Ana Origen');
-        $lista->assertSee('Completado');
+        $lista->assertSee('Completada');
 
         $token = $this->tokenFrom('neg/orden');
         $this->withSession($this->admin())->post('neg/orden/' . $orden->orden . '/cancelar', [

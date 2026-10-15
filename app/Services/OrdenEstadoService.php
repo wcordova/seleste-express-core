@@ -89,6 +89,14 @@ class OrdenEstadoService
             return ServiceResult::fail('La orden no se puede actualizar.', 422);
         }
 
+        $consolidado = OrdenModel::consolidadoDe($row);
+        if ($actual === null && $consolidado !== null) {
+            return ServiceResult::fail('La guía #' . $ordenId . ' se envía con el consolidado #' . $consolidado . '.', 409);
+        }
+        if ($actual === OrdenModel::TRACKING_ENVIADA && $consolidado !== null && $this->porDesconsolidar($ordenId, $consolidado)) {
+            return ServiceResult::fail('La guía #' . $ordenId . ' se recibe al desconsolidar el consolidado #' . $consolidado . '.', 409);
+        }
+
         $texto = match ($destino) {
             OrdenModel::TRACKING_ENVIADA    => 'ENVIADO',
             OrdenModel::TRACKING_RECIBIDA   => 'RECIBIDO',
@@ -137,7 +145,8 @@ class OrdenEstadoService
     }
 
     /**
-     * Desconsolidar deja neg_orden.consolidado como está y solo escribe historial.
+     * Desconsolidar deja neg_orden.consolidado como está, escribe historial y
+     * marca la guía como recibida: llegó a destino dentro del consolidado.
      */
     public function registrarDesconsolidado(int $ordenId, int $consolidadoId, int $actor): ServiceResult
     {
@@ -153,7 +162,24 @@ class OrdenEstadoService
 
         $this->ordenes->registrarHistorial($ordenId, 'DESCONSOLIDADO', $actor);
 
+        $tracking = OrdenModel::trackingDe($row);
+        if ($tracking === null || $tracking === OrdenModel::TRACKING_ENVIADA) {
+            if (! $this->ordenes->cambiarTracking($ordenId, OrdenModel::TRACKING_RECIBIDA)) {
+                return ServiceResult::fail('No se pudo recibir la guía.', 400);
+            }
+            $this->ordenes->registrarHistorial($ordenId, 'RECIBIDO', $actor);
+        }
+
         return ServiceResult::ok($consolidadoId);
+    }
+
+    private function porDesconsolidar(int $ordenId, int $consolidadoId): bool
+    {
+        return db_connect()->table('neg_consolidado_orden')
+            ->where('orden', $ordenId)
+            ->where('consolidado', $consolidadoId)
+            ->where('desconsolidado', 0)
+            ->countAllResults() > 0;
     }
 
     /**
@@ -183,6 +209,72 @@ class OrdenEstadoService
         $this->ordenes->registrarHistorial($ordenId, 'DESCONSOLIDADO', $actor);
 
         return ServiceResult::ok(null);
+    }
+
+    /**
+     * Pasa el consolidado de iniciado a enviado y marca como enviadas sus guías
+     * sin tracking, todo en una transacción.
+     */
+    public function enviarConsolidado(int $consolidadoId, int $actor): ServiceResult
+    {
+        $guias = $this->delConsolidado($consolidadoId);
+        if ($guias === []) {
+            return ServiceResult::fail('El consolidado no tiene guías para enviar.', 422);
+        }
+
+        return $this->moverConsolidado($consolidadoId, 1, $guias, null, OrdenModel::TRACKING_ENVIADA, 'ENVIADO', $actor);
+    }
+
+    /**
+     * Regresa el consolidado de enviado a iniciado y sus guías enviadas a sin enviar.
+     * No procede si alguna guía ya fue recibida.
+     */
+    public function regresarEnvioConsolidado(int $consolidadoId, int $actor): ServiceResult
+    {
+        $guias = $this->delConsolidado($consolidadoId);
+        foreach ($guias as $guia) {
+            $tracking = OrdenModel::trackingDe($guia);
+            if ($tracking !== null && $tracking !== OrdenModel::TRACKING_ENVIADA) {
+                return ServiceResult::fail('La guía #' . $guia->orden . ' ya fue recibida; el consolidado no puede regresar.', 422);
+            }
+        }
+
+        return $this->moverConsolidado($consolidadoId, 0, $guias, OrdenModel::TRACKING_ENVIADA, null, 'COMPLETADO', $actor);
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function delConsolidado(int $consolidadoId): array
+    {
+        return $this->ordenes
+            ->where('consolidado', $consolidadoId)
+            ->where('estado', OrdenModel::COMPLETADA)
+            ->findAll();
+    }
+
+    /**
+     * @param list<object> $guias
+     */
+    private function moverConsolidado(int $consolidadoId, int $estado, array $guias, ?int $desde, ?int $hacia, string $texto, int $actor): ServiceResult
+    {
+        $db = db_connect();
+        $db->transStart();
+        $db->table('neg_consolidado')->where('consolidado', $consolidadoId)->update(['estado' => $estado]);
+        foreach ($guias as $guia) {
+            if (OrdenModel::trackingDe($guia) !== $desde) {
+                continue;
+            }
+            $this->ordenes->cambiarTracking((int) $guia->orden, $hacia);
+            $this->ordenes->registrarHistorial((int) $guia->orden, $texto, $actor);
+        }
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return ServiceResult::fail('No se pudo actualizar el consolidado.', 400);
+        }
+
+        return ServiceResult::ok($estado);
     }
 
     private function aplicar(int $ordenId, int $estado, string $texto, int $actor, string $error): ServiceResult
