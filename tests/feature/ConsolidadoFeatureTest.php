@@ -95,6 +95,10 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
             ]);
         }
 
+        $validar = $this->withSession($this->admin())->get('neg/seguimiento/consolidado/' . $row->consolidado . '/validar');
+        $validar->assertDontSee('placeholder="Desconsolidar"', null);
+        $validar->assertSee('Todas las guías ya fueron desconsolidadas y recibidas.');
+
         $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $row->consolidado . '/validar');
         $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $row->consolidado . '/cerrar', [
             'csrf_test_name' => $token,
