@@ -40,13 +40,36 @@ final class DashboardFeatureTest extends CIUnitTestCase
         $page = $this->withSession($this->admin())->get('dashboard');
 
         $page->assertOK();
-        $page->assertSee('Ingresos del mes');
+        $page->assertSee('Ingresos ·');
         $this->assertSame(3, substr_count($page->getBody(), '$50.00'), 'Ingresos, ticket y por cobrar usan el peso mayor');
         $page->assertSee('ticket $50.00');
         $this->assertSame(2, substr_count($page->getBody(), 'Q375.00'));
         $page->assertSee('1 guía sin finalizar');
         $page->assertSee('Electronicos');
         $page->assertSee('chartTendencia');
+    }
+
+    public function testFiltroPorMesMuestraLosIngresosDeEseMes(): void
+    {
+        $mesPasado = date('Y-m', strtotime(date('Y-m-01') . ' -2 months'));
+        $orden     = $this->orden(OrdenModel::COMPLETADA, $mesPasado . '-10 10:00:00');
+        $this->db->table('neg_detalle_orden')->insert([
+            'orden'            => $orden,
+            'tipo_producto'    => 1,
+            'producto'         => 1,
+            'tarifa'           => 10,
+            'peso'             => 2,
+            'peso_volumetrico' => 1,
+            'cambio'           => 7.5,
+        ]);
+
+        $actual = $this->withSession($this->admin())->get('dashboard');
+        $actual->assertDontSee('$20.00');
+
+        $filtrado = $this->withSession($this->admin())->get('dashboard?periodo=' . $mesPasado);
+        $filtrado->assertSee('$20.00');
+        $filtrado->assertSee('Q150.00');
+        $filtrado->assertSee('name="periodo" value="' . $mesPasado . '"', null);
     }
 
     public function testListaGuiasSinMovimientoDesdeSieteDias(): void
@@ -71,7 +94,8 @@ final class DashboardFeatureTest extends CIUnitTestCase
         $page = $this->withSession($this->envios())->get('dashboard');
 
         $page->assertOK();
-        $page->assertDontSee('Ingresos del mes');
+        $page->assertDontSee('Ingresos ·');
+        $page->assertDontSee('name="periodo"');
         $page->assertDontSee('Iniciadas');
         $page->assertDontSee('chartTendencia');
         $page->assertSee('En ruta');

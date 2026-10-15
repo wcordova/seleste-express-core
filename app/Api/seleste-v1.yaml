@@ -18,6 +18,7 @@ servers:
 tags:
   - name: Auth
   - name: Catalogos
+  - name: Dashboard
   - name: Clientes
   - name: Embarques
   - name: Ordenes
@@ -189,6 +190,73 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/TipoCambio'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/v1/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Dashboard reducido para la app
+      description: |
+        Guías activas por etapa, consolidados por estado y hasta 5 guías sin movimiento
+        en `dias_estancada` días. `mes` (ingresos, guías y por cobrar del mes en curso)
+        solo viene para el administrador; para envíos es `null`. Misma lógica que la web
+        (`DashboardService`).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resumen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      periodo: { type: string, example: '2026-10' }
+                      etiqueta: { type: string, example: 'Octubre 2026' }
+                      dias_estancada: { type: integer, example: 7 }
+                      flujo:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            clave: { type: string, enum: [iniciadas, sueltas, consolidadas, en_ruta, recibidas] }
+                            nombre: { type: string }
+                            total: { type: integer }
+                      consolidados:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            nombre: { type: string }
+                            total: { type: integer }
+                      estancadas:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            orden: { type: integer }
+                            codigo: { type: string }
+                            etapa: { type: string }
+                            destino: { type: string }
+                            ciudad: { type: string }
+                            ultimo: { type: string, format: date }
+                            dias: { type: integer }
+                      mes:
+                        type: object
+                        nullable: true
+                        properties:
+                          ingresos_usd: { type: number }
+                          ingresos_gtq: { type: number }
+                          ingresos_variacion: { type: number, nullable: true, description: '% contra el mes anterior' }
+                          guias: { type: integer }
+                          guias_variacion: { type: number, nullable: true }
+                          por_cobrar_usd: { type: number }
+                          por_cobrar_guias: { type: integer }
         '401':
           $ref: '#/components/responses/Error'
         '403':

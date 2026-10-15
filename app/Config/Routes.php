@@ -16,6 +16,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('auth/me', 'Api\V1\Auth::me');
 
         $routes->group('', ['filter' => 'apirole:guias'], static function (RouteCollection $routes): void {
+            $routes->get('dashboard', 'Api\V1\Dashboard::index');
             $routes->get('ciudades', 'Api\V1\Catalogos::ciudades');
             $routes->get('tipos-producto', 'Api\V1\Catalogos::tiposProducto');
             $routes->get('productos', 'Api\V1\Catalogos::productos');

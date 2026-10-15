@@ -12,6 +12,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Api;
+use Config\Services;
 use Tests\Support\Database\Seeds\E2AuthSeeder;
 
 /**
@@ -253,6 +254,32 @@ final class ApiV1FeatureTest extends CIUnitTestCase
             $api->loginCapacity = $prev;
             cache()->clean();
         }
+    }
+
+    public function testDashboardReducidoSegunRol(): void
+    {
+        $this->db->table('neg_orden')->insert(['anio' => 2026, 'origen' => 'GT', 'estado' => OrdenModel::INICIADA, 'user' => 1]);
+        $this->db->table('neg_orden')->insert(['anio' => 2026, 'origen' => 'GT', 'estado' => OrdenModel::COMPLETADA, 'tracking' => OrdenModel::TRACKING_ENVIADA, 'user' => 1]);
+
+        $this->usuario('repartidor', 4);
+        // El throttler compartido conserva la caché de tests anteriores.
+        Services::resetSingle('throttler');
+        cache()->clean();
+        $tokenEnvios = $this->token('repartidor');
+        $tokenAdmin  = $this->token();
+
+        $admin = json_decode($this->api('GET', 'api/v1/dashboard', null, $tokenAdmin)->getJSON(), true)['data'];
+        $flujo = array_column($admin['flujo'], 'total', 'clave');
+        $this->assertSame(1, $flujo['iniciadas']);
+        $this->assertSame(1, $flujo['en_ruta']);
+        $this->assertCount(3, $admin['consolidados']);
+        $this->assertArrayHasKey('ingresos_usd', $admin['mes']);
+        $this->assertArrayNotHasKey('tendencia', $admin);
+
+        $envios = json_decode($this->api('GET', 'api/v1/dashboard', null, $tokenEnvios)->getJSON(), true)['data'];
+        $this->assertNull($envios['mes']);
+        $this->assertSame(['en_ruta', 'recibidas'], array_column($envios['flujo'], 'clave'));
+        $this->assertCount(2, $envios['consolidados']);
     }
 
     private function token(string $username = 'ana', string $password = 'secret'): string

@@ -319,11 +319,38 @@ body:not(.be-splash-screen) .be-content {
 
 .dashboard .dash-periodo {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
 }
 
-.dashboard .dash-periodo .form-control {
-    width: auto;
+.dashboard .dash-periodo-label {
+    margin: 0;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.dashboard .dash-periodo .input-group {
+    flex-wrap: nowrap;
+    width: 220px;
+}
+
+.dashboard .dash-periodo #periodoTexto {
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.dashboard .dash-ahora {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 1rem;
+    background-color: #eef1f6;
+    color: #6c757d;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
 }
 
 .dashboard .card {

@@ -24,9 +24,14 @@ $variacion = static function (?float $v): string {
         </div>
         <?php if ($puedeVer && $esAdmin): ?>
             <form class="dash-periodo" method="get" action="<?= esc(site_url('dashboard'), 'attr') ?>">
-                <label class="visually-hidden" for="periodo">Periodo</label>
-                <input class="form-control" type="month" id="periodo" name="periodo" value="<?= esc($periodo, 'attr') ?>" max="<?= esc($maxPeriodo, 'attr') ?>">
-                <button class="btn btn-primary" type="submit">Ver</button>
+                <label class="dash-periodo-label" for="periodoTexto">Periodo</label>
+                <div class="input-group date" id="periodoPicker" data-date-format="MM yyyy" data-link-field="periodo" data-link-format="yyyy-mm">
+                    <input class="form-control" id="periodoTexto" type="text" value="<?= esc($etiqueta, 'attr') ?>" readonly>
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="button" aria-label="Elegir mes"><i class="icon-th mdi mdi-calendar"></i></button>
+                    </div>
+                </div>
+                <input type="hidden" id="periodo" name="periodo" value="<?= esc($periodo, 'attr') ?>" data-max="<?= esc($maxPeriodo, 'attr') ?>">
             </form>
         <?php endif ?>
     </div>
@@ -43,7 +48,7 @@ $variacion = static function (?float $v): string {
                     <div class="card dash-kpi">
                         <div class="card-body">
                             <div class="dash-kpi-icon bg-primary"><i class="mdi mdi-money"></i></div>
-                            <div class="dash-kpi-label">Ingresos del mes</div>
+                            <div class="dash-kpi-label">Ingresos · <?= esc($etiqueta) ?></div>
                             <div class="dash-kpi-value"><?= esc($usd($ingresos['usd'])) ?></div>
                             <div class="dash-kpi-sub"><?= esc($gtq($ingresos['gtq'])) ?></div>
                             <?= $variacion($ingresos['variacion']) ?>
@@ -54,7 +59,7 @@ $variacion = static function (?float $v): string {
                     <div class="card dash-kpi">
                         <div class="card-body">
                             <div class="dash-kpi-icon bg-success"><i class="mdi mdi-assignment-check"></i></div>
-                            <div class="dash-kpi-label">Guías completadas</div>
+                            <div class="dash-kpi-label">Guías completadas · <?= esc($etiqueta) ?></div>
                             <div class="dash-kpi-value"><?= esc((string) $guiasMes['total']) ?></div>
                             <div class="dash-kpi-sub"><?= esc(number_format($guiasMes['libras'], 2)) ?> lb · ticket <?= esc($usd($guiasMes['ticket'])) ?></div>
                             <?= $variacion($guiasMes['variacion']) ?>
@@ -66,10 +71,10 @@ $variacion = static function (?float $v): string {
                     <div class="card dash-kpi">
                         <div class="card-body">
                             <div class="dash-kpi-icon bg-info"><i class="mdi mdi-airplane"></i></div>
-                            <div class="dash-kpi-label">Guías en ruta</div>
+                            <div class="dash-kpi-label">Guías en ruta · ahora</div>
                             <div class="dash-kpi-value"><?= esc((string) $enRuta) ?></div>
                             <div class="dash-kpi-sub"><?= esc((string) $consolidados[1]['total']) ?> consolidados en ruta</div>
-                            <span class="dash-delta text-muted">Situación actual</span>
+                            <span class="dash-delta text-muted">No depende del periodo</span>
                         </div>
                     </div>
                 </div>
@@ -77,7 +82,7 @@ $variacion = static function (?float $v): string {
                     <div class="card dash-kpi">
                         <div class="card-body">
                             <div class="dash-kpi-icon bg-warning"><i class="mdi mdi-balance-wallet"></i></div>
-                            <div class="dash-kpi-label">Por cobrar en destino</div>
+                            <div class="dash-kpi-label">Por cobrar en destino · ahora</div>
                             <div class="dash-kpi-value"><?= esc($usd($porCobrar['usd'])) ?></div>
                             <div class="dash-kpi-sub"><?= esc($gtq($porCobrar['gtq'])) ?></div>
                             <span class="dash-delta text-muted"><?= esc((string) $porCobrar['guias']) ?> <?= $porCobrar['guias'] === 1 ? 'guía sin finalizar' : 'guías sin finalizar' ?></span>
@@ -90,7 +95,7 @@ $variacion = static function (?float $v): string {
         <div class="row">
             <div class="<?= $esAdmin ? 'col-12 col-lg-5' : 'col-12 col-lg-6' ?>">
                 <div class="card">
-                    <div class="card-header">Flujo de guías <span class="card-subtitle">Guías activas en cada etapa</span></div>
+                    <div class="card-header">Flujo de guías <span class="dash-ahora">Ahora</span><span class="card-subtitle">Guías activas en cada etapa, sin importar el periodo</span></div>
                     <div class="card-body">
                         <?php $maxFlujo = max(1, ...array_column($flujo, 'total')); ?>
                         <?php foreach ($flujo as $etapa): ?>
@@ -119,7 +124,7 @@ $variacion = static function (?float $v): string {
             <?php if ($esAdmin): ?>
                 <div class="col-12 col-lg-7">
                     <div class="card">
-                        <div class="card-header">Ingresos de los últimos 12 meses <span class="card-subtitle">USD, por mes de creación de la guía</span></div>
+                        <div class="card-header">Ingresos de los 12 meses hasta <?= esc($etiqueta) ?> <span class="card-subtitle">USD, por mes de creación de la guía</span></div>
                         <div class="card-body">
                             <div class="dash-chart"><canvas id="chartTendencia"></canvas></div>
                         </div>
@@ -129,7 +134,7 @@ $variacion = static function (?float $v): string {
 
             <div class="<?= $esAdmin ? 'col-12 col-lg-7' : 'col-12 col-lg-6' ?>">
                 <div class="card card-table">
-                    <div class="card-header">Guías estancadas <span class="card-subtitle">Sin movimiento en <?= esc((string) $diasEstancada) ?> días o más</span></div>
+                    <div class="card-header">Guías estancadas <span class="dash-ahora">Ahora</span><span class="card-subtitle">Sin movimiento en <?= esc((string) $diasEstancada) ?> días o más</span></div>
                     <div class="card-body">
                         <?php if ($estancadas === []): ?>
                             <div class="dash-vacio"><i class="mdi mdi-check-circle"></i> No hay guías estancadas.</div>
@@ -174,7 +179,7 @@ $variacion = static function (?float $v): string {
                         <div class="card-header">Ingresos por tipo de producto <span class="card-subtitle"><?= esc($etiqueta) ?></span></div>
                         <div class="card-body">
                             <?php if ($porTipo['montos'] === []): ?>
-                                <div class="dash-vacio"><i class="mdi mdi-chart-donut"></i> Sin guías completadas en este periodo.</div>
+                                <div class="dash-vacio"><i class="mdi mdi-chart-donut"></i> Sin guías completadas en <?= esc($etiqueta) ?>.</div>
                             <?php else: ?>
                                 <div class="dash-chart"><canvas id="chartTipos"></canvas></div>
                             <?php endif ?>
