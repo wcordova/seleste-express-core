@@ -98,8 +98,8 @@ final class SeguimientoFeatureTest extends CIUnitTestCase
         ]);
         $devuelta = model(OrdenModel::class)->find($id);
         $this->assertSame(OrdenModel::COMPLETADA, (int) $devuelta->estado);
-        $this->assertNull(OrdenModel::trackingDe($devuelta));
-        $this->assertSame('COMPLETADO', $this->ultimoHistorial($id));
+        $this->assertSame(OrdenModel::TRACKING_ENVIADA, OrdenModel::trackingDe($devuelta));
+        $this->assertSame('No se actualizo la orden.', session()->getFlashdata('eerror'));
     }
 
     public function testCodigoAjenoNoCambiaEstado(): void

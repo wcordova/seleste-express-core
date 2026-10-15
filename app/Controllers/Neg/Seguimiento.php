@@ -15,7 +15,7 @@ class Seguimiento extends NegController
 
     public function enviadas()
     {
-        return $this->lista('Enviadas - Pendientes de Recibir', 'env', 'Recibir', OrdenModel::TRACKING_RECIBIDA, 0, false, OrdenModel::TRACKING_ENVIADA, 'neg/seguimiento/enviadas');
+        return $this->lista('Enviadas - Pendientes de Recibir', 'env', 'Recibir', OrdenModel::TRACKING_RECIBIDA, null, false, OrdenModel::TRACKING_ENVIADA, 'neg/seguimiento/enviadas');
     }
 
     public function recibidas()

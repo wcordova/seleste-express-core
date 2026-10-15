@@ -10,7 +10,8 @@ use App\Models\OrdenModel;
  * Transiciones de estado, tracking y consolidado, con una fila de historial
  * en la misma transacción. El tracking no exige consolidado. Quitar deja
  * `consolidado` en NULL. Desconsolidar conserva el id como referencia y marca
- * la guía en neg_consolidado_orden. Finalizar puede volver un paso a recibida.
+ * la guía en neg_consolidado_orden. El tracking, una vez asignado, no vuelve
+ * a NULL. Finalizar puede volver un paso a recibida.
  */
 class OrdenEstadoService
 {
@@ -69,7 +70,8 @@ class OrdenEstadoService
     }
 
     /**
-     * Avanza o retrocede un paso: NULL ↔ 1 ↔ 2 ↔ 3. Solo con la orden completada.
+     * Avanza o retrocede un paso: NULL → 1 ↔ 2 ↔ 3. No regresa a NULL.
+     * Solo con la orden completada.
      */
     public function cambiarTracking(int $ordenId, ?int $destino, int $actor): ServiceResult
     {
@@ -204,7 +206,7 @@ class OrdenEstadoService
     {
         $permitidos = match ($actual) {
             null                            => [OrdenModel::TRACKING_ENVIADA],
-            OrdenModel::TRACKING_ENVIADA    => [null, OrdenModel::TRACKING_RECIBIDA],
+            OrdenModel::TRACKING_ENVIADA    => [OrdenModel::TRACKING_RECIBIDA],
             OrdenModel::TRACKING_RECIBIDA   => [OrdenModel::TRACKING_ENVIADA, OrdenModel::TRACKING_FINALIZADA],
             OrdenModel::TRACKING_FINALIZADA => [OrdenModel::TRACKING_RECIBIDA],
             default                         => [],
