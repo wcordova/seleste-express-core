@@ -36,8 +36,9 @@ class Orden extends NegController
             }
         }
 
-        $origen  = $row !== null ? model(ClienteModel::class)->find((int) $row->cliente_origen) : null;
-        $destino = $row !== null ? model(ClienteModel::class)->find((int) $row->cliente_destino) : null;
+        $origen   = $row !== null ? model(ClienteModel::class)->ficha((int) $row->cliente_origen) : null;
+        $destino  = $row !== null ? model(ClienteModel::class)->ficha((int) $row->cliente_destino) : null;
+        $embarque = ($row !== null && (int) $row->embarque > 0) ? model(EmbarqueModel::class)->find((int) $row->embarque) : null;
         $itemId  = (int) ($this->request->getGet('detalle') ?? 0);
         $item    = ($row !== null && $itemId > 0) ? model(OrdenModel::class)->item($id, $itemId) : null;
 
@@ -45,6 +46,7 @@ class Orden extends NegController
             'orden'      => $row,
             'origen'     => $origen,
             'destino'    => $destino,
+            'embarque'   => $embarque,
             'items'      => $row !== null ? model(OrdenModel::class)->detalle($id) : [],
             'item'       => $item,
             'paso'       => $paso,

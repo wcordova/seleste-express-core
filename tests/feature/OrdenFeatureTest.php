@@ -105,6 +105,24 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $this->assertSame(0, (int) $item->moneda_tarifa);
         $this->assertSame(11.0, (float) $item->peso_volumetrico);
 
+        $resumen = $this->withSession($this->admin())->get('neg/orden/form/' . $orden->orden . '?paso=3');
+        $resumen->assertSee('Guatemala → Estados Unidos');
+        $resumen->assertSee('Miami, Estados Unidos');
+        $resumen->assertSee('<th class="text-end fs-5">$ 22.00</th>', null);
+        $resumen->assertSee('Embarque E7');
+
+        $guia = view('neg/orden/print', [
+            'orden' => $orden->orden, 'datosOrden' => $orden, 'codigo' => 'GT-X', 'barCode' => '', 'tipo' => 1,
+            'de' => model(ClienteModel::class)->ficha((int) $orden->cliente_origen),
+            'para' => model(ClienteModel::class)->ficha((int) $orden->cliente_destino),
+            'detalle' => model(OrdenModel::class)->detalle((int) $orden->orden),
+        ]);
+        $this->assertStringContainsString('Se paga en destino: $22.00', $guia);
+        $this->assertStringContainsString('11.00 lb', $guia);
+        $pdf = $this->withSession($this->admin())->get('neg/reportes/printOrden/' . $orden->orden . '/1');
+        $pdf->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 141.000 566.920]', $pdf->getBody());
+
         $tarifa = $this->withSession($this->admin())->get('neg/orden/tarifa/' . $geo['producto'] . '/' . $geo['us']);
         $tarifa->assertOK();
         $this->assertEquals(15.0, json_decode($tarifa->getJSON(), true)['monto']);

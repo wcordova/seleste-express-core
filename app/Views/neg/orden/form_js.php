@@ -289,19 +289,36 @@
         }
     }
 
+    var AYUDA_TARIFA = 'Se completa al elegir el producto, según la ciudad de destino.';
+
     function filtrarProductos() {
         var tipo = $('#tipo_producto').val();
+        var hay = 0;
         $('#producto option').each(function () {
             var propio = $(this).data('tipo');
             if (!propio) {
                 return;
             }
-            $(this).prop('hidden', String(propio) !== String(tipo));
+            var visible = String(propio) === String(tipo);
+            $(this).prop('hidden', !visible).prop('disabled', !visible);
+            hay += visible ? 1 : 0;
         });
+        $('#producto').prop('disabled', !tipo)
+            .find('option[value=""]').text(!tipo ? 'Primero elija el tipo..' : (hay ? 'Seleccione el producto..' : 'No hay productos de este tipo'));
+    }
+
+    function ayudaTarifa(texto, alerta) {
+        $('#tarifa-ayuda').text(texto).toggleClass('text-danger', !!alerta);
     }
 
     $('#largo, #ancho, #alto, #unidad_medida').on('change', pesoVolumetrico);
-    $('#tipo_producto').on('change', filtrarProductos);
+    $('#tipo_producto').on('change', function () {
+        $('#producto').val('');
+        $('#tarifa').val('0');
+        $('#moneda_tarifa').val('0');
+        ayudaTarifa(AYUDA_TARIFA, false);
+        filtrarProductos();
+    });
     $('#producto').on('change', function () {
         var producto = $(this).val();
         var ciudad = $(this).data('ciudad');
@@ -312,8 +329,15 @@
             if (data && data.monto !== null) {
                 $('#tarifa').val(data.monto);
                 $('#moneda_tarifa').val('0');
+                ayudaTarifa('Tarifa de este producto para la ciudad de destino.', false);
+            } else {
+                $('#tarifa').val('0');
+                ayudaTarifa('No hay tarifa configurada para este producto y ciudad; ingrésela a mano.', true);
             }
         });
+    });
+    $('#formDetalle').on('submit', function () {
+        $('#producto').prop('disabled', false);
     });
     filtrarProductos();
     pesoVolumetrico();
