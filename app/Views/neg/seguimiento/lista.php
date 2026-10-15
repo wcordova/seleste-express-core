@@ -44,7 +44,7 @@
                                 <?php $trackingFila = \App\Models\OrdenModel::trackingDe($row); ?>
                                 <?php if ($enConsolidado !== null && $trackingFila === null): ?>
                                     <span class="text-muted small">Se envía con el consolidado</span>
-                                <?php elseif ($enConsolidado !== null && $trackingFila === \App\Models\OrdenModel::TRACKING_ENVIADA && (int) $row->por_desconsolidar > 0): ?>
+                                <?php elseif ($enConsolidado !== null && $trackingFila === \App\Models\OrdenModel::TRACKING_ENVIADA): ?>
                                     <span class="text-muted small">Se recibe al desconsolidar</span>
                                 <?php else: ?>
                                 <form class="d-inline" method="post" action="<?= esc($accion, 'attr') ?>">
@@ -55,7 +55,7 @@
                                     <button class="btn btn-secondary" type="submit"><?= esc($placeholder) ?></button>
                                 </form>
                                 <?php endif ?>
-                                <?php if ($regresar !== null): ?>
+                                <?php if ($regresar !== null && ! ($enConsolidado !== null && $regresar === \App\Models\OrdenModel::TRACKING_ENVIADA)): ?>
                                     <form class="d-inline" method="post" action="<?= esc($accion, 'attr') ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="lista" value="<?= esc($lista, 'attr') ?>">

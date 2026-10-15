@@ -93,8 +93,11 @@ class OrdenEstadoService
         if ($actual === null && $consolidado !== null) {
             return ServiceResult::fail('La guía #' . $ordenId . ' se envía con el consolidado #' . $consolidado . '.', 409);
         }
-        if ($actual === OrdenModel::TRACKING_ENVIADA && $consolidado !== null && $this->porDesconsolidar($ordenId, $consolidado)) {
+        if ($actual === OrdenModel::TRACKING_ENVIADA && $destino === OrdenModel::TRACKING_RECIBIDA && $consolidado !== null) {
             return ServiceResult::fail('La guía #' . $ordenId . ' se recibe al desconsolidar el consolidado #' . $consolidado . '.', 409);
+        }
+        if ($actual === OrdenModel::TRACKING_RECIBIDA && $destino === OrdenModel::TRACKING_ENVIADA && $consolidado !== null) {
+            return ServiceResult::fail('La guía #' . $ordenId . ' se recibió al desconsolidar el consolidado #' . $consolidado . ' y no puede regresar a enviada.', 409);
         }
 
         $texto = match ($destino) {
@@ -171,15 +174,6 @@ class OrdenEstadoService
         }
 
         return ServiceResult::ok($consolidadoId);
-    }
-
-    private function porDesconsolidar(int $ordenId, int $consolidadoId): bool
-    {
-        return db_connect()->table('neg_consolidado_orden')
-            ->where('orden', $ordenId)
-            ->where('consolidado', $consolidadoId)
-            ->where('desconsolidado', 0)
-            ->countAllResults() > 0;
     }
 
     /**

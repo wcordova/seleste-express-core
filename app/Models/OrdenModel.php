@@ -100,9 +100,7 @@ class OrdenModel extends Model
                 'o.orden, o.anio, o.origen, o.destino, o.estado, o.tracking, o.consolidado, o.ciudad_origen, o.ciudad_destino, '
                 . 'co.nombres AS origen_nombres, co.apellidos AS origen_apellidos, '
                 . 'cd.nombres AS destino_nombres, cd.apellidos AS destino_apellidos, '
-                . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre, '
-                . '(SELECT COUNT(*) FROM ' . $this->db->prefixTable('neg_consolidado_orden') . ' x WHERE x.orden = o.orden AND x.consolidado = o.consolidado AND x.desconsolidado = 0) AS por_desconsolidar',
-                false
+                . 'cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
             )
             ->join('neg_cliente co', 'co.cliente = o.cliente_origen', 'left')
             ->join('neg_cliente cd', 'cd.cliente = o.cliente_destino', 'left')

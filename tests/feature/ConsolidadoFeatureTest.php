@@ -108,6 +108,19 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
             $this->assertSame(OrdenModel::TRACKING_RECIBIDA, OrdenModel::trackingDe(model(OrdenModel::class)->find($orden)));
             $this->assertSame(1, $this->db->table('neg_orden_estados')->where('orden', $orden)->where('estado', 'RECIBIDO')->countAllResults());
         }
+
+        $recibidas = $this->withSession($this->admin())->get('neg/seguimiento/recibidas');
+        $recibidas->assertSee('Finalizar');
+        $recibidas->assertDontSee('Regresar');
+        $token = $this->tokenFrom('neg/seguimiento/recibidas');
+        $this->withSession($this->admin())->post('neg/seguimiento/estado', [
+            'csrf_test_name' => $token,
+            'lista'          => 'neg/seguimiento/recibidas',
+            'orden'          => $a,
+            'tracking'       => OrdenModel::TRACKING_ENVIADA,
+            'regresa'        => '1',
+        ]);
+        $this->assertSame(OrdenModel::TRACKING_RECIBIDA, OrdenModel::trackingDe(model(OrdenModel::class)->find($a)));
     }
 
     public function testGuiaConsolidadaSeRecibeAlDesconsolidar(): void
