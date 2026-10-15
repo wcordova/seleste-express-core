@@ -146,6 +146,15 @@ final class OrdenFeatureTest extends CIUnitTestCase
         ]);
         $this->assertSame(1, (int) model(OrdenModel::class)->find($orden->orden)->estado);
 
+        foreach (['', '?paso=1', '?paso=2'] as $paso) {
+            $this->withSession($this->admin())->get('neg/orden/form/' . $orden->orden . $paso)
+                ->assertRedirectTo(site_url('neg/orden/form/' . $orden->orden . '?paso=3'));
+        }
+        $soloLectura = $this->withSession($this->admin())->get('neg/orden/form/' . $orden->orden . '?paso=3');
+        $soloLectura->assertSee('Volver al listado');
+        $soloLectura->assertDontSee('Completar guía');
+        $soloLectura->assertDontSee('Editar ítems');
+
         $lista = $this->withSession($this->admin())->get('neg/orden');
         $lista->assertSee('Ana Origen');
         $lista->assertSee('Completada');

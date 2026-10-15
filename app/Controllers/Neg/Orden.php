@@ -50,6 +50,9 @@ class Orden extends NegController
             if ($row === null) {
                 return redirect()->to(site_url('neg/orden'))->with('eerror', 'La guía no existe.');
             }
+            if ((int) $row->estado !== OrdenModel::INICIADA && $paso !== 3) {
+                return redirect()->to(site_url('neg/orden/form/' . $id . '?paso=3'));
+            }
         }
 
         $origen   = $row !== null ? model(ClienteModel::class)->ficha((int) $row->cliente_origen) : null;

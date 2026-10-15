@@ -395,7 +395,11 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                 </div>
 
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
-                                    <a class="btn btn-secondary" href="<?= esc(site_url('neg/orden/form/' . $id . '?paso=2'), 'attr') ?>"><i class="mdi mdi-arrow-left"></i> Anterior</a>
+                                    <?php if ($iniciada): ?>
+                                        <a class="btn btn-secondary" href="<?= esc(site_url('neg/orden/form/' . $id . '?paso=2'), 'attr') ?>"><i class="mdi mdi-arrow-left"></i> Anterior</a>
+                                    <?php else: ?>
+                                        <a class="btn btn-secondary" href="<?= esc(site_url((int) $orden->estado === 1 ? 'neg/orden/completadas' : 'neg/orden'), 'attr') ?>"><i class="mdi mdi-arrow-left"></i> Volver al listado</a>
+                                    <?php endif ?>
                                     <div class="d-flex gap-2">
                                         <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id), 'attr') ?>" title="Térmica de 50 mm sin precios, para la impresora portátil"><i class="mdi mdi-label"></i> Etiqueta</a>
                                         <a class="btn btn-secondary" target="_blank" rel="noopener" href="<?= esc(site_url('neg/reportes/printOrden/' . $id . '/1'), 'attr') ?>" title="Tamaño carta con detalle y precios, para compartir"><i class="mdi mdi-file-text"></i> Guía (carta)</a>
