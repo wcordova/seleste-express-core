@@ -35,7 +35,12 @@ class ClienteModel extends Model
      */
     public function listado(): array
     {
-        return $this->orderBy('cliente', 'ASC')->findAll();
+        return $this->db->table($this->table . ' a')
+            ->select('a.*, b.nombre AS pais_nombre')
+            ->join('cla_paises b', 'b.pais = a.pais', 'left')
+            ->orderBy('a.cliente', 'ASC')
+            ->get()
+            ->getResult();
     }
 
     public function ficha(int $cliente): ?object

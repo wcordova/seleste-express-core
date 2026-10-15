@@ -1,18 +1,17 @@
 <?php
 $id          = (int) ($orden->orden ?? 0);
 $paso        = (int) ($paso ?? 1);
-$origenId    = (int) old('origen_id', $origen->cliente ?? 0);
-$destinoId   = (int) old('destino_id', $destino->cliente ?? 0);
 $cobro       = (string) old('cobro_destino', ($orden !== null && (int) $orden->cobro_origen_destino === 1) ? '1' : '');
 $embarqueSel = (string) old('embarque', $orden !== null ? (string) ($orden->embarque ?? '') : '');
 $itemId      = (int) ($item->detalle ?? 0);
 $accion      = $id > 0 ? site_url('neg/orden/' . $id) : site_url('neg/orden');
 
-$campo = static function (string $nombre, $actual) {
-    $valor = old($nombre, $actual ?? '');
-
-    return esc((string) $valor);
-};
+$paises          = ['GT' => 'Guatemala', 'US' => 'Estados Unidos'];
+$ciudadesPorPais = ['GT' => $ciudadesGt, 'US' => $ciudadesUs];
+$paisOrigen      = (string) old('origen_pais', $orden->origen ?? 'GT');
+$paisOrigen      = isset($paises[$paisOrigen]) ? $paisOrigen : 'GT';
+$paisDestino     = (string) old('destino_pais', $orden->destino ?? ($paisOrigen === 'US' ? 'GT' : 'US'));
+$paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen ? $paisDestino : ($paisOrigen === 'US' ? 'GT' : 'US');
 ?>
 <div class="main-content container-fluid">
     <div class="row wizard-row">
@@ -29,18 +28,30 @@ $campo = static function (string $nombre, $actual) {
                     <div class="step-content">
                         <div class="step-pane <?= $paso === 1 ? 'active' : '' ?>" data-step="1">
                             <?= view('core/_alerts') ?>
-                            <form class="form-horizontal" method="post" action="<?= esc($accion, 'attr') ?>">
+                            <form class="form-horizontal" method="post" action="<?= esc($accion, 'attr') ?>" id="formEncabezado" novalidate data-parsley-excluded="input, select">
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="origen_id" id="origen_id" value="<?= $origenId > 0 ? esc((string) $origenId) : '' ?>">
-                                <input type="hidden" name="destino_id" id="destino_id" value="<?= $destinoId > 0 ? esc((string) $destinoId) : '' ?>">
                                 <h3 class="wizard-title">Información de envío <?= $id > 0 ? 'Guía #' . esc((string) $id) : '' ?></h3>
-                                <div class="row">
-                                    <div class="col-lg-6">
-                                        <label><b>Cobrar en destino</b></label>
-                                        <div class="switch-button switch-button-success">
-                                            <input type="checkbox" name="cobro_destino" id="swt5" value="1" <?= $cobro === '1' ? 'checked' : '' ?>><span><label for="swt5"></label></span>
-                                        </div>
-                                    </div>
+                                <div class="row g-3">
+                                    <?= view('neg/orden/_lado', [
+                                        'lado'     => 'origen',
+                                        'titulo'   => 'De',
+                                        'rol'      => 'Remitente',
+                                        'pais'     => $paisOrigen,
+                                        'paises'   => $paises,
+                                        'ciudades' => $ciudadesPorPais,
+                                        'cliente'  => $origen,
+                                    ]) ?>
+                                    <?= view('neg/orden/_lado', [
+                                        'lado'     => 'destino',
+                                        'titulo'   => 'Para',
+                                        'rol'      => 'Destinatario',
+                                        'pais'     => $paisDestino,
+                                        'paises'   => $paises,
+                                        'ciudades' => $ciudadesPorPais,
+                                        'cliente'  => $destino,
+                                    ]) ?>
+                                </div>
+                                <div class="row g-3 pt-2">
                                     <div class="col-lg-6">
                                         <label for="embarque"><b>Embarque</b></label>
                                         <select class="form-control" name="embarque" id="embarque">
@@ -50,49 +61,11 @@ $campo = static function (string $nombre, $actual) {
                                             <?php endforeach ?>
                                         </select>
                                     </div>
-                                </div>
-                                <div class="row">
                                     <div class="col-lg-6">
-                                        <h4>De</h4>
-                                        <div id="coincide-origen"></div>
-                                        <label for="origen_nombres">Nombres</label>
-                                        <input class="form-control" type="text" id="origen_nombres" name="origen_nombres" required maxlength="45" value="<?= $campo('origen_nombres', $origen->nombres ?? '') ?>">
-                                        <label for="origen_apellidos">Apellidos</label>
-                                        <input class="form-control" type="text" id="origen_apellidos" name="origen_apellidos" required maxlength="45" value="<?= $campo('origen_apellidos', $origen->apellidos ?? '') ?>">
-                                        <label for="origen_ciudad">Departamento</label>
-                                        <select class="form-control" name="origen_ciudad" id="origen_ciudad" required>
-                                            <option value="">Seleccione una opción..</option>
-                                            <?php foreach ($ciudadesGt as $key): ?>
-                                                <option value="<?= esc((string) $key->ciudad, 'attr') ?>" <?= (string) old('origen_ciudad', $origen->ciudad ?? '') === (string) $key->ciudad ? 'selected' : '' ?>><?= esc($key->nombre) ?></option>
-                                            <?php endforeach ?>
-                                        </select>
-                                        <label for="origen_direccion">Dirección</label>
-                                        <input class="form-control" type="text" id="origen_direccion" name="origen_direccion" required maxlength="150" value="<?= $campo('origen_direccion', $origen->direccion1 ?? '') ?>">
-                                        <label for="origen_telefono">Teléfono</label>
-                                        <input class="form-control" type="text" id="origen_telefono" name="origen_telefono" maxlength="18" value="<?= $campo('origen_telefono', $origen->telefono ?? '') ?>">
-                                        <label for="origen_correo">Correo</label>
-                                        <input class="form-control" type="email" id="origen_correo" name="origen_correo" maxlength="45" value="<?= $campo('origen_correo', $origen->correo ?? '') ?>">
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <h4>Para</h4>
-                                        <div id="coincide-destino"></div>
-                                        <label for="destino_nombres">Nombres</label>
-                                        <input class="form-control" type="text" id="destino_nombres" name="destino_nombres" required maxlength="45" value="<?= $campo('destino_nombres', $destino->nombres ?? '') ?>">
-                                        <label for="destino_apellidos">Apellidos</label>
-                                        <input class="form-control" type="text" id="destino_apellidos" name="destino_apellidos" required maxlength="45" value="<?= $campo('destino_apellidos', $destino->apellidos ?? '') ?>">
-                                        <label for="destino_ciudad">Ciudad</label>
-                                        <select class="form-control" name="destino_ciudad" id="destino_ciudad" required>
-                                            <option value="">Seleccione una opción..</option>
-                                            <?php foreach ($ciudadesUs as $key): ?>
-                                                <option value="<?= esc((string) $key->ciudad, 'attr') ?>" <?= (string) old('destino_ciudad', $destino->ciudad ?? '') === (string) $key->ciudad ? 'selected' : '' ?>><?= esc($key->nombre) ?></option>
-                                            <?php endforeach ?>
-                                        </select>
-                                        <label for="destino_direccion">Dirección</label>
-                                        <input class="form-control" type="text" id="destino_direccion" name="destino_direccion" required maxlength="150" value="<?= $campo('destino_direccion', $destino->direccion1 ?? '') ?>">
-                                        <label for="destino_telefono">Teléfono</label>
-                                        <input class="form-control" type="text" id="destino_telefono" name="destino_telefono" maxlength="18" value="<?= $campo('destino_telefono', $destino->telefono ?? '') ?>">
-                                        <label for="destino_correo">Correo</label>
-                                        <input class="form-control" type="email" id="destino_correo" name="destino_correo" maxlength="45" value="<?= $campo('destino_correo', $destino->correo ?? '') ?>">
+                                        <label><b>Cobrar en destino</b></label>
+                                        <div class="switch-button switch-button-success">
+                                            <input type="checkbox" name="cobro_destino" id="swt5" value="1" <?= $cobro === '1' ? 'checked' : '' ?>><span><label for="swt5"></label></span>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="form-group row pt-3">

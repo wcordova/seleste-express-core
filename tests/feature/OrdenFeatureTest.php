@@ -137,6 +137,76 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $fuera->assertDontSee('Ana Origen');
     }
 
+    public function testPasoUnoListaClientesPorCiudad(): void
+    {
+        $geo = $this->geografia();
+        $otra = (int) model(CiudadModel::class)->insert(['pais' => 'GT', 'nombre' => 'Antigua', 'user_add' => 1], true);
+        $base = ['pais' => 'GT', 'direccion1' => 'Zona 1', 'user_add' => 1];
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Mixco', 'ciudad' => $geo['gt'], 'telefono' => '5550101']);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Beto', 'apellidos' => 'Mixco', 'ciudad' => $geo['gt']]);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Antigua', 'ciudad' => $otra]);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Inactiva', 'ciudad' => $geo['gt'], 'inactivo' => 1]);
+
+        $todos = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'])->getJSON(), true);
+        $this->assertSame(['Ana Mixco', 'Beto Mixco'], array_map(static fn ($c) => $c['nombres'] . ' ' . $c['apellidos'], $todos));
+
+        $filtrado = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'] . '&q=ana+mix')->getJSON(), true);
+        $this->assertCount(1, $filtrado);
+        $this->assertSame('5550101', $filtrado[0]['telefono']);
+
+        $porTelefono = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'] . '&q=0101')->getJSON(), true);
+        $this->assertSame('Ana', $porTelefono[0]['nombres']);
+
+        $form = $this->withSession($this->admin())->get('neg/orden/form');
+        $form->assertOK();
+        $form->assertSee('name="origen_pais"', null);
+        $form->assertSee('name="destino_pais"', null);
+        $this->assertMatchesRegularExpression('/id="origen_pais".*?<option value="GT" selected>/s', $form->getBody());
+        $this->assertMatchesRegularExpression('/id="destino_pais".*?<option value="US" selected>/s', $form->getBody());
+        $form->assertSee('Crear cliente nuevo');
+    }
+
+    public function testEnvioDeUsAGt(): void
+    {
+        $geo = $this->geografia();
+        $datos = array_merge($this->encabezado($this->tokenFrom('neg/orden/form'), $geo), [
+            'origen_pais'    => 'US',
+            'origen_ciudad'  => $geo['us'],
+            'destino_pais'   => 'GT',
+            'destino_ciudad' => $geo['gt'],
+        ]);
+        $this->withSession($this->admin())->post('neg/orden', $datos);
+
+        $orden = model(OrdenModel::class)->orderBy('orden', 'DESC')->first();
+        $this->assertNotNull($orden);
+        $this->assertSame(['US', 'GT'], [$orden->origen, $orden->destino]);
+        $this->assertSame('US', model(ClienteModel::class)->find((int) $orden->cliente_origen)->pais);
+        $this->assertSame('GT', model(ClienteModel::class)->find((int) $orden->cliente_destino)->pais);
+
+        $form = $this->withSession($this->admin())->get('neg/orden/form/' . $orden->orden . '?paso=1');
+        $form->assertSee('<option value="US" selected>Estados Unidos</option>', null);
+    }
+
+    public function testRechazaMismoPaisYCiudadDeOtroPais(): void
+    {
+        $geo   = $this->geografia();
+        $antes = model(OrdenModel::class)->countAllResults();
+
+        $this->withSession($this->admin())->post('neg/orden', array_merge(
+            $this->encabezado($this->tokenFrom('neg/orden/form'), $geo),
+            ['origen_pais' => 'GT', 'destino_pais' => 'GT', 'destino_ciudad' => $geo['gt']],
+        ));
+        $this->assertStringContainsString('distintos', (string) session()->getFlashdata('eerror'));
+
+        $this->withSession($this->admin())->post('neg/orden', array_merge(
+            $this->encabezado($this->tokenFrom('neg/orden/form'), $geo),
+            ['origen_pais' => 'US', 'destino_pais' => 'GT'],
+        ));
+        $this->assertStringContainsString('no pertenece a US', (string) session()->getFlashdata('eerror'));
+
+        $this->assertSame($antes, model(OrdenModel::class)->countAllResults());
+    }
+
     public function testQuetzalesSinCambioNoGuardanDetalle(): void
     {
         $geo   = $this->geografia();

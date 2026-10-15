@@ -15,6 +15,9 @@ use App\Models\OrdenModel;
  */
 class OrdenService
 {
+    /** Países entre los que se envía, en cualquier dirección. */
+    public const PAISES = ['GT', 'US'];
+
     public function __construct(
         private readonly OrdenModel $ordenes,
         private readonly ClienteModel $clientes,
@@ -23,6 +26,16 @@ class OrdenService
         private readonly TipoCambioService $tipoCambio,
         private readonly OrdenEstadoService $estados,
     ) {
+    }
+
+    /**
+     * Sin país en la petición se mantiene GT → US para no romper clientes viejos de la API.
+     */
+    private static function pais(mixed $valor, string $porDefecto): string
+    {
+        $pais = strtoupper(trim((string) ($valor ?? '')));
+
+        return $pais === '' ? $porDefecto : $pais;
     }
 
     /**
@@ -284,15 +297,27 @@ class OrdenService
             return ServiceResult::fail(InputRules::texto($errores), 422, $errores);
         }
 
-        if ($this->ciudades->where('ciudad', (int) $origen['ciudad'])->where('pais', 'GT')->first() === null) {
-            return ServiceResult::fail('El departamento de origen no pertenece a GT.', 422, [
-                'origen.ciudad' => 'El departamento de origen no pertenece a GT.',
+        $paisOrigen  = self::pais($origen['pais'] ?? null, 'GT');
+        $paisDestino = self::pais($destino['pais'] ?? null, $paisOrigen === 'US' ? 'GT' : 'US');
+        foreach (['origen' => $paisOrigen, 'destino' => $paisDestino] as $lado => $pais) {
+            if (! in_array($pais, self::PAISES, true)) {
+                return ServiceResult::fail('El país de ' . $lado . ' debe ser GT o US.', 422, [
+                    $lado . '.pais' => 'El país de ' . $lado . ' debe ser GT o US.',
+                ]);
+            }
+        }
+        if ($paisOrigen === $paisDestino) {
+            return ServiceResult::fail('El país de origen y el de destino deben ser distintos.', 422, [
+                'destino.pais' => 'El país de origen y el de destino deben ser distintos.',
             ]);
         }
-        if ($this->ciudades->where('ciudad', (int) $destino['ciudad'])->where('pais', 'US')->first() === null) {
-            return ServiceResult::fail('La ciudad de destino no pertenece a US.', 422, [
-                'destino.ciudad' => 'La ciudad de destino no pertenece a US.',
-            ]);
+
+        foreach (['origen' => [$origen, $paisOrigen], 'destino' => [$destino, $paisDestino]] as $lado => [$datos, $pais]) {
+            if ($this->ciudades->where('ciudad', (int) $datos['ciudad'])->where('pais', $pais)->first() === null) {
+                return ServiceResult::fail('La ciudad de ' . $lado . ' no pertenece a ' . $pais . '.', 422, [
+                    $lado . '.ciudad' => 'La ciudad de ' . $lado . ' no pertenece a ' . $pais . '.',
+                ]);
+            }
         }
 
         $embarque = (int) $cabecera['embarque'];
@@ -313,9 +338,9 @@ class OrdenService
         $origenId  = isset($origen['id']) && (int) $origen['id'] > 0 ? (int) $origen['id'] : null;
         $destinoId = isset($destino['id']) && (int) $destino['id'] > 0 ? (int) $destino['id'] : null;
         $datosOrden = [
-            'origen'               => 'GT',
+            'origen'               => $paisOrigen,
             'ciudad_origen'        => (int) $origen['ciudad'],
-            'destino'              => 'US',
+            'destino'              => $paisDestino,
             'ciudad_destino'       => (int) $destino['ciudad'],
             'cobro_origen_destino' => $cabecera['cobro_destino'] ? 1 : 0,
             'embarque'             => $embarque > 0 ? $embarque : null,
@@ -325,9 +350,9 @@ class OrdenService
         if ($id === null) {
             $nuevo = $this->ordenes->crearEncabezado(
                 $origenId,
-                $this->cliente($origen, 'GT', $origenId, $actor),
+                $this->cliente($origen, $paisOrigen, $origenId, $actor),
                 $destinoId,
-                $this->cliente($destino, 'US', $destinoId, $actor),
+                $this->cliente($destino, $paisDestino, $destinoId, $actor),
                 $datosOrden,
             );
             if ($nuevo <= 0) {
@@ -340,9 +365,9 @@ class OrdenService
         $ok = $this->ordenes->actualizarEncabezado(
             $id,
             $origenId,
-            $this->cliente($origen, 'GT', $origenId, $actor),
+            $this->cliente($origen, $paisOrigen, $origenId, $actor),
             $destinoId,
-            $this->cliente($destino, 'US', $destinoId, $actor),
+            $this->cliente($destino, $paisDestino, $destinoId, $actor),
             $datosOrden,
         );
         if (! $ok) {
@@ -378,6 +403,7 @@ class OrdenService
 
         return [
             'id'         => $id > 0 ? $id : null,
+            'pais'       => $post[$lado . '_pais'] ?? null,
             'nombres'    => trim((string) ($post[$lado . '_nombres'] ?? '')),
             'apellidos'  => trim((string) ($post[$lado . '_apellidos'] ?? '')),
             'ciudad'     => (int) ($post[$lado . '_ciudad'] ?? 0),

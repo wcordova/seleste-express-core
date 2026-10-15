@@ -140,6 +140,15 @@ class Orden extends NegController
 
     public function clientes()
     {
+        $ciudad = (int) ($this->request->getGet('ciudad') ?? 0);
+        if ($ciudad > 0) {
+            return $this->response->setJSON(service('clientes')->buscarParaOrden(
+                strtoupper(trim((string) $this->request->getGet('pais'))),
+                $ciudad,
+                trim((string) $this->request->getGet('q')),
+            ));
+        }
+
         $out = service('clientes')->buscarFormulario(
             trim((string) $this->request->getGet('nombres')),
             trim((string) $this->request->getGet('apellidos')),

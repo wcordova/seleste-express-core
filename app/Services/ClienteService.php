@@ -42,6 +42,46 @@ class ClienteService
     }
 
     /**
+     * Clientes activos de una ciudad para el paso 1 de la orden.
+     * Cada palabra de `$q` debe aparecer en nombres, apellidos, teléfono o NIT.
+     *
+     * @return list<array<string, int|string>>
+     */
+    public function buscarParaOrden(string $pais, int $ciudad, string $q): array
+    {
+        $filas = db_connect()->table('neg_cliente')
+            ->select('cliente, nombres, apellidos, pais, ciudad, direccion1, telefono, correo, nit')
+            ->where('inactivo', 0)
+            ->where('pais', $pais)
+            ->where('ciudad', $ciudad);
+
+        foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $palabra) {
+            $filas->groupStart()
+                ->like('nombres', $palabra)
+                ->orLike('apellidos', $palabra)
+                ->orLike('telefono', $palabra)
+                ->orLike('nit', $palabra)
+                ->groupEnd();
+        }
+
+        $out = [];
+        foreach ($filas->orderBy('nombres', 'ASC')->orderBy('apellidos', 'ASC')->limit(50)->get()->getResult() as $fila) {
+            $out[] = [
+                'cliente'    => (int) $fila->cliente,
+                'nombres'    => (string) $fila->nombres,
+                'apellidos'  => (string) $fila->apellidos,
+                'ciudad'     => (int) $fila->ciudad,
+                'direccion1' => (string) $fila->direccion1,
+                'telefono'   => (string) ($fila->telefono ?? ''),
+                'correo'     => (string) ($fila->correo ?? ''),
+                'nit'        => (string) ($fila->nit ?? ''),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * Búsqueda del formulario web (nombres y apellidos por separado).
      *
      * @return list<array<string, int|string>>

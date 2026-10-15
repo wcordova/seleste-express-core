@@ -443,7 +443,9 @@ paths:
     post:
       tags: [Ordenes]
       summary: Crea el encabezado de una orden iniciada
-      description: Origen GT y destino US. El embarque, si se envía, tiene que estar abierto (`estado` 0).
+      description: >-
+        Envío GT → US o US → GT (`origen.pais` y `destino.pais` distintos; sin `pais` se asume GT → US).
+        La ciudad de cada lado tiene que pertenecer a su país. El embarque, si se envía, tiene que estar abierto (`estado` 0).
       security:
         - bearerAuth: []
       requestBody:
@@ -986,6 +988,10 @@ components:
           type: integer
           nullable: true
           description: Si viene, actualiza ese cliente; si no, lo crea
+        pais:
+          type: string
+          enum: [GT, US]
+          description: Opcional. Por defecto origen GT y destino el país contrario al origen.
         nombres:
           type: string
         apellidos:
