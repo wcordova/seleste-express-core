@@ -39,6 +39,7 @@ $sub_menu = $sub_menu ?? '';
                             <ul class="sub-menu">
                                 <?php if ($rol === 1): ?>
                                     <li class="<?= $sub_menu === 'orden' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/orden'), 'attr') ?>">Iniciadas</a></li>
+                                    <li class="<?= $sub_menu === 'ordcom' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/orden/completadas'), 'attr') ?>">Completadas</a></li>
                                     <li class="<?= $sub_menu === 'seg' ? 'active' : '' ?>"><a href="<?= esc(site_url('neg/seguimiento/pendientes'), 'attr') ?>">Pendientes</a></li>
                                 <?php endif; ?>
                                 <?php if ($rol === 4 || $rol === 1): ?>

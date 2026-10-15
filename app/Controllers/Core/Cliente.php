@@ -13,7 +13,7 @@ class Cliente extends CoreController
     {
         return $this->shell('Mantenimiento de Cliente', 'cliente', 'core/cliente/index', [
             'resultados' => model(ClienteModel::class)->listado(),
-        ]);
+        ], 'core/cliente/index_js');
     }
 
     public function form($cliente = 0)

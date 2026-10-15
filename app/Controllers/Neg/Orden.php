@@ -20,6 +20,22 @@ class Orden extends NegController
         ], 'ord');
     }
 
+    public function completadas()
+    {
+        $tipo   = (string) $this->request->getGet('tipo');
+        $envio  = (string) $this->request->getGet('envio');
+        $grupos = ['consolidadas' => true, 'solas' => false];
+        $envios = ['sin' => 0, 'enviada' => OrdenModel::TRACKING_ENVIADA, 'recibida' => OrdenModel::TRACKING_RECIBIDA, 'finalizada' => OrdenModel::TRACKING_FINALIZADA];
+        $tipo   = array_key_exists($tipo, $grupos) ? $tipo : '';
+        $envio  = array_key_exists($envio, $envios) ? $envio : '';
+
+        return $this->shell('Ordenes de Envío', 'ordcom', 'neg/orden/completadas', [
+            'resultados' => model(OrdenModel::class)->completadas($grupos[$tipo] ?? null, $envios[$envio] ?? null),
+            'tipo'       => $tipo,
+            'envio'      => $envio,
+        ], 'ord');
+    }
+
     public function form($orden = 0)
     {
         $id   = (int) $orden;
@@ -34,10 +50,14 @@ class Orden extends NegController
             if ($row === null) {
                 return redirect()->to(site_url('neg/orden'))->with('eerror', 'La guía no existe.');
             }
+            if ((int) $row->estado !== OrdenModel::INICIADA && $paso !== 3) {
+                return redirect()->to(site_url('neg/orden/form/' . $id . '?paso=3'));
+            }
         }
 
-        $origen  = $row !== null ? model(ClienteModel::class)->find((int) $row->cliente_origen) : null;
-        $destino = $row !== null ? model(ClienteModel::class)->find((int) $row->cliente_destino) : null;
+        $origen   = $row !== null ? model(ClienteModel::class)->ficha((int) $row->cliente_origen) : null;
+        $destino  = $row !== null ? model(ClienteModel::class)->ficha((int) $row->cliente_destino) : null;
+        $embarque = ($row !== null && (int) $row->embarque > 0) ? model(EmbarqueModel::class)->find((int) $row->embarque) : null;
         $itemId  = (int) ($this->request->getGet('detalle') ?? 0);
         $item    = ($row !== null && $itemId > 0) ? model(OrdenModel::class)->item($id, $itemId) : null;
 
@@ -45,6 +65,7 @@ class Orden extends NegController
             'orden'      => $row,
             'origen'     => $origen,
             'destino'    => $destino,
+            'embarque'   => $embarque,
             'items'      => $row !== null ? model(OrdenModel::class)->detalle($id) : [],
             'item'       => $item,
             'paso'       => $paso,
@@ -119,7 +140,7 @@ class Orden extends NegController
     public function completar($orden = 0)
     {
         $id     = (int) $orden;
-        $result = service('ordenes')->completar($id);
+        $result = service('ordenes')->completar($id, $this->actor());
         if (! $result->ok) {
             return redirect()->to(site_url('neg/orden'))->with('eerror', $result->error);
         }
@@ -130,7 +151,7 @@ class Orden extends NegController
     public function cancelar($orden = 0)
     {
         $id     = (int) $orden;
-        $result = service('ordenes')->cancelar($id);
+        $result = service('ordenes')->cancelar($id, $this->actor());
         if (! $result->ok) {
             return redirect()->to(site_url('neg/orden'))->with('eerror', $result->error);
         }
@@ -140,6 +161,15 @@ class Orden extends NegController
 
     public function clientes()
     {
+        $ciudad = (int) ($this->request->getGet('ciudad') ?? 0);
+        if ($ciudad > 0) {
+            return $this->response->setJSON(service('clientes')->buscarParaOrden(
+                strtoupper(trim((string) $this->request->getGet('pais'))),
+                $ciudad,
+                trim((string) $this->request->getGet('q')),
+            ));
+        }
+
         $out = service('clientes')->buscarFormulario(
             trim((string) $this->request->getGet('nombres')),
             trim((string) $this->request->getGet('apellidos')),

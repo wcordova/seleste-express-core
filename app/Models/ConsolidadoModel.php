@@ -52,6 +52,15 @@ class ConsolidadoModel extends Model
 
     public function asignar(int $consolidado, int $orden, int $usuario): bool
     {
+        $ya = $this->db->table('neg_consolidado_orden')
+            ->where('consolidado', $consolidado)
+            ->where('orden', $orden)
+            ->countAllResults();
+        if ($ya > 0) {
+            return false;
+        }
+
+        $this->db->transStart();
         $ok = $this->db->table('neg_consolidado_orden')->insert([
             'consolidado'    => $consolidado,
             'orden'          => $orden,
@@ -61,22 +70,42 @@ class ConsolidadoModel extends Model
         ]);
         if ($ok) {
             $this->recontar($consolidado);
+            $resultado = service('ordenEstado')->vincularConsolidado($orden, $consolidado, $usuario);
+            $ok        = $resultado->ok;
         }
+        if (! $ok) {
+            $this->db->transRollback();
 
-        return (bool) $ok;
+            return false;
+        }
+        $this->db->transComplete();
+
+        return $this->db->transStatus() !== false;
     }
 
-    public function quitar(int $consolidado, int $orden): bool
+    public function quitar(int $consolidado, int $orden, int $usuario): bool
     {
-        $ok = $this->db->table('neg_consolidado_orden')
+        $this->db->transStart();
+        $this->db->table('neg_consolidado_orden')
             ->where('consolidado', $consolidado)
             ->where('orden', $orden)
             ->delete();
-        if ($ok) {
-            $this->recontar($consolidado);
+        if ($this->db->affectedRows() < 1) {
+            $this->db->transRollback();
+
+            return false;
         }
 
-        return (bool) $ok;
+        $this->recontar($consolidado);
+        $resultado = service('ordenEstado')->liberarConsolidado($orden, $consolidado, $usuario);
+        if (! $resultado->ok) {
+            $this->db->transRollback();
+
+            return false;
+        }
+        $this->db->transComplete();
+
+        return $this->db->transStatus() !== false;
     }
 
     public function marcarMadre(int $consolidado, int $orden, string $referencia): bool
@@ -92,18 +121,33 @@ class ConsolidadoModel extends Model
         return $ok && $this->update($consolidado, ['no_referencia' => $referencia]);
     }
 
-    public function desconsolidar(int $consolidado, int $orden): bool
+    public function desconsolidar(int $consolidado, int $orden, int $usuario): bool
     {
-        return $this->db->table('neg_consolidado_orden')
+        $this->db->transStart();
+        $this->db->table('neg_consolidado_orden')
             ->where('consolidado', $consolidado)
             ->where('orden', $orden)
             ->where('desconsolidado', 0)
             ->update(['desconsolidado' => 1]);
+        if ($this->db->affectedRows() < 1) {
+            $this->db->transRollback();
+
+            return false;
+        }
+
+        $resultado = service('ordenEstado')->registrarDesconsolidado($orden, $consolidado, $usuario);
+        if (! $resultado->ok) {
+            $this->db->transRollback();
+
+            return false;
+        }
+        $this->db->transComplete();
+
+        return $this->db->transStatus() !== false;
     }
 
     /**
-     * Misma cuenta que el trigger AFTER INSERT/DELETE. No toca `neg_orden.estado`:
-     * eso lo hace el trigger (11 al asignar, 1 al quitar).
+     * Cuenta las guías del consolidado. `neg_orden.consolidado` lo actualiza el servicio.
      */
     public function recontar(int $consolidado): void
     {

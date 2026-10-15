@@ -6,22 +6,26 @@ namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\ApiController;
 use App\Models\OrdenModel;
+use App\Services\OrdenPdfService;
 
 class Ordenes extends ApiController
 {
     public function index()
     {
-        $estado = $this->estadoFiltro();
-        if ($estado instanceof \CodeIgniter\HTTP\ResponseInterface) {
-            return $estado;
+        $filtros = $this->filtros();
+        if ($filtros instanceof \CodeIgniter\HTTP\ResponseInterface) {
+            return $filtros;
         }
 
         [$page, $per] = $this->pagina();
         $lista        = service('ordenes')->listar(
-            $estado,
+            $filtros['estado'],
             trim((string) $this->request->getGet('q')),
             $page,
             $per,
+            $filtros['tracking'],
+            $filtros['sinTracking'],
+            $filtros['consolidado'],
         );
 
         $data = [];
@@ -99,7 +103,7 @@ class Ordenes extends ApiController
 
     public function completar($id = 0)
     {
-        $result = service('ordenes')->completar((int) $id);
+        $result = service('ordenes')->completar((int) $id, $this->actor());
         $error  = $this->desdeResultado($result);
         if ($error !== null) {
             return $error;
@@ -110,7 +114,7 @@ class Ordenes extends ApiController
 
     public function cancelar($id = 0)
     {
-        $result = service('ordenes')->cancelar((int) $id);
+        $result = service('ordenes')->cancelar((int) $id, $this->actor());
         $error  = $this->desdeResultado($result);
         if ($error !== null) {
             return $error;
@@ -121,7 +125,8 @@ class Ordenes extends ApiController
 
     public function pdf($id = 0)
     {
-        $pdf = service('ordenPdf')->render((int) $id, 1);
+        $tipo = $this->request->getGet('formato') === 'etiqueta' ? OrdenPdfService::ETIQUETA : OrdenPdfService::GUIA;
+        $pdf  = service('ordenPdf')->render((int) $id, $tipo);
         if ($pdf === null) {
             return $this->fail('La orden no existe.', 404);
         }
@@ -151,6 +156,36 @@ class Ordenes extends ApiController
     }
 
     /**
+     * @return array{estado: ?int, tracking: ?int, sinTracking: bool, consolidado: ?bool}|\CodeIgniter\HTTP\ResponseInterface
+     */
+    private function filtros()
+    {
+        $estado = $this->estadoFiltro();
+        if ($estado instanceof \CodeIgniter\HTTP\ResponseInterface) {
+            return $estado;
+        }
+
+        $tracking = $this->trackingFiltro();
+        if ($tracking instanceof \CodeIgniter\HTTP\ResponseInterface) {
+            return $tracking;
+        }
+
+        $consolidado = $this->consolidadoFiltro();
+        if ($consolidado instanceof \CodeIgniter\HTTP\ResponseInterface) {
+            return $consolidado;
+        }
+
+        return [
+            'estado'       => $estado,
+            'tracking'     => is_array($tracking) ? null : $tracking,
+            'sinTracking'  => is_array($tracking),
+            'consolidado'  => $consolidado,
+        ];
+    }
+
+    /**
+     * 9 se acepta como alias de 3 para la app ya instalada.
+     *
      * @return int|null|\CodeIgniter\HTTP\ResponseInterface
      */
     private function estadoFiltro()
@@ -160,13 +195,65 @@ class Ordenes extends ApiController
             return null;
         }
 
-        if (! in_array((string) $raw, ['0', '1', '9'], true)) {
-            return $this->fail('El estado debe ser 0 (iniciada), 1 (completada) o 9 (cancelada).', 400, [
-                'estado' => 'El estado debe ser 0 (iniciada), 1 (completada) o 9 (cancelada).',
+        if ((string) $raw === '9') {
+            return OrdenModel::CANCELADA;
+        }
+
+        if (! in_array((string) $raw, ['0', '1', '3'], true)) {
+            return $this->fail('El estado debe ser 0 (iniciada), 1 (completada) o 3 (cancelada).', 400, [
+                'estado' => 'El estado debe ser 0 (iniciada), 1 (completada) o 3 (cancelada).',
             ]);
         }
 
         return (int) $raw;
+    }
+
+    /**
+     * 0 significa sin enviar (tracking NULL). Un arreglo marca ese caso.
+     *
+     * @return int|array{sin: true}|null|\CodeIgniter\HTTP\ResponseInterface
+     */
+    private function trackingFiltro()
+    {
+        $raw = $this->request->getGet('tracking');
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        if (! in_array((string) $raw, ['0', '1', '2', '3'], true)) {
+            return $this->fail('El tracking debe ser 0 (sin enviar), 1 (enviado), 2 (recibido) o 3 (finalizado).', 400, [
+                'tracking' => 'El tracking debe ser 0 (sin enviar), 1 (enviado), 2 (recibido) o 3 (finalizado).',
+            ]);
+        }
+
+        if ((string) $raw === '0') {
+            return ['sin' => true];
+        }
+
+        return (int) $raw;
+    }
+
+    /**
+     * @return bool|null|\CodeIgniter\HTTP\ResponseInterface
+     */
+    private function consolidadoFiltro()
+    {
+        $raw = $this->request->getGet('consolidado');
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        $valor = strtolower(trim((string) $raw));
+        if ($valor === 'si') {
+            return true;
+        }
+        if ($valor === 'no') {
+            return false;
+        }
+
+        return $this->fail('El consolidado debe ser si o no.', 400, [
+            'consolidado' => 'El consolidado debe ser si o no.',
+        ]);
     }
 
     private function mostrar(int $id, int $status = 200)
@@ -218,6 +305,8 @@ class Ordenes extends ApiController
             'origen'               => (string) ($row->origen ?? ''),
             'destino'              => (string) ($row->destino ?? ''),
             'estado'               => (int) $row->estado,
+            'tracking'             => OrdenModel::trackingDe($row),
+            'consolidado'          => OrdenModel::consolidadoDe($row),
             'ciudad_origen'        => (int) ($row->ciudad_origen ?? 0),
             'ciudad_destino'       => (int) ($row->ciudad_destino ?? 0),
             'cliente_origen'       => (int) ($row->cliente_origen ?? 0),

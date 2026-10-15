@@ -136,7 +136,10 @@ final class ApiV1FeatureTest extends CIUnitTestCase
         $orden = $this->api('POST', 'api/v1/ordenes', $this->encabezado($geo), $token);
         $orden->assertStatus(201);
         $ordenId = json_decode($orden->getJSON(), true)['data']['orden'];
-        $this->assertSame(0, json_decode($orden->getJSON(), true)['data']['estado']);
+        $creada = json_decode($orden->getJSON(), true)['data'];
+        $this->assertSame(0, $creada['estado']);
+        $this->assertNull($creada['tracking']);
+        $this->assertNull($creada['consolidado']);
 
         $this->db->table('cla_tipo_cambio')->where('tipo_cambio', 1)->update(['cambio' => '8.00']);
         $item = $this->api('POST', 'api/v1/ordenes/' . $ordenId . '/items', [
@@ -172,7 +175,43 @@ final class ApiV1FeatureTest extends CIUnitTestCase
 
         $cancelada = $this->api('POST', 'api/v1/ordenes/' . $ordenId . '/cancelar', [], $token);
         $cancelada->assertOK();
-        $this->assertSame(9, (int) model(OrdenModel::class)->find($ordenId)->estado);
+        $cuerpo = json_decode($cancelada->getJSON(), true)['data'];
+        $this->assertSame(3, $cuerpo['estado']);
+        $this->assertNull($cuerpo['tracking']);
+        $this->assertSame(3, (int) model(OrdenModel::class)->find($ordenId)->estado);
+    }
+
+    public function testFiltrosDeEstadoTrackingYConsolidado(): void
+    {
+        $token = $this->token();
+        $this->db->table('neg_orden')->insertBatch([
+            ['anio' => 2026, 'origen' => 'GT', 'estado' => 1, 'tracking' => null, 'consolidado' => null, 'user' => 1],
+            ['anio' => 2026, 'origen' => 'GT', 'estado' => 1, 'tracking' => 1, 'consolidado' => 8, 'user' => 1],
+            ['anio' => 2026, 'origen' => 'GT', 'estado' => 3, 'tracking' => null, 'consolidado' => null, 'user' => 1],
+        ]);
+        $ids = array_column($this->db->table('neg_orden')->select('orden')->orderBy('orden', 'ASC')->get()->getResult(), 'orden');
+        $this->assertCount(3, $ids);
+
+        $sinEnviar = $this->api('GET', 'api/v1/ordenes?estado=1&tracking=0', null, $token);
+        $sinEnviar->assertOK();
+        $this->assertSame([(int) $ids[0]], array_column(json_decode($sinEnviar->getJSON(), true)['data'], 'orden'));
+
+        $enviada = $this->api('GET', 'api/v1/ordenes?tracking=1&consolidado=si', null, $token);
+        $enviada->assertOK();
+        $fila = json_decode($enviada->getJSON(), true)['data'][0];
+        $this->assertSame((int) $ids[1], $fila['orden']);
+        $this->assertSame(1, $fila['tracking']);
+        $this->assertSame(8, $fila['consolidado']);
+
+        $alias = $this->api('GET', 'api/v1/ordenes?estado=9', null, $token);
+        $alias->assertOK();
+        $canceladas = json_decode($alias->getJSON(), true)['data'];
+        $this->assertSame([(int) $ids[2]], array_column($canceladas, 'orden'));
+        $this->assertSame(3, $canceladas[0]['estado']);
+
+        $this->api('GET', 'api/v1/ordenes?estado=2', null, $token)->assertStatus(400);
+        $this->api('GET', 'api/v1/ordenes?tracking=4', null, $token)->assertStatus(400);
+        $this->api('GET', 'api/v1/ordenes?consolidado=talvez', null, $token)->assertStatus(400);
     }
 
     public function testEmbarqueCerradoNoSeAsignaALaOrden(): void

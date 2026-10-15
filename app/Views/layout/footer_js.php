@@ -32,6 +32,8 @@
 <script src="<?= esc(assets_url('js/app-form-wizard.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('lib/jquery.gritter/js/jquery.gritter.js'), 'attr') ?>" type="text/javascript"></script>
 <script src="<?= esc(assets_url('js/app-ui-notifications.js'), 'attr') ?>" type="text/javascript"></script>
+<script src="<?= esc(assets_url('lib/sweetalert2/sweetalert2.all.min.js'), 'attr') ?>" type="text/javascript"></script>
+<script src="<?= esc(assets_url('js/seleste-alertas.js'), 'attr') ?>" type="text/javascript"></script>
 <script type="text/javascript">
     $(document).ready(function() {
         App.init();

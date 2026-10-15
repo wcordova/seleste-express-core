@@ -119,6 +119,7 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->post('embarque/(:num)', 'Neg\Embarque::update/$1');
 
     $routes->get('orden', 'Neg\Orden::index');
+    $routes->get('orden/completadas', 'Neg\Orden::completadas');
     $routes->get('orden/form', 'Neg\Orden::form');
     $routes->get('orden/form/(:num)', 'Neg\Orden::form/$1');
     $routes->get('orden/clientes', 'Neg\Orden::clientes');

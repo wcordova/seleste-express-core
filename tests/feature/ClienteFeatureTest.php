@@ -78,6 +78,10 @@ final class ClienteFeatureTest extends CIUnitTestCase
         $lista->assertOK();
         $lista->assertSee('Elena Cliente');
         $lista->assertSee('elena-e5@example.com');
+        $lista->assertSee('<td>Guatemala</td>', null);
+        $lista->assertSee('text-bg-success">Activo</span>', null);
+        $lista->assertSee('id="filtro-texto"', null);
+        $lista->assertSee('<option value="Guatemala">Guatemala</option>', null);
 
         $token = $this->tokenFrom('core/cliente/form');
         $dup   = $this->withSession($this->admin())->post('core/cliente', $this->datos($token, 'Otro', 'Nombre', 'CF-E5'));

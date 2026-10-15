@@ -18,12 +18,16 @@
                     <button class="btn btn-primary" type="submit">Cerrar Consolidado</button>
                 </form>
             <?php endif ?>
-            <form class="row pt-3" method="post" action="<?= esc(site_url('neg/seguimiento/consolidado/' . $row->consolidado . '/desconsolidar'), 'attr') ?>">
-                <?= csrf_field() ?>
-                <div class="col-md-3">
-                    <input class="form-control" type="text" name="orden" placeholder="Desconsolidar" aria-label="Desconsolidar">
-                </div>
-            </form>
+            <?php if ($pendientes !== [] && (int) $row->estado === 2): ?>
+                <form class="row pt-3" method="post" action="<?= esc(site_url('neg/seguimiento/consolidado/' . $row->consolidado . '/desconsolidar'), 'attr') ?>">
+                    <?= csrf_field() ?>
+                    <div class="col-md-3">
+                        <input class="form-control" type="text" name="orden" placeholder="Desconsolidar" aria-label="Desconsolidar" autofocus>
+                    </div>
+                </form>
+            <?php elseif ($pendientes === []): ?>
+                <p class="text-muted pt-3 mb-0"><i class="mdi mdi-check-all"></i> Todas las guías ya fueron desconsolidadas y recibidas.</p>
+            <?php endif ?>
         </div>
     </div>
     <div class="row">
@@ -35,11 +39,13 @@
                         <tr>
                             <td><?= esc($guia->origen . '-' . $guia->anio . '-' . $guia->orden) ?><?= (int) $guia->guia_madre === 1 ? ' (madre)' : '' ?></td>
                             <td>
+                                <?php if ((int) $row->estado === 2): ?>
                                 <form method="post" action="<?= esc(site_url('neg/seguimiento/consolidado/' . $row->consolidado . '/desconsolidar'), 'attr') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="orden" value="<?= esc((string) $guia->orden, 'attr') ?>">
-                                    <button class="btn btn-link" type="submit">Desconsolidar</button>
+                                    <button class="btn btn-link" type="submit" title="La guía queda recibida">Desconsolidar y recibir</button>
                                 </form>
+                                <?php endif ?>
                             </td>
                         </tr>
                     <?php endforeach ?>
