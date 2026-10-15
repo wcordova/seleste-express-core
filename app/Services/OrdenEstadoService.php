@@ -138,6 +138,10 @@ class OrdenEstadoService
             return ServiceResult::fail('La orden ya está en un consolidado.', 422);
         }
 
+        if (OrdenModel::trackingDe($row) !== null) {
+            return ServiceResult::fail('La orden ya fue enviada y no se puede consolidar.', 422);
+        }
+
         if (! $this->ordenes->asignarConsolidado($ordenId, $consolidadoId)) {
             return ServiceResult::fail('No se pudo consolidar la orden.', 400);
         }

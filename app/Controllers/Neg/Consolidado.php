@@ -62,7 +62,7 @@ class Consolidado extends NegController
         return $this->shell('Consolidado #' . $row->consolidado, 'init', 'neg/seguimiento/consolidado_form', [
             'row'        => $row,
             'embarques'  => model(EmbarqueModel::class)->where('estado', 0)->orderBy('embarque', 'ASC')->findAll(),
-            'disponibles'=> model(OrdenModel::class)->porEstados([OrdenModel::COMPLETADA], null, false, true),
+            'disponibles'=> model(OrdenModel::class)->porEstados([OrdenModel::COMPLETADA], null, true, true),
             'asignadas'  => model(ConsolidadoModel::class)->asignadas((int) $row->consolidado),
         ], 'con');
     }
@@ -93,7 +93,7 @@ class Consolidado extends NegController
         $id    = (int) $consolidado;
         $orden = (int) $this->request->getPost('orden');
         $guia  = $orden > 0 ? model(OrdenModel::class)->ficha($orden) : null;
-        if ($this->fila($id) === null || $guia === null || (int) $guia->estado !== OrdenModel::COMPLETADA || OrdenModel::consolidadoDe($guia) !== null) {
+        if ($this->fila($id) === null || $guia === null || (int) $guia->estado !== OrdenModel::COMPLETADA || OrdenModel::consolidadoDe($guia) !== null || OrdenModel::trackingDe($guia) !== null) {
             return redirect()->to(site_url('neg/seguimiento/consolidado/' . $id))->with('eerror', 'Error en asignación de guia');
         }
 

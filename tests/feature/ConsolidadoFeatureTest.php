@@ -237,6 +237,25 @@ final class ConsolidadoFeatureTest extends CIUnitTestCase
         $this->assertSame([], $ids('neg/orden/completadas?tipo=consolidadas&envio=finalizada'));
     }
 
+    public function testGuiaEnviadaNoSePuedeConsolidar(): void
+    {
+        $libre   = $this->orden(OrdenModel::COMPLETADA);
+        $enviada = $this->orden(OrdenModel::COMPLETADA);
+        $this->db->table('neg_orden')->where('orden', $enviada)->update(['tracking' => OrdenModel::TRACKING_ENVIADA]);
+        $id = $this->consolidadoCon($libre);
+
+        $form = $this->withSession($this->admin())->get('neg/seguimiento/consolidado/' . $id);
+        $form->assertDontSee('value="' . $enviada . '"', null);
+
+        $token = $this->tokenFrom('neg/seguimiento/consolidado/' . $id);
+        $this->withSession($this->admin())->post('neg/seguimiento/consolidado/' . $id . '/asignar', [
+            'csrf_test_name' => $token,
+            'orden'          => $enviada,
+        ]);
+        $this->assertSame('Error en asignación de guia', session()->getFlashdata('eerror'));
+        $this->assertNull(OrdenModel::consolidadoDe(model(OrdenModel::class)->find($enviada)));
+    }
+
     public function testConsolidadoVacioNoSeEnvia(): void
     {
         $token = $this->tokenFrom('neg/seguimiento/consolidadoInicializado');
