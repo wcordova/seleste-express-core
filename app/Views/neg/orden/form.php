@@ -211,7 +211,9 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                                         </select>
                                                         <input class="form-control" type="number" step="0.01" min="0" inputmode="decimal" name="tarifa" id="tarifa" value="<?= esc((string) ($item->tarifa ?? '0')) ?>">
                                                     </div>
-                                                    <div class="form-text" id="tarifa-ayuda">Se completa al elegir el producto, según la ciudad de destino.</div>
+                                                    <div class="form-text" id="tarifa-ayuda"><?= ($orden->destino ?? '') === 'GT'
+                                                        ? 'Se completa al elegir el producto (tarifa nacional de Guatemala).'
+                                                        : 'Se completa al elegir el producto, según la ciudad de destino.' ?></div>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label" for="valor_declarado">Valor declarado</label>

@@ -318,13 +318,25 @@ class OrdenModel extends Model
 
     public function montoTarifa(int $producto, int $ciudad): ?float
     {
-        $row = $this->db->table('cla_tarifas')
-            ->select('monto')
-            ->where('producto', $producto)
+        $destino = $this->db->table('cla_ciudades')
+            ->select('pais')
             ->where('ciudad', $ciudad)
-            ->where('inactivo', 0)
             ->get()
             ->getRow();
+
+        $builder = $this->db->table('cla_tarifas')
+            ->select('monto')
+            ->where('producto', $producto)
+            ->where('inactivo', 0);
+
+        // En Guatemala la tarifa es nacional: no se exige la ciudad exacta.
+        if ($destino !== null && strtoupper((string) $destino->pais) === 'GT') {
+            $builder->where('pais', 'GT');
+        } else {
+            $builder->where('ciudad', $ciudad);
+        }
+
+        $row = $builder->orderBy('tarifa', 'ASC')->get()->getRow();
 
         if ($row === null) {
             return null;

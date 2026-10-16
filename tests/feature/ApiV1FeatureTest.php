@@ -118,6 +118,29 @@ final class ApiV1FeatureTest extends CIUnitTestCase
         $tarifa->assertOK();
         $this->assertEquals(15.0, json_decode($tarifa->getJSON(), true)['data']['monto']);
 
+        // Guatemala: la tarifa vale para cualquier ciudad del país.
+        model(TarifaModel::class)->insert([
+            'tipo_producto' => $geo['tipo'],
+            'producto'      => $geo['producto'],
+            'pais'          => 'GT',
+            'ciudad'        => $geo['gt'],
+            'monto'         => 9.5,
+            'user_add'      => 1,
+        ]);
+        $otraGt = (int) model(CiudadModel::class)->insert([
+            'pais'    => 'GT',
+            'nombre'  => 'Antigua',
+            'user_add'=> 1,
+        ], true);
+        $tarifaGt = $this->api(
+            'GET',
+            'api/v1/tarifa/' . $geo['producto'] . '/' . $otraGt,
+            null,
+            $token,
+        );
+        $tarifaGt->assertOK();
+        $this->assertEquals(9.5, json_decode($tarifaGt->getJSON(), true)['data']['monto']);
+
         $cambio = $this->api('GET', 'api/v1/tipo-cambio', null, $token);
         $this->assertSame('7.80', json_decode($cambio->getJSON(), true)['data']['cambio']);
 

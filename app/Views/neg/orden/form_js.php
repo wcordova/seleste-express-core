@@ -289,7 +289,10 @@
         }
     }
 
-    var AYUDA_TARIFA = 'Se completa al elegir el producto, según la ciudad de destino.';
+    var paisDestino = <?= json_encode((string) ($orden->destino ?? '')) ?>;
+    var AYUDA_TARIFA = paisDestino === 'GT'
+        ? 'Se completa al elegir el producto (tarifa nacional de Guatemala).'
+        : 'Se completa al elegir el producto, según la ciudad de destino.';
 
     function filtrarProductos() {
         var tipo = $('#tipo_producto').val();
@@ -329,10 +332,20 @@
             if (data && data.monto !== null) {
                 $('#tarifa').val(data.monto);
                 $('#moneda_tarifa').val('0');
-                ayudaTarifa('Tarifa de este producto para la ciudad de destino.', false);
+                ayudaTarifa(
+                    paisDestino === 'GT'
+                        ? 'Tarifa nacional de este producto en Guatemala.'
+                        : 'Tarifa de este producto para la ciudad de destino.',
+                    false,
+                );
             } else {
                 $('#tarifa').val('0');
-                ayudaTarifa('No hay tarifa configurada para este producto y ciudad; ingrésela a mano.', true);
+                ayudaTarifa(
+                    paisDestino === 'GT'
+                        ? 'No hay tarifa nacional para este producto en Guatemala; ingrésela a mano.'
+                        : 'No hay tarifa configurada para este producto y ciudad; ingrésela a mano.',
+                    true,
+                );
             }
         });
     });

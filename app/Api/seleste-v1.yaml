@@ -157,6 +157,10 @@ paths:
     get:
       tags: [Catalogos]
       summary: Monto de tarifa activa
+      description: >
+        Busca la tarifa del producto para la ciudad de destino.
+        Si la ciudad es de Guatemala (GT), aplica la tarifa nacional del país
+        sin exigir coincidencia exacta de ciudad. En US se filtra por ciudad.
       security:
         - bearerAuth: []
       parameters:

@@ -79,7 +79,7 @@ class Catalogos extends ApiController
     {
         $monto = service('ordenes')->montoTarifa((int) $producto, (int) $ciudad);
         if ($monto === null) {
-            return $this->fail('No hay tarifa para ese producto y ciudad.', 404);
+            return $this->fail('No hay tarifa para ese producto y destino.', 404);
         }
 
         return $this->ok([
