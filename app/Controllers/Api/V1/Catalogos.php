@@ -35,11 +35,19 @@ class Catalogos extends ApiController
 
     public function tiposProducto()
     {
+        $pais = strtoupper(trim((string) $this->request->getGet('pais')));
+        if ($pais !== 'GT' && $pais !== 'US') {
+            return $this->fail('Indique pais=GT o pais=US (país de destino).', 400, [
+                'pais' => 'Indique pais=GT o pais=US (país de destino).',
+            ]);
+        }
+
         $data = [];
-        foreach (model(TipoProductoModel::class)->activos() as $row) {
+        foreach (model(TipoProductoModel::class)->activosPorPais($pais) as $row) {
             $data[] = [
                 'tipo_producto' => (int) $row->tipo_producto,
                 'nombre'        => (string) $row->nombre,
+                'pais'          => $pais,
             ];
         }
 

@@ -110,16 +110,20 @@ paths:
   /api/v1/tipos-producto:
     get:
       tags: [Catalogos]
-      summary: Tipos de producto activos
+      summary: Tipos de producto activos con tarifa para el país de destino
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Pais'
       responses:
         '200':
-          description: Catálogo
+          description: Catálogo filtrado por país de destino
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TipoProductoListResponse'
+        '400':
+          $ref: '#/components/responses/Error'
         '401':
           $ref: '#/components/responses/Error'
         '403':
@@ -920,6 +924,10 @@ components:
           type: integer
         nombre:
           type: string
+        pais:
+          type: string
+          enum: [GT, US]
+          description: País de destino con el que se filtró el catálogo
     TipoProductoListResponse:
       type: object
       properties:

@@ -72,7 +72,9 @@ class Orden extends NegController
             'ciudadesGt' => model(CiudadModel::class)->porPais('GT'),
             'ciudadesUs' => model(CiudadModel::class)->porPais('US'),
             'embarques'  => model(EmbarqueModel::class)->where('estado', 0)->orderBy('embarque', 'ASC')->findAll(),
-            'tipos'      => model(TipoProductoModel::class)->where('inactivo', 0)->orderBy('nombre', 'ASC')->findAll(),
+            'tipos'      => $row !== null
+                ? model(TipoProductoModel::class)->activosPorPais((string) $row->destino)
+                : [],
             'productos'  => model(ProductoModel::class)->where('inactivo', 0)->orderBy('nombre', 'ASC')->findAll(),
             'cambio'     => service('tipoCambio')->monto(),
         ], 'ord', 'neg/orden/form_js');

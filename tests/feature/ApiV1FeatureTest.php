@@ -102,7 +102,14 @@ final class ApiV1FeatureTest extends CIUnitTestCase
         $this->assertSame('Mixco', json_decode($ciudades->getJSON(), true)['data'][0]['nombre']);
         $this->api('GET', 'api/v1/ciudades', null, $token)->assertStatus(400);
 
-        $this->api('GET', 'api/v1/tipos-producto', null, $token)->assertOK();
+        $tiposUs = $this->api('GET', 'api/v1/tipos-producto?pais=US', null, $token);
+        $tiposUs->assertOK();
+        $this->assertSame('Caja', json_decode($tiposUs->getJSON(), true)['data'][0]['nombre']);
+        $this->assertSame('US', json_decode($tiposUs->getJSON(), true)['data'][0]['pais']);
+        $tiposGt = $this->api('GET', 'api/v1/tipos-producto?pais=GT', null, $token);
+        $tiposGt->assertOK();
+        $this->assertSame([], json_decode($tiposGt->getJSON(), true)['data']);
+        $this->api('GET', 'api/v1/tipos-producto', null, $token)->assertStatus(400);
         $productos = $this->api('GET', 'api/v1/productos?tipo=' . $geo['tipo'], null, $token);
         $productos->assertOK();
         $this->assertSame('Paquete', json_decode($productos->getJSON(), true)['data'][0]['nombre']);
