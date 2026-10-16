@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" type="image/svg+xml" href="<?= esc(assets_url('img/logo-seleste.svg'), 'attr') ?>">
+        <link rel="icon" type="image/png" href="<?= esc(assets_url('img/logo-seleste.png'), 'attr') ?>">
         <title>Seleste Express | <?= esc($title ?? '') ?></title>
         <?= view('layout/header_css') ?>
     </head>

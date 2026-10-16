@@ -6,7 +6,7 @@ $titulo = (string) ($title ?? '');
     <div class="container-fluid">
         <div class="be-navbar-header">
             <a class="navbar-brand seleste-brand" href="<?= site_url('dashboard') ?>" title="SelesteExpress">
-                <img class="seleste-brand-mark" src="<?= esc(assets_url('img/logo-seleste.svg'), 'attr') ?>" alt="" width="34" height="34">
+                <img class="seleste-brand-mark" src="<?= esc(assets_url('img/logo-seleste.png'), 'attr') ?>" alt="" width="34" height="34">
                 <span class="seleste-brand-name">Seleste<strong>Express</strong></span>
             </a>
             <a class="be-toggle-left-sidebar" href="#" role="button" title="Mostrar/ocultar menú" aria-label="Mostrar u ocultar el menú lateral"><span class="icon mdi mdi-menu"></span></a>

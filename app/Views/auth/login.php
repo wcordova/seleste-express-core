@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <link rel="icon" type="image/svg+xml" href="<?= esc(assets_url('img/logo-seleste.svg'), 'attr') ?>">
+  <link rel="icon" type="image/png" href="<?= esc(assets_url('img/logo-seleste.png'), 'attr') ?>">
   <title>Seleste Express | Inicio de Sesión</title>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/perfect-scrollbar/css/perfect-scrollbar.css'), 'attr') ?>"/>
   <link rel="stylesheet" type="text/css" href="<?= esc(assets_url('lib/material-design-icons/css/material-design-iconic-font.min.css'), 'attr') ?>"/>
@@ -18,7 +18,7 @@
       <div class="main-content container-fluid">
         <div class="splash-container">
           <div class="card card-border-color card-border-color-primary">
-            <div class="card-header"><img class="logo-img" src="<?= esc(assets_url('img/logo.jpg'), 'attr') ?>" alt="logo" width="200" height="200"><span class="splash-description">Por favor ingrese su información.</span></div>
+            <div class="card-header"><img class="logo-img" src="<?= esc(assets_url('img/logo-seleste.png'), 'attr') ?>" alt="Seleste Express" width="120" height="120" style="border-radius: 22px;"><span class="splash-description">Por favor ingrese su información.</span></div>
             <div align="center">
               <h4 style="color: red"><?= esc($error ?? '') ?></h4>
             </div>
