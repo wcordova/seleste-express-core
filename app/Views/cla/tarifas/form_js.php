@@ -1,7 +1,5 @@
 <script type="text/javascript">
     $(function () {
-        var paisInicial = <?= json_encode((string) old('pais', $resultado->pais ?? '')) ?>;
-        var ciudadInicial = <?= json_encode((string) old('ciudad', (string) ($resultado->ciudad ?? ''))) ?>;
         var tipoInicial = <?= json_encode((string) old('tipo_producto', (string) ($resultado->tipo_producto ?? ''))) ?>;
         var productoInicial = <?= json_encode((string) old('producto', (string) ($resultado->producto ?? ''))) ?>;
 
@@ -23,18 +21,6 @@
             $select.trigger('change.select2');
         }
 
-        function cargarCiudad(pais) {
-            var $ciudad = $('#ciudad');
-            if (!pais) {
-                llenar($ciudad, [], 'ciudad', '');
-                return;
-            }
-            $.getJSON(<?= json_encode(site_url('cla/ciudades')) ?> + '/' + encodeURIComponent(pais), function (data) {
-                llenar($ciudad, data, 'ciudad', ciudadInicial);
-                ciudadInicial = '';
-            });
-        }
-
         function cargarProducto(tipo) {
             var $producto = $('#producto');
             if (!tipo) {
@@ -47,14 +33,10 @@
             });
         }
 
-        $('#pais').on('change', function () {
-            cargarCiudad(this.value);
-        });
         $('#tipo_producto').on('change', function () {
             cargarProducto(this.value);
         });
 
-        cargarCiudad(paisInicial);
         cargarProducto(tipoInicial);
     });
 </script>

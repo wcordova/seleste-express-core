@@ -74,7 +74,6 @@ class Clientes extends ApiController
             'correo'        => $row->correo !== null ? (string) $row->correo : null,
             'telefono'      => $row->telefono !== null ? (string) $row->telefono : null,
             'pais'          => (string) $row->pais,
-            'ciudad'        => (int) $row->ciudad,
             'direccion'     => (string) $row->direccion1,
             'codigo_postal' => isset($row->codigo_postal) && $row->codigo_postal !== null ? (string) $row->codigo_postal : null,
             'cui'           => isset($row->cui) && $row->cui !== null ? (string) $row->cui : null,
@@ -83,8 +82,7 @@ class Clientes extends ApiController
         ];
 
         if ($nombresGeo) {
-            $data['pais_nombre']   = isset($row->pais_nombre) ? (string) $row->pais_nombre : null;
-            $data['ciudad_nombre'] = isset($row->ciudad_nombre) ? (string) $row->ciudad_nombre : null;
+            $data['pais_nombre'] = isset($row->pais_nombre) ? (string) $row->pais_nombre : null;
         }
 
         return $data;

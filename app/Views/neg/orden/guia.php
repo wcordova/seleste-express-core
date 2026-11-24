@@ -23,7 +23,7 @@ foreach ($detalle as $row) {
 $parte = static function (string $titulo, object $c): string {
     $lineas = array_filter([
         (string) $c->direccion1,
-        trim($c->ciudad_nombre . ', ' . $c->pais_nombre, ', '),
+        trim(($c->ciudad_nombre ?? '') . ', ' . ($c->pais_nombre ?? ''), ', '),
         (string) $c->telefono,
         (string) ($c->correo ?? ''),
         (string) ($c->nit ?? '') !== '' ? 'NIT ' . $c->nit : '',

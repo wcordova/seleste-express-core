@@ -113,10 +113,17 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $resumen->assertSee('data-confirmar-titulo="¿Completar la guía #' . $orden->orden . '?"', null);
         $resumen->assertSee('1 ítem · &lt;b&gt;$ 22.00&lt;/b&gt;', null);
 
+        $ficha = model(OrdenModel::class)->ficha((int) $orden->orden);
+        $de    = model(ClienteModel::class)->ficha((int) $orden->cliente_origen);
+        $para  = model(ClienteModel::class)->ficha((int) $orden->cliente_destino);
+        $de->ciudad_nombre    = (string) ($ficha->ciudad_origen_nombre ?? '');
+        $de->pais_nombre      = 'Guatemala';
+        $para->ciudad_nombre  = (string) ($ficha->ciudad_destino_nombre ?? '');
+        $para->pais_nombre    = 'Estados Unidos';
         $datos = [
-            'orden' => $orden->orden, 'datosOrden' => $orden, 'codigo' => 'GT-X', 'barCode' => '', 'embarque' => null,
-            'de' => model(ClienteModel::class)->ficha((int) $orden->cliente_origen),
-            'para' => model(ClienteModel::class)->ficha((int) $orden->cliente_destino),
+            'orden' => $orden->orden, 'datosOrden' => $ficha, 'codigo' => 'GT-X', 'barCode' => '', 'embarque' => null,
+            'de' => $de,
+            'para' => $para,
             'detalle' => model(OrdenModel::class)->detalle((int) $orden->orden),
         ];
         $guia = view('neg/orden/guia', $datos);
@@ -132,7 +139,7 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $pdf = $this->withSession($this->admin())->get('neg/reportes/printOrden/' . $orden->orden . '/1');
         $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 792.000]', $pdf->getBody());
 
-        $tarifa = $this->withSession($this->admin())->get('neg/orden/tarifa/' . $geo['producto'] . '/' . $geo['us']);
+        $tarifa = $this->withSession($this->admin())->get('neg/orden/tarifa/' . $geo['producto'] . '/US');
         $tarifa->assertOK();
         $this->assertEquals(15.0, json_decode($tarifa->getJSON(), true)['monto']);
 
@@ -173,25 +180,37 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $fuera->assertDontSee('Ana Origen');
     }
 
-    public function testPasoUnoListaClientesPorCiudad(): void
+    public function testPasoUnoListaClientesPorPais(): void
     {
-        $geo = $this->geografia();
-        $otra = (int) model(CiudadModel::class)->insert(['pais' => 'GT', 'nombre' => 'Antigua', 'user_add' => 1], true);
+        $this->geografia();
         $base = ['pais' => 'GT', 'direccion1' => 'Zona 1', 'user_add' => 1];
-        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Mixco', 'ciudad' => $geo['gt'], 'telefono' => '5550101']);
-        model(ClienteModel::class)->insert($base + ['nombres' => 'Beto', 'apellidos' => 'Mixco', 'ciudad' => $geo['gt']]);
-        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Antigua', 'ciudad' => $otra]);
-        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Inactiva', 'ciudad' => $geo['gt'], 'inactivo' => 1]);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Mixco', 'telefono' => '5550101']);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Beto', 'apellidos' => 'Mixco']);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Antigua']);
+        model(ClienteModel::class)->insert($base + ['nombres' => 'Ana', 'apellidos' => 'Inactiva', 'inactivo' => 1]);
+        model(ClienteModel::class)->insert([
+            'pais'       => 'US',
+            'direccion1' => 'Main St',
+            'nombres'    => 'Luis',
+            'apellidos'  => 'Miami',
+            'user_add'   => 1,
+        ]);
 
-        $todos = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'])->getJSON(), true);
-        $this->assertSame(['Ana Mixco', 'Beto Mixco'], array_map(static fn ($c) => $c['nombres'] . ' ' . $c['apellidos'], $todos));
+        $todos = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT')->getJSON(), true);
+        $this->assertSame(
+            ['Ana Antigua', 'Ana Mixco', 'Beto Mixco'],
+            array_map(static fn ($c) => $c['nombres'] . ' ' . $c['apellidos'], $todos),
+        );
 
-        $filtrado = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'] . '&q=ana+mix')->getJSON(), true);
+        $filtrado = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&q=ana+mix')->getJSON(), true);
         $this->assertCount(1, $filtrado);
         $this->assertSame('5550101', $filtrado[0]['telefono']);
 
-        $porTelefono = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&ciudad=' . $geo['gt'] . '&q=0101')->getJSON(), true);
+        $porTelefono = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=GT&q=0101')->getJSON(), true);
         $this->assertSame('Ana', $porTelefono[0]['nombres']);
+
+        $us = json_decode($this->withSession($this->admin())->get('neg/orden/clientes?pais=US')->getJSON(), true);
+        $this->assertSame(['Luis Miami'], array_map(static fn ($c) => $c['nombres'] . ' ' . $c['apellidos'], $us));
 
         $form = $this->withSession($this->admin())->get('neg/orden/form');
         $form->assertOK();
@@ -200,6 +219,7 @@ final class OrdenFeatureTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/id="origen_pais".*?<option value="GT" selected>/s', $form->getBody());
         $this->assertMatchesRegularExpression('/id="destino_pais".*?<option value="US" selected>/s', $form->getBody());
         $form->assertSee('Crear cliente nuevo');
+        $form->assertSee('Departamento del envío');
     }
 
     public function testEnvioDeUsAGt(): void
@@ -274,6 +294,35 @@ final class OrdenFeatureTest extends CIUnitTestCase
     /**
      * @return array{gt: int, us: int, tipo: int, producto: int, embarque: int}
      */
+    public function testPuedeCrearTipoProductoDesdeAgregarItem(): void
+    {
+        $token = $this->tokenFrom('neg/orden/form');
+        $creado = $this->withSession($this->admin())->post('neg/orden/tipo-producto', [
+            'csrf_test_name' => $token,
+            'nombre'         => 'Ropa nueva',
+        ]);
+        $creado->assertOK();
+        $json = json_decode($creado->getJSON(), true);
+        $this->assertTrue($json['ok']);
+        $this->assertFalse($json['existente']);
+        $this->assertSame('Ropa nueva', $json['nombre']);
+        $this->assertGreaterThan(0, (int) $json['tipo_producto']);
+
+        $row = model(TipoProductoModel::class)->find((int) $json['tipo_producto']);
+        $this->assertNotNull($row);
+        $this->assertSame('Ropa nueva', (string) $row->nombre);
+
+        $otra = $this->withSession($this->admin())->post('neg/orden/tipo-producto', [
+            'csrf_test_name' => $json['csrf'],
+            'nombre'         => 'Ropa nueva',
+        ]);
+        $otra->assertOK();
+        $dup = json_decode($otra->getJSON(), true);
+        $this->assertTrue($dup['ok']);
+        $this->assertTrue($dup['existente']);
+        $this->assertSame((int) $json['tipo_producto'], (int) $dup['tipo_producto']);
+    }
+
     private function geografia(): array
     {
         $this->db->table('cla_paises')->insertBatch([
@@ -292,7 +341,6 @@ final class OrdenFeatureTest extends CIUnitTestCase
             'tipo_producto' => $tipo,
             'producto'      => $producto,
             'pais'          => 'US',
-            'ciudad'        => $us,
             'monto'         => 15,
             'user_add'      => 1,
         ]);

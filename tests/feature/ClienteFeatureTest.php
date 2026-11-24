@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\CiudadModel;
 use App\Models\ClienteModel;
 use App\Models\PaisModel;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -22,20 +21,12 @@ final class ClienteFeatureTest extends CIUnitTestCase
     protected $namespace = 'Tests\Support';
     protected $seed      = E2AuthSeeder::class;
 
-    private int $ciudad = 0;
-
     protected function setUp(): void
     {
         parent::setUp();
         model(PaisModel::class)->insert([
             'pais'     => 'GT',
             'nombre'   => 'Guatemala',
-            'inactivo' => 0,
-            'user_add' => 1,
-        ]);
-        $this->ciudad = (int) model(CiudadModel::class)->insert([
-            'pais'     => 'GT',
-            'nombre'   => 'Mixco',
             'inactivo' => 0,
             'user_add' => 1,
         ]);
@@ -124,7 +115,6 @@ final class ClienteFeatureTest extends CIUnitTestCase
             'cpostal'        => '01001',
             'telefono'       => '5551111',
             'pais'           => 'GT',
-            'ciudad'         => (string) $this->ciudad,
         ];
     }
 

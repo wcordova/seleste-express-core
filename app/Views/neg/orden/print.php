@@ -4,7 +4,7 @@ $lineas = static fn (object $c): array => array_values(array_filter([
     trim($c->nombres . ' ' . $c->apellidos),
     (string) $c->telefono,
     (string) $c->direccion1,
-    trim($c->ciudad_nombre . ', ' . $c->pais_nombre, ', '),
+    trim(($c->ciudad_nombre ?? '') . ', ' . ($c->pais_nombre ?? ''), ', '),
 ], static fn (string $l): bool => $l !== ''));
 $cobrado = 0.0;
 ?>

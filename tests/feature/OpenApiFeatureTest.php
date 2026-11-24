@@ -27,7 +27,7 @@ final class OpenApiFeatureTest extends CIUnitTestCase
             '/api/v1/ciudades',
             '/api/v1/tipos-producto',
             '/api/v1/productos',
-            '/api/v1/tarifa/{producto}/{ciudad}',
+            '/api/v1/tarifa/{producto}/{pais}',
             '/api/v1/tipo-cambio',
             '/api/v1/clientes',
             '/api/v1/clientes/{id}',

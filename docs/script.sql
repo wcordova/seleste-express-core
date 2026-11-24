@@ -148,7 +148,6 @@ CREATE TABLE `cla_tarifas` (
   `tipo_producto` int(11) NOT NULL,
   `producto` int(11) DEFAULT NULL,
   `pais` char(2) NOT NULL,
-  `ciudad` int(11) DEFAULT NULL,
   `monto` decimal(4,2) NOT NULL,
   `descripcion` varchar(45) DEFAULT NULL,
   `user_add` int(11) NOT NULL,
@@ -158,10 +157,8 @@ CREATE TABLE `cla_tarifas` (
   `inactivo` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`tarifa`),
   KEY `fk_tarifa_pais_idx` (`pais`),
-  KEY `fk_tarifa_ciudad1_idx` (`ciudad`),
   KEY `fk_tarifa_tipo_producto1_idx` (`tipo_producto`),
-  KEY `index_producto_destino` (`producto`,`ciudad`),
-  CONSTRAINT `fk_tarifa_ciudad1` FOREIGN KEY (`ciudad`) REFERENCES `cla_ciudades` (`ciudad`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  KEY `index_producto_pais` (`producto`,`pais`),
   CONSTRAINT `fk_tarifa_pais1` FOREIGN KEY (`pais`) REFERENCES `cla_paises` (`pais`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_tarifa_producto_destino_cla_producto1` FOREIGN KEY (`producto`) REFERENCES `cla_productos` (`producto`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `fk_tarifa_tipo_producto1` FOREIGN KEY (`tipo_producto`) REFERENCES `cla_tipo_producto` (`tipo_producto`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -174,7 +171,7 @@ CREATE TABLE `cla_tarifas` (
 
 LOCK TABLES `cla_tarifas` WRITE;
 /*!40000 ALTER TABLE `cla_tarifas` DISABLE KEYS */;
-INSERT INTO `cla_tarifas` VALUES (1,1,1,'US',269413,5.00,'Blister de pastillas de todo tipo.',1,'2020-05-02 01:14:28',1,'2020-05-02 09:14:28',0),(4,1,1,'US',440,10.00,'Blister de pastillas de todo tipo.',1,'2020-05-27 01:26:52',1,'2020-05-27 01:26:52',0),(5,3,2,'US',269413,25.00,'Todo tipo de laptop',1,'2020-07-13 22:07:30',NULL,NULL,0),(6,3,3,'US',440,15.00,'Celulares de todo tipo',1,'2020-09-07 01:37:08',NULL,NULL,0),(7,1,4,'US',440,15.00,'15 dolares la libra',1,'2021-02-04 01:26:27',NULL,NULL,0),(8,4,5,'US',440,7.00,'Caja decorada',1,'2021-02-04 01:35:24',NULL,NULL,0),(9,4,6,'US',269413,8.00,'todo tipo de almohada',1,'2021-05-19 02:59:47',NULL,NULL,0),(10,4,6,'US',440,6.00,'todo tipo de almohadas',1,'2021-05-19 03:00:26',1,'2021-05-19 03:00:26',0),(11,5,9,'US',440,10.00,'no aplica',1,'2021-05-19 23:38:31',NULL,NULL,0),(12,5,10,'US',440,7.00,'producto no inflamable',1,'2021-05-19 23:39:31',NULL,NULL,0);
+INSERT INTO `cla_tarifas` VALUES (4,1,1,'US',10.00,'Blister de pastillas de todo tipo.',1,'2020-05-27 01:26:52',1,'2020-05-27 01:26:52',0),(5,3,2,'US',25.00,'Todo tipo de laptop',1,'2020-07-13 22:07:30',NULL,NULL,0),(6,3,3,'US',15.00,'Celulares de todo tipo',1,'2020-09-07 01:37:08',NULL,NULL,0),(7,1,4,'US',15.00,'15 dolares la libra',1,'2021-02-04 01:26:27',NULL,NULL,0),(8,4,5,'US',7.00,'Caja decorada',1,'2021-02-04 01:35:24',NULL,NULL,0),(9,4,6,'US',8.00,'todo tipo de almohada',1,'2021-05-19 02:59:47',NULL,NULL,0),(11,5,9,'US',10.00,'no aplica',1,'2021-05-19 23:38:31',NULL,NULL,0),(12,5,10,'US',7.00,'producto no inflamable',1,'2021-05-19 23:39:31',NULL,NULL,0);
 /*!40000 ALTER TABLE `cla_tarifas` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -280,7 +277,7 @@ CREATE TABLE `neg_cliente` (
   `correo` varchar(45) DEFAULT NULL,
   `telefono` varchar(18) DEFAULT NULL,
   `pais` char(2) NOT NULL,
-  `ciudad` int(11) NOT NULL,
+  `ciudad` int(11) DEFAULT NULL,
   `direccion1` varchar(150) NOT NULL,
   `direccion2` varchar(100) DEFAULT NULL,
   `direccion3` varchar(80) DEFAULT NULL,

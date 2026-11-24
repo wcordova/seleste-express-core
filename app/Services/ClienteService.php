@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\CiudadModel;
 use App\Models\ClienteModel;
 use App\Models\PaisModel;
 
@@ -13,7 +12,6 @@ class ClienteService
     public function __construct(
         private readonly ClienteModel $clientes,
         private readonly PaisModel $paises,
-        private readonly CiudadModel $ciudades,
     ) {
     }
 
@@ -42,18 +40,17 @@ class ClienteService
     }
 
     /**
-     * Clientes activos de una ciudad para el paso 1 de la orden.
+     * Clientes activos de un país para el paso 1 de la orden.
      * Cada palabra de `$q` debe aparecer en nombres, apellidos, teléfono o NIT.
      *
-     * @return list<array<string, int|string>>
+     * @return list<array<string, int|string|null>>
      */
-    public function buscarParaOrden(string $pais, int $ciudad, string $q): array
+    public function buscarParaOrden(string $pais, string $q): array
     {
         $filas = db_connect()->table('neg_cliente')
-            ->select('cliente, nombres, apellidos, pais, ciudad, direccion1, telefono, correo, nit')
+            ->select('cliente, nombres, apellidos, pais, direccion1, telefono, correo, nit')
             ->where('inactivo', 0)
-            ->where('pais', $pais)
-            ->where('ciudad', $ciudad);
+            ->where('pais', $pais);
 
         foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $palabra) {
             $filas->groupStart()
@@ -70,7 +67,6 @@ class ClienteService
                 'cliente'    => (int) $fila->cliente,
                 'nombres'    => (string) $fila->nombres,
                 'apellidos'  => (string) $fila->apellidos,
-                'ciudad'     => (int) $fila->ciudad,
                 'direccion1' => (string) $fila->direccion1,
                 'telefono'   => (string) ($fila->telefono ?? ''),
                 'correo'     => (string) ($fila->correo ?? ''),
@@ -89,7 +85,7 @@ class ClienteService
     public function buscarFormulario(string $nombres, string $apellidos, string $pais): array
     {
         $filas = db_connect()->table('neg_cliente')
-            ->select('cliente, nombres, apellidos, pais, ciudad, direccion1, telefono, correo')
+            ->select('cliente, nombres, apellidos, pais, direccion1, telefono, correo')
             ->where('inactivo', 0);
 
         if ($nombres !== '') {
@@ -108,7 +104,6 @@ class ClienteService
                 'cliente'    => (int) $fila->cliente,
                 'nombres'    => (string) $fila->nombres,
                 'apellidos'  => (string) $fila->apellidos,
-                'ciudad'     => (int) $fila->ciudad,
                 'direccion1' => (string) $fila->direccion1,
                 'telefono'   => (string) ($fila->telefono ?? ''),
                 'correo'     => (string) ($fila->correo ?? ''),
@@ -134,19 +129,9 @@ class ClienteService
             return ServiceResult::fail(InputRules::texto($errores), 422, $errores);
         }
 
-        $pais   = strtoupper(trim((string) ($datos['pais'] ?? '')));
-        $ciudad = (int) ($datos['ciudad'] ?? 0);
+        $pais = strtoupper(trim((string) ($datos['pais'] ?? '')));
         if ($this->paises->find($pais) === null) {
             return ServiceResult::fail('El país no existe.', 422, ['pais' => 'El país no existe.']);
-        }
-
-        $ciudadRow = $this->ciudades->find($ciudad);
-        if ($ciudadRow === null || strtoupper((string) $ciudadRow->pais) !== $pais) {
-            return ServiceResult::fail(
-                'La ciudad no corresponde al país seleccionado.',
-                422,
-                ['ciudad' => 'La ciudad no corresponde al país seleccionado.']
-            );
         }
 
         $nit = $this->vacio((string) ($datos['nit'] ?? ''));
@@ -167,7 +152,7 @@ class ClienteService
             'codigo_postal' => $this->vacio((string) ($datos['codigo_postal'] ?? '')),
             'telefono'      => $this->vacio((string) ($datos['telefono'] ?? '')),
             'pais'          => $pais,
-            'ciudad'        => $ciudad,
+            'ciudad'        => null,
             'inactivo'      => ! empty($datos['inactivo']) ? 1 : 0,
         ];
 
@@ -233,13 +218,6 @@ class ClienteService
                 'errors' => [
                     'required'    => 'El país es obligatorio.',
                     'regex_match' => 'El país debe ser un código de 2 letras.',
-                ],
-            ],
-            'ciudad' => [
-                'rules'  => 'required|is_natural_no_zero',
-                'errors' => [
-                    'required'           => 'La ciudad es obligatoria.',
-                    'is_natural_no_zero' => 'La ciudad no es válida.',
                 ],
             ],
         ];

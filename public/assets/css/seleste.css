@@ -317,6 +317,24 @@ body:not(.be-splash-screen) .be-content {
     color: #6c757d;
 }
 
+.dashboard .dash-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem 1rem;
+}
+
+.dashboard .dash-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dashboard .dash-acciones .btn {
+    margin: 0;
+}
+
 .dashboard .dash-periodo {
     display: flex;
     align-items: center;

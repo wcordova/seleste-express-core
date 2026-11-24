@@ -46,9 +46,8 @@ class ClienteModel extends Model
     public function ficha(int $cliente): ?object
     {
         $row = $this->db->table($this->table . ' a')
-            ->select('a.*, b.nombre AS pais_nombre, c.nombre AS ciudad_nombre')
+            ->select('a.*, b.nombre AS pais_nombre')
             ->join('cla_paises b', 'b.pais = a.pais', 'left')
-            ->join('cla_ciudades c', 'c.ciudad = a.ciudad', 'left')
             ->where('a.cliente', $cliente)
             ->get()
             ->getRow();

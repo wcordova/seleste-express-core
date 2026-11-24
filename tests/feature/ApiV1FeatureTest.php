@@ -114,32 +114,24 @@ final class ApiV1FeatureTest extends CIUnitTestCase
         $productos->assertOK();
         $this->assertSame('Paquete', json_decode($productos->getJSON(), true)['data'][0]['nombre']);
 
-        $tarifa = $this->api('GET', 'api/v1/tarifa/' . $geo['producto'] . '/' . $geo['us'], null, $token);
+        $tarifa = $this->api('GET', 'api/v1/tarifa/' . $geo['producto'] . '/US', null, $token);
         $tarifa->assertOK();
-        $this->assertEquals(15.0, json_decode($tarifa->getJSON(), true)['data']['monto']);
+        $payload = json_decode($tarifa->getJSON(), true)['data'];
+        $this->assertEquals(15.0, $payload['monto']);
+        $this->assertSame('US', $payload['pais']);
 
-        // Guatemala: la tarifa vale para cualquier ciudad del país.
+        // Guatemala: tarifa nacional por país, sin factor ciudad.
         model(TarifaModel::class)->insert([
             'tipo_producto' => $geo['tipo'],
             'producto'      => $geo['producto'],
             'pais'          => 'GT',
-            'ciudad'        => $geo['gt'],
             'monto'         => 9.5,
             'user_add'      => 1,
         ]);
-        $otraGt = (int) model(CiudadModel::class)->insert([
-            'pais'    => 'GT',
-            'nombre'  => 'Antigua',
-            'user_add'=> 1,
-        ], true);
-        $tarifaGt = $this->api(
-            'GET',
-            'api/v1/tarifa/' . $geo['producto'] . '/' . $otraGt,
-            null,
-            $token,
-        );
+        $tarifaGt = $this->api('GET', 'api/v1/tarifa/' . $geo['producto'] . '/GT', null, $token);
         $tarifaGt->assertOK();
         $this->assertEquals(9.5, json_decode($tarifaGt->getJSON(), true)['data']['monto']);
+        $this->api('GET', 'api/v1/tarifa/' . $geo['producto'] . '/XX', null, $token)->assertStatus(400);
 
         $cambio = $this->api('GET', 'api/v1/tipo-cambio', null, $token);
         $this->assertSame('7.80', json_decode($cambio->getJSON(), true)['data']['cambio']);
@@ -151,7 +143,6 @@ final class ApiV1FeatureTest extends CIUnitTestCase
             'apellidos' => 'Cliente',
             'direccion' => 'Zona 1',
             'pais'      => 'GT',
-            'ciudad'    => $geo['gt'],
             'nit'       => 'CF-API',
             'correo'    => 'elena@example.com',
         ], $token);
@@ -377,7 +368,6 @@ final class ApiV1FeatureTest extends CIUnitTestCase
             'tipo_producto' => $tipo,
             'producto'      => $producto,
             'pais'          => 'US',
-            'ciudad'        => $us,
             'monto'         => 15,
             'user_add'      => 1,
         ]);

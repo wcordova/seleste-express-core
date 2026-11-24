@@ -105,7 +105,7 @@ class Services extends BaseService
             return static::getSharedInstance('clientes');
         }
 
-        return new ClienteService(model(ClienteModel::class), model(PaisModel::class), model(CiudadModel::class));
+        return new ClienteService(model(ClienteModel::class), model(PaisModel::class));
     }
 
     public static function embarques(bool $getShared = true): EmbarqueService

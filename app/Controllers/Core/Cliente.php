@@ -34,7 +34,7 @@ class Cliente extends CoreController
             'subTitulo' => 'Este es el formulario para crear un nuevo cliente.',
             'action'    => $id > 0 ? site_url('core/cliente/' . $id) : site_url('core/cliente'),
             'cancelar'  => site_url('core/cliente'),
-        ], 'core/cliente/form_js');
+        ]);
     }
 
     public function create()
@@ -80,7 +80,6 @@ class Cliente extends CoreController
             'codigo_postal' => $this->request->getPost('cpostal'),
             'telefono'      => $this->request->getPost('telefono'),
             'pais'          => $this->request->getPost('pais'),
-            'ciudad'        => $this->request->getPost('ciudad'),
             'inactivo'      => $this->request->getPost('inactivo') !== null ? 1 : 0,
         ];
     }

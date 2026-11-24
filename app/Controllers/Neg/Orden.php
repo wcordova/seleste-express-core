@@ -73,11 +73,58 @@ class Orden extends NegController
             'ciudadesUs' => model(CiudadModel::class)->porPais('US'),
             'embarques'  => model(EmbarqueModel::class)->where('estado', 0)->orderBy('embarque', 'ASC')->findAll(),
             'tipos'      => $row !== null
-                ? model(TipoProductoModel::class)->activosPorPais((string) $row->destino)
+                ? model(TipoProductoModel::class)->activos()
                 : [],
             'productos'  => model(ProductoModel::class)->where('inactivo', 0)->orderBy('nombre', 'ASC')->findAll(),
             'cambio'     => service('tipoCambio')->monto(),
         ], 'ord', 'neg/orden/form_js');
+    }
+
+    public function crearTipoProducto()
+    {
+        $nombre = trim((string) $this->request->getPost('nombre'));
+        if ($nombre === '' || mb_strlen($nombre) > 60) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'ok'    => false,
+                'error' => 'Indique un nombre de hasta 60 caracteres.',
+                'csrf'  => csrf_hash(),
+            ]);
+        }
+
+        $existe = model(TipoProductoModel::class)
+            ->where('nombre', $nombre)
+            ->where('inactivo', 0)
+            ->first();
+        if ($existe !== null) {
+            return $this->response->setJSON([
+                'ok'            => true,
+                'existente'     => true,
+                'tipo_producto' => (int) $existe->tipo_producto,
+                'nombre'        => (string) $existe->nombre,
+                'csrf'          => csrf_hash(),
+            ]);
+        }
+
+        $id = model(TipoProductoModel::class)->insert([
+            'nombre'   => $nombre,
+            'inactivo' => 0,
+            'user_add' => $this->actor(),
+        ]);
+        if ($id === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'ok'    => false,
+                'error' => 'No se pudo crear el tipo de producto.',
+                'csrf'  => csrf_hash(),
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'ok'            => true,
+            'existente'     => false,
+            'tipo_producto' => (int) $id,
+            'nombre'        => $nombre,
+            'csrf'          => csrf_hash(),
+        ]);
     }
 
     public function create()
@@ -163,28 +210,25 @@ class Orden extends NegController
 
     public function clientes()
     {
-        $ciudad = (int) ($this->request->getGet('ciudad') ?? 0);
-        if ($ciudad > 0) {
-            return $this->response->setJSON(service('clientes')->buscarParaOrden(
-                strtoupper(trim((string) $this->request->getGet('pais'))),
-                $ciudad,
-                trim((string) $this->request->getGet('q')),
+        $pais = strtoupper(trim((string) $this->request->getGet('pais')));
+        $q    = trim((string) $this->request->getGet('q'));
+
+        // Búsqueda legacy del formulario (nombres/apellidos separados).
+        if ($this->request->getGet('nombres') !== null || $this->request->getGet('apellidos') !== null) {
+            return $this->response->setJSON(service('clientes')->buscarFormulario(
+                trim((string) $this->request->getGet('nombres')),
+                trim((string) $this->request->getGet('apellidos')),
+                $pais,
             ));
         }
 
-        $out = service('clientes')->buscarFormulario(
-            trim((string) $this->request->getGet('nombres')),
-            trim((string) $this->request->getGet('apellidos')),
-            strtoupper(trim((string) $this->request->getGet('pais')))
-        );
-
-        return $this->response->setJSON($out);
+        return $this->response->setJSON(service('clientes')->buscarParaOrden($pais, $q));
     }
 
-    public function tarifa($producto = 0, $ciudad = 0)
+    public function tarifa($producto = 0, $pais = '')
     {
         return $this->response->setJSON([
-            'monto' => service('ordenes')->montoTarifa((int) $producto, (int) $ciudad),
+            'monto' => service('ordenes')->montoTarifa((int) $producto, strtoupper(trim((string) $pais))),
         ]);
     }
 

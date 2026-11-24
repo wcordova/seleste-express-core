@@ -16,7 +16,6 @@ class TarifaModel extends Model
         'tipo_producto',
         'producto',
         'pais',
-        'ciudad',
         'monto',
         'descripcion',
         'user_add',
@@ -32,10 +31,9 @@ class TarifaModel extends Model
     public function porPais(string $pais): array
     {
         return $this->db->table($this->table . ' a')
-            ->select('a.tarifa, a.producto, a.monto, a.descripcion, a.inactivo, b.nombre AS des_tipo_producto, c.nombre AS des_producto, d.nombre AS des_ciudad')
+            ->select('a.tarifa, a.producto, a.monto, a.descripcion, a.inactivo, b.nombre AS des_tipo_producto, c.nombre AS des_producto')
             ->join('cla_tipo_producto b', 'b.tipo_producto = a.tipo_producto', 'inner')
             ->join('cla_productos c', 'c.producto = a.producto', 'inner')
-            ->join('cla_ciudades d', 'd.ciudad = a.ciudad', 'left')
             ->where('a.pais', $pais)
             ->orderBy('a.tipo_producto', 'ASC')
             ->orderBy('a.producto', 'ASC')

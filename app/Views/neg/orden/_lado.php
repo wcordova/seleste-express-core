@@ -1,6 +1,6 @@
 <?php
 /**
- * Un lado del paso 1 (De / Para): país, ciudad y cliente.
+ * Un lado del paso 1 (De / Para): país, ciudad del envío y cliente del país.
  *
  * @var string      $lado          origen | destino
  * @var string      $titulo        De | Para
@@ -9,11 +9,16 @@
  * @var array<string, string>       $paises    código => nombre
  * @var array<string, list<object>> $ciudades  código de país => ciudades
  * @var object|null $cliente
+ * @var object|null $orden
  */
 $valor = static fn (string $campo, $actual): string => (string) old($lado . '_' . $campo, $actual ?? '');
 
 $clienteId = (int) old($lado . '_id', $cliente->cliente ?? 0);
-$ciudadSel = $valor('ciudad', $cliente->ciudad ?? '');
+$ciudadOrden = $lado === 'origen'
+    ? ($orden->ciudad_origen ?? '')
+    : ($orden->ciudad_destino ?? '');
+$ciudadSel = $valor('ciudad', $ciudadOrden);
+$nombrePais = $paises[$pais] ?? $pais;
 ?>
 <div class="col-lg-6">
     <div class="card card-border-color card-border-color-primary orden-lado" data-lado="<?= esc($lado, 'attr') ?>">
@@ -33,7 +38,7 @@ $ciudadSel = $valor('ciudad', $cliente->ciudad ?? '');
                     </select>
                 </div>
                 <div class="col-sm-7">
-                    <label class="form-label" for="<?= esc($lado, 'attr') ?>_ciudad"><b class="lado-ciudad-label"><?= $pais === 'GT' ? '2. Departamento' : '2. Ciudad' ?></b></label>
+                    <label class="form-label" for="<?= esc($lado, 'attr') ?>_ciudad"><b class="lado-ciudad-label"><?= $pais === 'GT' ? '2. Departamento del envío' : '2. Ciudad del envío' ?></b></label>
                     <select class="select2 form-control lado-ciudad" name="<?= esc($lado, 'attr') ?>_ciudad" id="<?= esc($lado, 'attr') ?>_ciudad">
                         <option value=""></option>
                         <?php foreach ($ciudades[$pais] ?? [] as $c): ?>
@@ -43,8 +48,8 @@ $ciudadSel = $valor('ciudad', $cliente->ciudad ?? '');
                 </div>
             </div>
 
-            <div class="lado-cliente mt-3" hidden>
-                <label class="form-label"><b>2. Cliente</b></label>
+            <div class="lado-cliente mt-3">
+                <label class="form-label"><b>3. Cliente</b> <span class="text-muted small">(de <?= esc($nombrePais) ?>)</span></label>
 
                 <div class="lado-seleccionado" hidden>
                     <div class="border rounded p-3 bg-light">

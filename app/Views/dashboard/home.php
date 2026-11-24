@@ -23,16 +23,26 @@ $variacion = static function (?float $v): string {
             <?php endif ?>
         </div>
         <?php if ($puedeVer && $esAdmin): ?>
-            <form class="dash-periodo" method="get" action="<?= esc(site_url('dashboard'), 'attr') ?>">
-                <label class="dash-periodo-label" for="periodoTexto">Periodo</label>
-                <div class="input-group date" id="periodoPicker" data-date-format="MM yyyy" data-link-field="periodo" data-link-format="yyyy-mm">
-                    <input class="form-control" id="periodoTexto" type="text" value="<?= esc($etiqueta, 'attr') ?>" readonly>
-                    <div class="input-group-append">
-                        <button class="btn btn-primary" type="button" aria-label="Elegir mes"><i class="icon-th mdi mdi-calendar"></i></button>
-                    </div>
+            <div class="dash-header-actions">
+                <div class="dash-acciones">
+                    <a class="btn btn-space btn-primary" href="<?= esc(site_url('neg/embarque/form'), 'attr') ?>">
+                        <i class="mdi mdi-collection-plus"></i> Nuevo Embarque
+                    </a>
+                    <a class="btn btn-space btn-primary" href="<?= esc(site_url('neg/orden/form'), 'attr') ?>">
+                        <i class="mdi mdi-collection-plus"></i> Nueva Guía
+                    </a>
                 </div>
-                <input type="hidden" id="periodo" name="periodo" value="<?= esc($periodo, 'attr') ?>" data-max="<?= esc($maxPeriodo, 'attr') ?>">
-            </form>
+                <form class="dash-periodo" method="get" action="<?= esc(site_url('dashboard'), 'attr') ?>">
+                    <label class="dash-periodo-label" for="periodoTexto">Periodo</label>
+                    <div class="input-group date" id="periodoPicker" data-date-format="MM yyyy" data-link-field="periodo" data-link-format="yyyy-mm">
+                        <input class="form-control" id="periodoTexto" type="text" value="<?= esc($etiqueta, 'attr') ?>" readonly>
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" type="button" aria-label="Elegir mes"><i class="icon-th mdi mdi-calendar"></i></button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="periodo" name="periodo" value="<?= esc($periodo, 'attr') ?>" data-max="<?= esc($maxPeriodo, 'attr') ?>">
+                </form>
+            </div>
         <?php endif ?>
     </div>
 

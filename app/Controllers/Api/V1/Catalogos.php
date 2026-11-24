@@ -75,16 +75,23 @@ class Catalogos extends ApiController
         return $this->ok($data, $this->meta(1, count($data), count($data)));
     }
 
-    public function tarifa($producto = 0, $ciudad = 0)
+    public function tarifa($producto = 0, $pais = '')
     {
-        $monto = service('ordenes')->montoTarifa((int) $producto, (int) $ciudad);
+        $pais = strtoupper(trim((string) $pais));
+        if ($pais !== 'GT' && $pais !== 'US') {
+            return $this->fail('Indique el país de destino (GT o US).', 400, [
+                'pais' => 'Indique el país de destino (GT o US).',
+            ]);
+        }
+
+        $monto = service('ordenes')->montoTarifa((int) $producto, $pais);
         if ($monto === null) {
-            return $this->fail('No hay tarifa para ese producto y destino.', 404);
+            return $this->fail('No hay tarifa para ese producto y país.', 404);
         }
 
         return $this->ok([
             'producto' => (int) $producto,
-            'ciudad'   => (int) $ciudad,
+            'pais'     => $pais,
             'monto'    => $monto,
         ]);
     }

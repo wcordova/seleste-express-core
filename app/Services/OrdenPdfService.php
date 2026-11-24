@@ -40,11 +40,19 @@ class OrdenPdfService
 
         $codigo    = $row->origen . '-' . $row->anio . '-' . $orden;
         $generator = new BarcodeGeneratorPNG();
-        $de        = $this->clientes->ficha((int) $row->cliente_origen) ?? $this->clienteVacio();
-        $para      = $this->clientes->ficha((int) $row->cliente_destino) ?? $this->clienteVacio();
-        $guia      = $tipo === self::GUIA;
-        $embarque  = (int) $row->embarque > 0 ? model(EmbarqueModel::class)->find((int) $row->embarque) : null;
-        $html      = view($guia ? 'neg/orden/guia' : 'neg/orden/print', [
+        $de        = $this->conCiudadEnvio(
+            $this->clientes->ficha((int) $row->cliente_origen) ?? $this->clienteVacio(),
+            (string) ($row->ciudad_origen_nombre ?? ''),
+            (string) ($row->origen ?? ''),
+        );
+        $para = $this->conCiudadEnvio(
+            $this->clientes->ficha((int) $row->cliente_destino) ?? $this->clienteVacio(),
+            (string) ($row->ciudad_destino_nombre ?? ''),
+            (string) ($row->destino ?? ''),
+        );
+        $guia     = $tipo === self::GUIA;
+        $embarque = (int) $row->embarque > 0 ? model(EmbarqueModel::class)->find((int) $row->embarque) : null;
+        $html     = view($guia ? 'neg/orden/guia' : 'neg/orden/print', [
             'orden'      => $orden,
             'datosOrden' => $row,
             'de'         => $de,
@@ -78,5 +86,14 @@ class OrdenPdfService
             'ciudad_nombre' => '',
             'pais_nombre'   => '',
         ];
+    }
+
+    private function conCiudadEnvio(object $cliente, string $ciudad, string $pais): object
+    {
+        $nombres = ['GT' => 'Guatemala', 'US' => 'Estados Unidos'];
+        $cliente->ciudad_nombre = $ciudad;
+        $cliente->pais_nombre   = $nombres[$pais] ?? $pais;
+
+        return $cliente;
     }
 }

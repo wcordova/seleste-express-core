@@ -76,14 +76,7 @@ if ($inactivo === null) {
                                     <option value="<?= esc($row->pais, 'attr') ?>" <?= (string) $row->pais === $pais ? 'selected' : '' ?>><?= esc($row->nombre) ?></option>
                                 <?php endforeach ?>
                             </select>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="form-group pt-2">
-                            <label for="ciudad">Ciudad</label>
-                            <select name="ciudad" id="ciudad" class="select2" required>
-                                <option value="">Seleccione una ciudad...</option>
-                            </select>
+                            <div class="form-text">El cliente se asocia al país; la ciudad/departamento se elige en cada envío.</div>
                         </div>
                     </div>
                 </div>

@@ -135,18 +135,16 @@ final class ClaFeatureTest extends CIUnitTestCase
         $this->withSession($this->admin())->post('cla/tarifas', [
             'csrf_test_name' => $token,
             'pais'           => 'US',
-            'ciudad'         => $miami,
             'tipo_producto'  => $tipo->tipo_producto,
             'producto'       => $producto->producto,
             'monto'          => '5.50',
-            'descripcion'    => 'Tarifa Miami',
+            'descripcion'    => 'Tarifa US',
         ])->assertRedirectTo(site_url('cla/tarifas/form'));
 
         $token = $this->tokenFrom('cla/tarifas/form');
         $this->withSession($this->admin())->post('cla/tarifas', [
             'csrf_test_name' => $token,
             'pais'           => 'GT',
-            'ciudad'         => $guate,
             'tipo_producto'  => $tipo->tipo_producto,
             'producto'       => $producto->producto,
             'monto'          => '3.25',
@@ -158,10 +156,11 @@ final class ClaFeatureTest extends CIUnitTestCase
         $lista->assertSee('Listado de tarifas');
         $lista->assertSee('$5.50');
         $lista->assertSee('$3.25');
-        $lista->assertSee('Miami');
-        $lista->assertSee('Guatemala City');
+        $lista->assertSee('United States');
+        $lista->assertSee('Guatemala');
+        $lista->assertDontSee('Ciudad');
 
-        $tarifa = model(TarifaModel::class)->where('descripcion', 'Tarifa Miami')->first();
+        $tarifa = model(TarifaModel::class)->where('descripcion', 'Tarifa US')->first();
         $this->assertNotNull($tarifa);
         $this->assertNotSame((int) $tarifa->tarifa, (int) $producto->producto);
 
@@ -169,11 +168,10 @@ final class ClaFeatureTest extends CIUnitTestCase
         $this->withSession($this->admin())->post('cla/tarifas/' . $tarifa->tarifa, [
             'csrf_test_name' => $token,
             'pais'           => 'US',
-            'ciudad'         => $miami,
             'tipo_producto'  => $tipo->tipo_producto,
             'producto'       => $producto->producto,
             'monto'          => '6.00',
-            'descripcion'    => 'Tarifa Miami',
+            'descripcion'    => 'Tarifa US',
             'inactivo'       => '0',
         ])->assertRedirectTo(site_url('cla/tarifas/form/' . $tarifa->tarifa));
 

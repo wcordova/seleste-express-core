@@ -40,6 +40,7 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                         'paises'   => $paises,
                                         'ciudades' => $ciudadesPorPais,
                                         'cliente'  => $origen,
+                                        'orden'    => $orden,
                                     ]) ?>
                                     <?= view('neg/orden/_lado', [
                                         'lado'     => 'destino',
@@ -49,6 +50,7 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                         'paises'   => $paises,
                                         'ciudades' => $ciudadesPorPais,
                                         'cliente'  => $destino,
+                                        'orden'    => $orden,
                                     ]) ?>
                                 </div>
                                 <div class="row g-3 pt-2">
@@ -138,16 +140,22 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                             <div class="row g-3">
                                                 <div class="col-md-6">
                                                     <label class="form-label" for="tipo_producto">Tipo de producto</label>
-                                                    <select class="form-control" name="tipo_producto" id="tipo_producto" required>
-                                                        <option value="">Seleccione el tipo..</option>
-                                                        <?php foreach ($tipos as $key): ?>
-                                                            <option value="<?= esc((string) $key->tipo_producto, 'attr') ?>" <?= (string) ($item->tipo_producto ?? '') === (string) $key->tipo_producto ? 'selected' : '' ?>><?= esc($key->nombre) ?></option>
-                                                        <?php endforeach ?>
-                                                    </select>
+                                                    <div class="input-group">
+                                                        <select class="form-control" name="tipo_producto" id="tipo_producto" required>
+                                                            <option value="">Seleccione el tipo..</option>
+                                                            <?php foreach ($tipos as $key): ?>
+                                                                <option value="<?= esc((string) $key->tipo_producto, 'attr') ?>" <?= (string) ($item->tipo_producto ?? '') === (string) $key->tipo_producto ? 'selected' : '' ?>><?= esc($key->nombre) ?></option>
+                                                            <?php endforeach ?>
+                                                        </select>
+                                                        <button class="btn btn-outline-primary" type="button" id="btn-nuevo-tipo" title="Agregar tipo de producto">
+                                                            <i class="mdi mdi-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="form-text">Si no está en la lista, créelo aquí; quedará guardado para próximas guías.</div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label" for="producto">Producto</label>
-                                                    <select class="form-control" name="producto" id="producto" required data-ciudad="<?= esc((string) ($orden->ciudad_destino ?? ''), 'attr') ?>">
+                                                    <select class="form-control" name="producto" id="producto" required data-pais="<?= esc((string) ($orden->destino ?? ''), 'attr') ?>">
                                                         <option value="">Primero elija el tipo..</option>
                                                         <?php foreach ($productos as $key): ?>
                                                             <option value="<?= esc((string) $key->producto, 'attr') ?>" data-tipo="<?= esc((string) $key->tipo_producto, 'attr') ?>" <?= (string) ($item->producto ?? '') === (string) $key->producto ? 'selected' : '' ?>><?= esc($key->nombre) ?></option>
@@ -211,9 +219,7 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                                         </select>
                                                         <input class="form-control" type="number" step="0.01" min="0" inputmode="decimal" name="tarifa" id="tarifa" value="<?= esc((string) ($item->tarifa ?? '0')) ?>">
                                                     </div>
-                                                    <div class="form-text" id="tarifa-ayuda"><?= ($orden->destino ?? '') === 'GT'
-                                                        ? 'Se completa al elegir el producto (tarifa nacional de Guatemala).'
-                                                        : 'Se completa al elegir el producto, según la ciudad de destino.' ?></div>
+                                                    <div class="form-text" id="tarifa-ayuda">Se completa al elegir el producto, según el país de destino (<?= esc((string) ($orden->destino ?? '')) ?>).</div>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label" for="valor_declarado">Valor declarado</label>
@@ -272,9 +278,9 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                 $totalDomest  += (float) $linea->envios_domesticos;
                                 $lineas[] = [$linea, $base, $vol > $peso, $importe];
                             }
-                            $parte = static function (?object $c, string $titulo, string $icono, string $pais) use ($paisesNombre): string {
+                            $parte = static function (?object $c, string $titulo, string $icono, string $pais, string $ciudadEnvio) use ($paisesNombre): string {
                                 $nombre   = trim((string) ($c->nombres ?? '') . ' ' . (string) ($c->apellidos ?? ''));
-                                $lugar    = trim((string) ($c->ciudad_nombre ?? '') . ', ' . ($paisesNombre[$pais] ?? $pais), ', ');
+                                $lugar    = trim($ciudadEnvio . ', ' . ($paisesNombre[$pais] ?? $pais), ', ');
                                 $contacto = array_filter([(string) ($c->telefono ?? ''), (string) ($c->correo ?? '')]);
                                 ob_start(); ?>
                                 <div class="col-md-6">
@@ -308,8 +314,8 @@ $paisDestino     = isset($paises[$paisDestino]) && $paisDestino !== $paisOrigen 
                                     </div>
                                     <div class="card-body">
                                         <div class="row g-3">
-                                            <?= $parte($origen, 'De · Remitente', 'mdi-account-arrow-right', (string) $orden->origen) ?>
-                                            <?= $parte($destino, 'Para · Destinatario', 'mdi-account-arrow-left', (string) $orden->destino) ?>
+                                            <?= $parte($origen, 'De · Remitente', 'mdi-account-arrow-right', (string) $orden->origen, (string) ($orden->ciudad_origen_nombre ?? '')) ?>
+                                            <?= $parte($destino, 'Para · Destinatario', 'mdi-account-arrow-left', (string) $orden->destino, (string) ($orden->ciudad_destino_nombre ?? '')) ?>
                                         </div>
                                         <div class="row g-3 mt-1 text-center">
                                             <div class="col-6 col-md-3">

@@ -71,9 +71,9 @@ class OrdenService
         return [round($monto, 2), 0];
     }
 
-    public function montoTarifa(int $producto, int $ciudad): ?float
+    public function montoTarifa(int $producto, string $pais): ?float
     {
-        return $this->ordenes->montoTarifa($producto, $ciudad);
+        return $this->ordenes->montoTarifa($producto, $pais);
     }
 
     /**
@@ -425,7 +425,6 @@ class OrdenService
             'nombres'    => trim((string) ($lado['nombres'] ?? '')),
             'apellidos'  => trim((string) ($lado['apellidos'] ?? '')),
             'pais'       => $pais,
-            'ciudad'     => (int) ($lado['ciudad'] ?? 0),
             'correo'     => $correo === '' ? null : $correo,
             'direccion1' => trim((string) ($lado['direccion'] ?? '')),
             'telefono'   => trim((string) ($lado['telefono'] ?? '')) ?: null,

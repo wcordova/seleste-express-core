@@ -161,7 +161,15 @@ class OrdenModel extends Model
 
     public function ficha(int $orden): ?object
     {
-        $row = $this->find($orden);
+        $row = $this->db->table($this->table . ' o')
+            ->select(
+                'o.*, cio.nombre AS ciudad_origen_nombre, cid.nombre AS ciudad_destino_nombre'
+            )
+            ->join('cla_ciudades cio', 'cio.ciudad = o.ciudad_origen', 'left')
+            ->join('cla_ciudades cid', 'cid.ciudad = o.ciudad_destino', 'left')
+            ->where('o.orden', $orden)
+            ->get()
+            ->getRow();
 
         return $row ?: null;
     }
@@ -316,27 +324,21 @@ class OrdenModel extends Model
         ]);
     }
 
-    public function montoTarifa(int $producto, int $ciudad): ?float
+    public function montoTarifa(int $producto, string $pais): ?float
     {
-        $destino = $this->db->table('cla_ciudades')
-            ->select('pais')
-            ->where('ciudad', $ciudad)
-            ->get()
-            ->getRow();
-
-        $builder = $this->db->table('cla_tarifas')
-            ->select('monto')
-            ->where('producto', $producto)
-            ->where('inactivo', 0);
-
-        // En Guatemala la tarifa es nacional: no se exige la ciudad exacta.
-        if ($destino !== null && strtoupper((string) $destino->pais) === 'GT') {
-            $builder->where('pais', 'GT');
-        } else {
-            $builder->where('ciudad', $ciudad);
+        $pais = strtoupper(trim($pais));
+        if ($pais !== 'GT' && $pais !== 'US') {
+            return null;
         }
 
-        $row = $builder->orderBy('tarifa', 'ASC')->get()->getRow();
+        $row = $this->db->table('cla_tarifas')
+            ->select('monto')
+            ->where('producto', $producto)
+            ->where('pais', $pais)
+            ->where('inactivo', 0)
+            ->orderBy('tarifa', 'ASC')
+            ->get()
+            ->getRow();
 
         if ($row === null) {
             return null;

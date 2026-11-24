@@ -2,6 +2,7 @@
     <?= view('core/_alerts') ?>
     <div class="card-header">Listado de tarifas
         <a class="btn btn-space btn-primary" href="<?= esc(site_url('cla/tarifas/form'), 'attr') ?>"><i class="mdi mdi-collection-plus"></i> Agregar</a>
+        <span class="card-subtitle">Una tarifa por producto y país (GT o US)</span>
     </div>
     <div class="tab-container">
         <ul class="nav nav-tabs nav-tabs-classic" role="tablist">
@@ -19,7 +20,6 @@
                         <thead>
                             <tr>
                                 <th>Producto</th>
-                                <th>Ciudad</th>
                                 <th>Tarifa</th>
                                 <th>Descripción</th>
                                 <th></th>
@@ -28,13 +28,12 @@
                         <tbody>
                             <?php if ($tab['tarifas'] === []): ?>
                                 <tr>
-                                    <td colspan="5">No existen datos</td>
+                                    <td colspan="4">No existen datos</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($tab['tarifas'] as $result): ?>
                                     <tr class="<?= (int) $result->inactivo === 0 ? 'primary' : 'danger' ?>">
                                         <td class="cell-detail"><span><?= esc((string) ($result->des_producto ?? '')) ?></span><span class="cell-detail-description"><?= esc((string) ($result->des_tipo_producto ?? '')) ?></span></td>
-                                        <td class="cell-detail"><span><?= esc($result->des_ciudad !== null && $result->des_ciudad !== '' ? (string) $result->des_ciudad : 'Resto del país') ?></span></td>
                                         <td class="cell-detail"><span><?= esc('$' . number_format((float) $result->monto, 2, '.', '')) ?></span></td>
                                         <td class="cell-detail"><?= esc((string) ($result->descripcion ?? '')) ?></td>
                                         <td class="actions">

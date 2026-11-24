@@ -2,6 +2,8 @@
 (function ($) {
     var buscarUrl = <?= json_encode(site_url('neg/orden/clientes')) ?>;
     var tarifaBase = <?= json_encode(site_url('neg/orden/tarifa')) ?>;
+    var tipoProductoUrl = <?= json_encode(site_url('neg/orden/tipo-producto')) ?>;
+    var csrfOrden = <?= json_encode(csrf_hash()) ?>;
 
     var CAMPOS = ['nombres', 'apellidos', 'direccion', 'telefono', 'correo'];
     var CIUDADES = <?= json_encode([
@@ -57,12 +59,21 @@
             return $ciudad.find('option:selected').text();
         }
 
+        function nombrePais() {
+            return $pais.find('option:selected').text() || pais();
+        }
+
         function llenarCiudades() {
+            var actual = $ciudad.val();
             $ciudad.empty().append(new Option('', ''));
             (CIUDADES[pais()] || []).forEach(function (c) {
                 $ciudad.append(new Option(c.nombre, String(c.id)));
             });
-            $card.find('.lado-ciudad-label').text(pais() === 'GT' ? '2. Departamento' : '2. Ciudad');
+            if (actual && $ciudad.find('option[value="' + actual + '"]').length) {
+                $ciudad.val(actual);
+            }
+            $card.find('.lado-ciudad-label').text(pais() === 'GT' ? '2. Departamento del envío' : '2. Ciudad del envío');
+            $card.find('.lado-cliente .form-label .text-muted').text('(de ' + nombrePais() + ')');
         }
 
         function ponerPais(nuevo) {
@@ -75,7 +86,7 @@
 
         function cambioDePais() {
             llenarCiudades();
-            $ciudad.trigger('change');
+            aLista();
         }
 
         function error(texto) {
@@ -84,7 +95,6 @@
 
         function mostrar(nuevo) {
             modo = nuevo;
-            $card.find('.lado-cliente').prop('hidden', !$ciudad.val());
             $card.find('.lado-seleccionado').prop('hidden', modo !== 'seleccionado');
             $card.find('.lado-buscar').prop('hidden', modo !== 'lista');
             $card.find('.lado-datos').prop('hidden', modo !== 'nuevo' && modo !== 'editar');
@@ -95,8 +105,9 @@
 
         function resumen() {
             var d = leer();
+            var lugar = [d.direccion, nombreCiudad()].filter(Boolean).join(', ');
             $card.find('.lado-sel-nombre').text(d.nombres + ' ' + d.apellidos);
-            $card.find('.lado-sel-direccion').text(d.direccion + ', ' + nombreCiudad());
+            $card.find('.lado-sel-direccion').text(lugar);
             $card.find('.lado-sel-contacto').text([d.telefono, d.correo].filter(Boolean).join(' · '));
         }
 
@@ -113,12 +124,12 @@
                 $lista.append($item);
             });
             $vacio.prop('hidden', filas.length > 0).text(q
-                ? 'No hay clientes que coincidan con "' + q + '" en ' + nombreCiudad() + '.'
-                : 'Aún no hay clientes en ' + nombreCiudad() + '.');
+                ? 'No hay clientes que coincidan con "' + q + '" en ' + nombrePais() + '.'
+                : 'Aún no hay clientes en ' + nombrePais() + '.');
         }
 
         function cargar() {
-            if (!$ciudad.val()) {
+            if (!pais()) {
                 return;
             }
             if (peticion) {
@@ -126,7 +137,7 @@
             }
             $vacio.prop('hidden', true);
             $lista.html('<div class="list-group-item text-muted">Cargando clientes…</div>');
-            peticion = $.getJSON(buscarUrl, { pais: pais(), ciudad: $ciudad.val(), q: $.trim($q.val()) })
+            peticion = $.getJSON(buscarUrl, { pais: pais(), q: $.trim($q.val()) })
                 .done(pintar)
                 .fail(function (xhr, estado) {
                     if (estado !== 'abort') {
@@ -181,11 +192,9 @@
             alCambiarPais(lado, pais());
         });
         $ciudad.on('change', function () {
-            if (modo === 'nuevo') {
-                mostrar('nuevo');
-                return;
+            if (modo === 'seleccionado' || modo === 'editar') {
+                resumen();
             }
-            aLista();
         });
         $q.on('input', function () {
             clearTimeout(espera);
@@ -211,10 +220,10 @@
             aLista();
         });
 
-        if ($id.val() && $ciudad.val()) {
+        if ($id.val()) {
             resumen();
             mostrar(completo() ? 'seleccionado' : 'editar');
-        } else if ($ciudad.val() && (campo('nombres') || campo('apellidos'))) {
+        } else if (campo('nombres') || campo('apellidos')) {
             mostrar('nuevo');
         } else {
             mostrar('lista');
@@ -290,9 +299,7 @@
     }
 
     var paisDestino = <?= json_encode((string) ($orden->destino ?? '')) ?>;
-    var AYUDA_TARIFA = paisDestino === 'GT'
-        ? 'Se completa al elegir el producto (tarifa nacional de Guatemala).'
-        : 'Se completa al elegir el producto, según la ciudad de destino.';
+    var AYUDA_TARIFA = 'Se completa al elegir el producto, según el país de destino (' + (paisDestino || 'GT/US') + ').';
 
     function filtrarProductos() {
         var tipo = $('#tipo_producto').val();
@@ -314,6 +321,37 @@
         $('#tarifa-ayuda').text(texto).toggleClass('text-danger', !!alerta);
     }
 
+    function elegirTipo(id, nombre) {
+        var $tipo = $('#tipo_producto');
+        var valor = String(id);
+        if (!$tipo.find('option[value="' + valor + '"]').length) {
+            $tipo.append(new Option(nombre, valor, true, true));
+        }
+        $tipo.val(valor).trigger('change');
+    }
+
+    function crearTipoProducto(nombre) {
+        return $.ajax({
+            url: tipoProductoUrl,
+            method: 'POST',
+            dataType: 'json',
+            data: { csrf_test_name: csrfOrden, nombre: nombre },
+        }).then(function (data) {
+            if (data && data.csrf) {
+                csrfOrden = data.csrf;
+                $('input[name="csrf_test_name"]').val(data.csrf);
+            }
+            if (!data || !data.ok) {
+                return $.Deferred().reject((data && data.error) || 'No se pudo crear el tipo.').promise();
+            }
+            elegirTipo(data.tipo_producto, data.nombre);
+            if (window.Alertas) {
+                Alertas.toast(data.existente ? 'Tipo ya existía; quedó seleccionado.' : 'Tipo de producto creado.', 'exito');
+            }
+            return data;
+        });
+    }
+
     $('#largo, #ancho, #alto, #unidad_medida').on('change', pesoVolumetrico);
     $('#tipo_producto').on('change', function () {
         $('#producto').val('');
@@ -322,30 +360,60 @@
         ayudaTarifa(AYUDA_TARIFA, false);
         filtrarProductos();
     });
+    $('#btn-nuevo-tipo').on('click', function () {
+        swal({
+            title: 'Nuevo tipo de producto',
+            text: 'Quedará disponible en el catálogo y seleccionado en este ítem.',
+            input: 'text',
+            inputPlaceholder: 'Ej. Ropa, Juguetes…',
+            showCancelButton: true,
+            confirmButtonText: 'Crear y usar',
+            cancelButtonText: 'Cancelar',
+            buttonsStyling: false,
+            confirmButtonClass: 'btn btn-lg btn-primary mx-1',
+            cancelButtonClass: 'btn btn-lg btn-secondary mx-1',
+            reverseButtons: true,
+            inputValidator: function (value) {
+                if (!value || !$.trim(value)) {
+                    return 'Escriba el nombre del tipo.';
+                }
+                if ($.trim(value).length > 60) {
+                    return 'Máximo 60 caracteres.';
+                }
+            },
+        }).then(function (result) {
+            if (!result || !result.value) {
+                return;
+            }
+            crearTipoProducto($.trim(result.value)).fail(function (err) {
+                var msg = 'No se pudo crear el tipo de producto.';
+                if (typeof err === 'string') {
+                    msg = err;
+                } else if (err && err.responseJSON && err.responseJSON.error) {
+                    msg = err.responseJSON.error;
+                }
+                if (window.Alertas) {
+                    Alertas.error('No se creó', msg);
+                } else {
+                    window.alert(msg);
+                }
+            });
+        });
+    });
     $('#producto').on('change', function () {
         var producto = $(this).val();
-        var ciudad = $(this).data('ciudad');
-        if (!producto || !ciudad) {
+        var pais = $(this).data('pais') || paisDestino;
+        if (!producto || !pais) {
             return;
         }
-        $.getJSON(tarifaBase + '/' + producto + '/' + ciudad, function (data) {
+        $.getJSON(tarifaBase + '/' + producto + '/' + encodeURIComponent(pais), function (data) {
             if (data && data.monto !== null) {
                 $('#tarifa').val(data.monto);
                 $('#moneda_tarifa').val('0');
-                ayudaTarifa(
-                    paisDestino === 'GT'
-                        ? 'Tarifa nacional de este producto en Guatemala.'
-                        : 'Tarifa de este producto para la ciudad de destino.',
-                    false,
-                );
+                ayudaTarifa('Tarifa de este producto para ' + pais + '.', false);
             } else {
                 $('#tarifa').val('0');
-                ayudaTarifa(
-                    paisDestino === 'GT'
-                        ? 'No hay tarifa nacional para este producto en Guatemala; ingrésela a mano.'
-                        : 'No hay tarifa configurada para este producto y ciudad; ingrésela a mano.',
-                    true,
-                );
+                ayudaTarifa('No hay tarifa configurada para este producto en ' + pais + '; ingrésela a mano.', true);
             }
         });
     });

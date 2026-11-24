@@ -20,7 +20,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
             $routes->get('ciudades', 'Api\V1\Catalogos::ciudades');
             $routes->get('tipos-producto', 'Api\V1\Catalogos::tiposProducto');
             $routes->get('productos', 'Api\V1\Catalogos::productos');
-            $routes->get('tarifa/(:num)/(:num)', 'Api\V1\Catalogos::tarifa/$1/$2');
+            $routes->get('tarifa/(:num)/(:alpha)', 'Api\V1\Catalogos::tarifa/$1/$2');
             $routes->get('tipo-cambio', 'Api\V1\Catalogos::tipoCambio');
 
             $routes->get('clientes', 'Api\V1\Clientes::index');
@@ -124,7 +124,8 @@ $routes->group('neg', ['filter' => ['auth', 'role:admin']], static function (Rou
     $routes->get('orden/form', 'Neg\Orden::form');
     $routes->get('orden/form/(:num)', 'Neg\Orden::form/$1');
     $routes->get('orden/clientes', 'Neg\Orden::clientes');
-    $routes->get('orden/tarifa/(:num)/(:num)', 'Neg\Orden::tarifa/$1/$2');
+    $routes->get('orden/tarifa/(:num)/(:alpha)', 'Neg\Orden::tarifa/$1/$2');
+    $routes->post('orden/tipo-producto', 'Neg\Orden::crearTipoProducto');
     $routes->post('orden', 'Neg\Orden::create');
     $routes->post('orden/(:num)', 'Neg\Orden::update/$1');
     $routes->post('orden/(:num)/detalle', 'Neg\Orden::guardarDetalle/$1');

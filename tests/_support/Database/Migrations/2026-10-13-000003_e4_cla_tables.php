@@ -68,7 +68,6 @@ class E4ClaTables extends Migration
             'tipo_producto' => ['type' => 'INTEGER'],
             'producto'      => ['type' => 'INTEGER', 'null' => true],
             'pais'          => ['type' => 'VARCHAR', 'constraint' => 2],
-            'ciudad'        => ['type' => 'INTEGER', 'null' => true],
             'monto'         => ['type' => 'DECIMAL', 'constraint' => '4,2'],
             'descripcion'   => ['type' => 'VARCHAR', 'constraint' => 45, 'null' => true],
             'user_add'      => ['type' => 'INTEGER', 'null' => true],

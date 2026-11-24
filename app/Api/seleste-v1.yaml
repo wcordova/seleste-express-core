@@ -153,19 +153,18 @@ paths:
           $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
-  /api/v1/tarifa/{producto}/{ciudad}:
+  /api/v1/tarifa/{producto}/{pais}:
     get:
       tags: [Catalogos]
       summary: Monto de tarifa activa
       description: >
-        Busca la tarifa del producto para la ciudad de destino.
-        Si la ciudad es de Guatemala (GT), aplica la tarifa nacional del país
-        sin exigir coincidencia exacta de ciudad. En US se filtra por ciudad.
+        Busca la tarifa del producto para el país de destino (GT o US).
+        La ciudad ya no interviene en el cálculo de tarifa.
       security:
         - bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/Producto'
-        - $ref: '#/components/parameters/Ciudad'
+        - $ref: '#/components/parameters/PaisPath'
       responses:
         '200':
           description: Tarifa
@@ -176,6 +175,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Tarifa'
+        '400':
+          $ref: '#/components/responses/Error'
         '401':
           $ref: '#/components/responses/Error'
         '403':
@@ -795,6 +796,13 @@ components:
       required: true
       schema:
         type: integer
+    PaisPath:
+      name: pais
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [GT, US]
     Page:
       name: page
       in: query
@@ -964,13 +972,14 @@ components:
       properties:
         producto:
           type: integer
-        ciudad:
-          type: integer
+        pais:
+          type: string
+          enum: [GT, US]
         monto:
           type: number
     ClienteWrite:
       type: object
-      required: [nombres, apellidos, direccion, pais, ciudad]
+      required: [nombres, apellidos, direccion, pais]
       properties:
         nombres:
           type: string
@@ -1000,8 +1009,7 @@ components:
           type: string
           minLength: 2
           maxLength: 2
-        ciudad:
-          type: integer
+          description: El cliente se asocia solo al país (GT/US). La ciudad del envío vive en la orden.
         inactivo:
           type: boolean
     Cliente:
@@ -1012,9 +1020,6 @@ components:
             cliente:
               type: integer
             pais_nombre:
-              type: string
-              nullable: true
-            ciudad_nombre:
               type: string
               nullable: true
     ClienteResponse:

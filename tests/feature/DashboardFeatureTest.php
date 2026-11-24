@@ -47,6 +47,10 @@ final class DashboardFeatureTest extends CIUnitTestCase
         $page->assertSee('1 guía sin finalizar');
         $page->assertSee('Electronicos');
         $page->assertSee('chartTendencia');
+        $page->assertSee('Nuevo Embarque');
+        $page->assertSee('Nueva Guía');
+        $page->assertSee(site_url('neg/embarque/form'), null);
+        $page->assertSee(site_url('neg/orden/form'), null);
     }
 
     public function testFiltroPorMesMuestraLosIngresosDeEseMes(): void
@@ -98,6 +102,8 @@ final class DashboardFeatureTest extends CIUnitTestCase
         $page->assertDontSee('name="periodo"');
         $page->assertDontSee('Iniciadas');
         $page->assertDontSee('chartTendencia');
+        $page->assertDontSee('Nuevo Embarque');
+        $page->assertDontSee('Nueva Guía');
         $page->assertSee('En ruta');
         $page->assertSee('GT-2026-' . $enRuta);
     }

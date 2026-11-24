@@ -20,7 +20,7 @@ class E5Cliente extends Migration
             'correo'        => ['type' => 'VARCHAR', 'constraint' => 45, 'null' => true],
             'telefono'      => ['type' => 'VARCHAR', 'constraint' => 18, 'null' => true],
             'pais'          => ['type' => 'VARCHAR', 'constraint' => 2],
-            'ciudad'        => ['type' => 'INTEGER'],
+            'ciudad'        => ['type' => 'INTEGER', 'null' => true],
             'direccion1'    => ['type' => 'VARCHAR', 'constraint' => 150],
             'codigo_postal' => ['type' => 'VARCHAR', 'constraint' => 8, 'null' => true],
             'nit'           => ['type' => 'VARCHAR', 'constraint' => 15, 'null' => true],
